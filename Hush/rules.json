@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "hideSelectors": [
+    "a[href^=\"/explore/people\"]"
+  ],
+  "hideHeadings": [
+    "Suggested for you",
+    "Suggested posts",
+    "Suggested reels",
+    "Suggestions for you",
+    "More accounts"
+  ],
+  "blockPaths": [
+    "/reels/"
+  ]
+}

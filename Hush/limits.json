@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "limits": [
+    {
+      "id": "reels-and-live",
+      "group": "Posting",
+      "title": "Reels and Live aren’t available",
+      "text": "Instagram’s website can’t make Reels or go Live.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "story-extras",
+      "group": "Posting",
+      "title": "Stories without music or most stickers",
+      "text": "Story music, polls, questions, links and most stickers aren’t available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "close-friends-stories",
+      "group": "Posting",
+      "title": "No Close Friends stories",
+      "text": "Sharing a story with Close Friends only isn’t available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "video-posts",
+      "group": "Posting",
+      "title": "Video posts",
+      "text": "Video posts may not be available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": false,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "carousel-posts",
+      "group": "Posting",
+      "title": "Posts with several photos",
+      "text": "Posts with several photos may not be available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": false,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "highlights",
+      "group": "Posting",
+      "title": "Highlights",
+      "text": "Making Highlights may not be available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": false,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "edit-comment",
+      "group": "Comments",
+      "title": "Editing a comment isn’t possible",
+      "text": "Instagram’s website can’t edit a comment after you post it.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "pin-comments",
+      "group": "Comments",
+      "title": "Pinning comments",
+      "text": "Pinning comments may not be available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": false,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "calls",
+      "group": "Messages",
+      "title": "No voice or video calls",
+      "text": "Calls aren’t available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "app-only-chat",
+      "group": "Messages",
+      "title": "Vanish mode and broadcast channels",
+      "text": "These are only in Instagram’s app.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "voice-notes",
+      "group": "Messages",
+      "title": "Recording voice notes",
+      "text": "Recording a voice note may not be available on Instagram’s website.",
+      "instead": "instagram",
+      "contextual": false,
+      "confirmed": false,
+      "updated": "2026-12-18"
+    },
+    {
+      "id": "late-alerts",
+      "group": "Alerts",
+      "title": "Message alerts can arrive a few minutes late",
+      "text": "Instagram can’t send alerts straight to a website, so Hush checks in the background.",
+      "instead": "none",
+      "contextual": false,
+      "confirmed": true,
+      "updated": "2026-12-18"
+    }
+  ]
+}
