@@ -112,14 +112,14 @@
       "updated": "2026-12-18"
     },
     {
-      "id": "late-alerts",
+      "id": "no-alerts",
       "group": "Alerts",
-      "title": "Message alerts can arrive a few minutes late",
-      "text": "Instagram can’t send alerts straight to a website, so Hush checks in the background.",
-      "instead": "none",
+      "title": "No message alerts",
+      "text": "Hush only shows Instagram’s website and never checks your inbox on its own, so new messages show when you open Messages.",
+      "instead": "instagram",
       "contextual": false,
       "confirmed": true,
-      "updated": "2026-12-18"
+      "updated": "2026-12-20"
     }
   ]
 }
