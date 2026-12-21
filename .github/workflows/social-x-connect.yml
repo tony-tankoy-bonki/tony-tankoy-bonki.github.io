@@ -1,0 +1,40 @@
+name: "Social: connect X"
+
+# One-time X sign-in. Run with the box empty to get a sign-in link; run again with the
+# address you land on after tapping Authorize.
+
+on:
+  workflow_dispatch:
+    inputs:
+      redirect_url:
+        description: "Address after tapping Authorize (leave empty to get the link)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: social
+  cancel-in-progress: false
+
+jobs:
+  connect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r social/requirements.txt
+      - run: bash social/data-branch.sh checkout
+      - name: Sign in
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          REDIRECT_URL: ${{ inputs.redirect_url }}
+          SOCIAL_DATA_DIR: data
+        run: python social/x_connect.py
+      - if: always()
+        run: bash social/data-branch.sh save "X sign-in ${{ github.run_id }}"
