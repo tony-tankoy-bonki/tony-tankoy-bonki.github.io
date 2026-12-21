@@ -55,7 +55,7 @@ def test_assets_exist_for_every_screenshot():
         assert name in html
         assert (vm.HERE / "assets" / name).exists()
     for f in ["icon.png", "screen-1-caught-up.png", "screen-2-what-hush-hides.png",
-              "screen-3-message-alerts.png", "screen-4-settings.png"]:
+              "screen-4-settings.png"]:
         assert (vm.TEMPLATE.parent / "assets" / f).exists()
 
 
@@ -87,7 +87,7 @@ def test_private_words(monkeypatch):
 
 def test_hook_repeats():
     assert vm.hook_repeats("Your feed was built to never end", ["your feed was built to *never end.*"])
-    assert not vm.hook_repeats("Messages still reach you", ["Your feed was built to never end"])
+    assert not vm.hook_repeats("Free, no ads, no tracking", ["Your feed was built to never end"])
     issues = vm.draft_problems(good_draft(), ["Your feed was built to never end."])
     assert any("hook" in i for i in issues)
 
@@ -106,7 +106,7 @@ class FakeMessages:
 def test_draft_spec_retries_with_feedback():
     msgs = FakeMessages([good_draft(hook="Skip the Reels"), good_draft()])
     client = SimpleNamespace(messages=msgs)
-    log = [{"hook": "Messages still reach you"}]
+    log = [{"hook": "Free, no ads, no tracking"}]
     d = vm.draft_spec(log, "demo", client)
     assert d.hook == good_draft().hook
     assert len(msgs.calls) == 2
@@ -115,7 +115,7 @@ def test_draft_spec_retries_with_feedback():
     assert first["output_format"] is vm.VideoSpecDraft
     assert first["output_config"] == {"effort": "medium"}
     assert "Hush social voice" in first["system"]
-    assert "Messages still reach you" in first["messages"][0]["content"]
+    assert "Free, no ads, no tracking" in first["messages"][0]["content"]
     assert "Reels" in second["messages"][0]["content"]  # feedback sent back
     spec = d.spec(on_app_store=True)
     assert spec.on_app_store and len(spec.scenes) == 2

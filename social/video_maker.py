@@ -39,8 +39,7 @@ FPS = 30
 W, H = 1080, 1920
 FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium"
 
-Screenshot = Literal["1-caught-up.png", "2-what-hush-hides.png",
-                     "3-message-alerts.png", "4-settings.png"]
+Screenshot = Literal["1-caught-up.png", "2-what-hush-hides.png", "4-settings.png"]
 
 
 class Scene(BaseModel):
@@ -92,7 +91,7 @@ SAMPLE = VideoSpec(
     scenes=[
         Scene(screenshot="2-what-hush-hides.png", caption="Hush hides the short video feed and Explore."),
         Scene(screenshot="1-caught-up.png", caption="Posts from people you follow. *Then you're done.*"),
-        Scene(screenshot="3-message-alerts.png", caption="Messages still reach you."),
+        Scene(screenshot="4-settings.png", caption="Free. *No ads, no tracking.*"),
     ],
     end_line="Keep your friends. Lose the scroll.",
     duration_s=18,

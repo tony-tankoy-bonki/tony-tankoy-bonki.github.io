@@ -75,7 +75,7 @@ class Draft(BaseModel):
                               "characters including the link. Contains the beta link only when "
                               "include_beta_link is true and Bluesky links are allowed today.")
     image: Literal["none", "1-caught-up.png", "2-what-hush-hides.png",
-                   "3-message-alerts.png", "4-settings.png"]
+                   "4-settings.png"]
     include_beta_link: bool = Field(description="True if this post should carry the beta link "
                                     "(always true on Wednesday, never on Tuesday)")
 

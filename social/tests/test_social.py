@@ -131,7 +131,7 @@ def test_x_length_counts_links_as_23():
 def test_similarity():
     log = [{"bluesky_text": "Your feed can have an end now", "theme": "one feature"}]
     assert autopost.too_similar(d(b="Your feed can have an end now!"), log)
-    assert not autopost.too_similar(d(b="Messages still reach you, quietly."), log)
+    assert not autopost.too_similar(d(b="Your feed has an end, quietly."), log)
 
 
 def test_theme_by_weekday_and_in_brief():
