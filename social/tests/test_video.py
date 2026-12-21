@@ -160,3 +160,13 @@ def test_render_short_video(tmp_path):
     assert (streams["video"]["width"], streams["video"]["height"]) == (1080, 1920)
     assert streams["video"]["pix_fmt"] == "yuv420p"
     assert streams["audio"]["codec_name"] == "aac"
+
+
+def test_music_track_is_seeded_stereo_and_faded():
+    import music
+    a = music.make_track(6, "2026-12-21")
+    b = music.make_track(6, "2026-12-21")
+    c = music.make_track(6, "2026-12-22")
+    assert a.shape == (6 * music.SR, 2)
+    assert (a == b).all() and not (a.shape == c.shape and (a == c).all())
+    assert abs(a).max() <= 0.75 and abs(a[:100]).max() < 0.01 and abs(a[-100:]).max() < 0.01

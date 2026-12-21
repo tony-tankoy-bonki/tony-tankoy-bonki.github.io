@@ -172,7 +172,9 @@ def tiktok_issue(gh: api.GitHub | None, today: str, caption: str, youtube_url: s
     body = (f"@{OWNER} today's video is ready for TikTok.\n\n"
             f"1. Download `short` from the run's artifacts: {link or '(run link not available)'} "
             "(scroll to Artifacts; kept 14 days).\n"
-            "2. Unzip, open `short.mp4` in TikTok, paste the caption below, post.\n\n"
+            "2. Unzip, open `short.mp4` in TikTok, paste the caption below, post.\n"
+            "3. Optional, for more reach: tap Sounds, pick a trending chill or lo-fi sound from "
+            "TikTok's library and lower the original sound (TikTok licenses its own sounds).\n\n"
             f"**Caption:**\n\n```\n{caption}\n```\n"
             + (f"\nAlready on YouTube: {youtube_url}\n" if youtube_url else ""))
     if not gh:
@@ -233,7 +235,7 @@ def main(argv=None, session=requests, client=None, maker=None, now: datetime | N
     d = good_draft(maker, log, theme, client)
     out_dir = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="short-"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    video = Path(maker.render(d.spec(), out_dir / "short.mp4"))
+    video = Path(maker.render(d.spec(), out_dir / "short.mp4", music_seed=today))
     (out_dir / "caption.txt").write_text(d.tiktok_caption + "\n")
     summary(f"### Today's Short ({theme})\n\n**YouTube title:** {d.youtube_title}\n\n"
             f"**TikTok caption:**\n\n{d.tiktok_caption}\n\nVideo: {video}")

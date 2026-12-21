@@ -68,7 +68,7 @@ class FakeMaker:
                                youtube_description="Hush shows friends' posts, then stops.",
                                tiktok_caption="A feed with an end #screentime")
 
-    def render(self, spec, out_path):
+    def render(self, spec, out_path, music_seed=None):
         self.rendered.append(out_path)
         Path(out_path).write_bytes(b"fake mp4")
         return Path(out_path)

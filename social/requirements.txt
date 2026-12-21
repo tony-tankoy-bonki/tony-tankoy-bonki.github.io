@@ -3,3 +3,4 @@ requests>=2.32,<3
 cryptography>=44
 pydantic>=2.9,<3
 playwright>=1.47,<2
+numpy>=1.26,<3
