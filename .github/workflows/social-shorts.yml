@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg fonts-inter
       - run: pip install -q -r social/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - name: Get the post log

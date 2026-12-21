@@ -233,7 +233,7 @@ def main(argv=None, session=requests, client=None, maker=None, now: datetime | N
     d = good_draft(maker, log, theme, client)
     out_dir = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="short-"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    video = Path(maker.render(d.spec, out_dir / "short.mp4"))
+    video = Path(maker.render(d.spec(), out_dir / "short.mp4"))
     (out_dir / "caption.txt").write_text(d.tiktok_caption + "\n")
     summary(f"### Today's Short ({theme})\n\n**YouTube title:** {d.youtube_title}\n\n"
             f"**TikTok caption:**\n\n{d.tiktok_caption}\n\nVideo: {video}")
@@ -246,7 +246,7 @@ def main(argv=None, session=requests, client=None, maker=None, now: datetime | N
         summary("Dry run: nothing uploaded, no TikTok issue.")
         return 0
 
-    entry = {"date": today, "theme": theme, "hook": getattr(d.spec, "hook", None) or d.youtube_title,
+    entry = {"date": today, "theme": theme, "hook": d.hook or d.youtube_title,
              "title": d.youtube_title, "youtube_url": None, "tiktok_caption": d.tiktok_caption}
     failures = []
     if token:

@@ -62,7 +62,8 @@ class FakeMaker:
 
     def draft_spec(self, log, theme, client):
         self.themes.append(theme)
-        return SimpleNamespace(spec=SimpleNamespace(hook="Your feed never ends. Hush does."),
+        hook = "Your feed never ends. Hush does."
+        return SimpleNamespace(hook=hook, spec=lambda on_app_store=False: SimpleNamespace(hook=hook),
                                youtube_title="The feed that ends #Shorts",
                                youtube_description="Hush shows friends' posts, then stops.",
                                tiktok_caption="A feed with an end #screentime")
