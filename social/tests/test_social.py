@@ -200,20 +200,16 @@ def test_wait_for_code_reads_pushed_file(monkeypatch):
     assert x_connect.wait_for_code("b").endswith("code=c")
 
 
-def test_relay_flow(tmp_path):
-    url = x_connect.start(tmp_path, "cid", "sec", x_connect.RELAY_REDIRECT_URI)
-    q = parse_qs(urlparse(url).query)
-    assert q["redirect_uri"] == [x_connect.RELAY_REDIRECT_URI]
-    nonce = q["state"][0]
-    back = f"{x_connect.RELAY_REDIRECT_URI}?state={nonce}&code=zz"
-
-    class G:
-        def get(self, u, **k):
-            assert u == x_connect.RELAY + nonce + "/json"
-            return type("R", (), {"text": json.dumps({"event": "open"}) + "\n" +
-                                  json.dumps({"event": "message", "message": back}) + "\n"})()
-    assert x_connect.wait_for_relay(nonce, session=G()) == back
-    sess = FakeSession([{"access_token": "a", "refresh_token": "r2"}])
-    x_connect.finish(tmp_path, "cid", "sec", back, session=sess)
-    assert sess.calls[0][1]["data"]["redirect_uri"] == x_connect.RELAY_REDIRECT_URI
-    assert state.load(tmp_path, "sec")["refresh_token"] == "r2"
+def test_seed_refresh_token_from_secret(tmp_path, monkeypatch):
+    monkeypatch.setenv("SOCIAL_DATA_DIR", str(tmp_path))
+    for k in ("BSKY_HANDLE", "BSKY_APP_PASSWORD", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("X_CLIENT_ID", "cid")
+    monkeypatch.setenv("X_CLIENT_SECRET", "sec")
+    monkeypatch.setenv("X_REFRESH_TOKEN", "seed ")
+    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d())
+    seen = []
+    monkeypatch.setattr(platforms, "x_refresh", lambda c, s_, rt: seen.append(rt) or {"access_token": "a", "refresh_token": "next"})
+    monkeypatch.setattr(platforms, "x_post", lambda *a, **k: "https://x.com/HushCalmSocial/status/1")
+    assert autopost.main([]) == 0
+    assert seen == ["seed"] and state.load(tmp_path, "sec")["refresh_token"] == "next"

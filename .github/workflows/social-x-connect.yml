@@ -10,10 +10,6 @@ on:
         description: "Address after tapping Authorize (leave empty to get the link)"
         required: false
         default: ""
-      use_relay:
-        description: "Easiest: get a link, tap Authorize, done (uses the Hush x-callback page)"
-        type: boolean
-        default: true
       wait_branch:
         description: "Or: wait up to 10 min for the address as x-code.txt on this branch (X codes expire in 30 s)"
         required: false
@@ -43,7 +39,6 @@ jobs:
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
           REDIRECT_URL: ${{ inputs.redirect_url }}
           WAIT_BRANCH: ${{ inputs.wait_branch }}
-          USE_RELAY: ${{ inputs.use_relay }}
           SOCIAL_DATA_DIR: data
         run: python social/x_connect.py
       - if: always()

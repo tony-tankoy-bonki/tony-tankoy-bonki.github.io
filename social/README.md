@@ -36,10 +36,7 @@ beta link in at most 1 of every 4 posts (the bio has it). Bluesky is free.
 credits, create an app. In its User authentication settings: OAuth 2.0 on, app type
 "Web App, Automated App or Bot", permissions Read and write, callback URL
 `http://127.0.0.1:8080/callback`, website `https://tony-tankoy-bonki.github.io/Hush/`. Copy the
-OAuth 2.0 Client ID and Client Secret into the two secrets. Then run Actions > "Social: connect X"
-with the box empty, open the link in its summary, tap Authorize, copy the address of the page that
-fails to load, and run "Social: connect X" again with that address pasted in.
-
-Optional: `HUSH_READ_TOKEN`, a fine-grained token with read-only Pull requests access to the private
-Hush repo, lets build-in-public posts use the week's merged changes. Without it, the AI uses the
-"Recent updates" list in `brand.md`.
+OAuth 2.0 Client ID and Client Secret into the two secrets. Then, on the app's Keys and tokens page, under "Access Token", generate an access token and
+refresh token for @HushCalmSocial and save the **refresh token** as the secret `X_REFRESH_TOKEN`
+(the access token isn't needed). The first post uses it; after that the job keeps its own
+updated copy, encrypted, on the social-data branch.
