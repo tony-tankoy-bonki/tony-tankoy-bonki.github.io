@@ -59,14 +59,13 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial
 const SAMPLE={hook:"Your feed was built to *never end.*",
   scenes:[{screenshot:"2-what-hush-hides.png",caption:"Hush hides the short video feed and Explore."},
           {screenshot:"1-caught-up.png",caption:"New posts from people you follow. *Then you're done.*"},
-          {screenshot:"3-message-alerts.png",caption:"Messages still reach you."}],
+          {screenshot:"4-settings.png",caption:"Free. *No ads, no tracking.*"}],
   end_line:"Keep your friends. Lose the scroll.",duration_s:18,on_app_store:false};
 const S=window.SPEC||SAMPLE;
 // screenshot asset name -> phone screen image + status bar colour
 const SCREENS={
   "1-caught-up.png":{src:"assets/screen-1-caught-up.png",bg:"#000",fg:"#fff"},
   "2-what-hush-hides.png":{src:"assets/screen-2-what-hush-hides.png",bg:"#000",fg:"#fff"},
-  "3-message-alerts.png":{src:"assets/screen-3-message-alerts.png",bg:"#fff",fg:"#000"},
   "4-settings.png":{src:"assets/screen-4-settings.png",bg:"#000",fg:"#fff"}};
 
 const $=id=>document.getElementById(id);

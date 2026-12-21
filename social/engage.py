@@ -43,6 +43,9 @@ MAX_REPLY = 250
 PENDING_DAYS = 3
 BIG_ACCOUNT = 5000
 THRESHOLDS = {"likes": 10, "reposts": 3, "replies": 3, "quotes": 1}
+# The owner manages nothing day to day: only HIGH priority alerts @mention (and so email) him.
+# A post is high priority at HIGH_FACTOR x any threshold; a replier at BIG_ACCOUNT followers.
+HIGH_FACTOR = 5
 
 OPT_OUT = re.compile(
     r"\bunsubscribe\b|\bleave me alone\b|\bgo away\b|"
@@ -400,9 +403,14 @@ def suggestion(m: dict) -> str:
     return "This angle works: consider a follow-up post on the same theme this week."
 
 
-def notify(gh: api.GitHub | None, title: str, body: str) -> None:
+def high_priority(m: dict) -> bool:
+    return any(m.get(k, 0) >= v * HIGH_FACTOR for k, v in THRESHOLDS.items())
+
+
+def notify(gh: api.GitHub | None, title: str, body: str, ping: bool = False) -> None:
+    """File an alert issue. Only ping=True @mentions the owner (GitHub emails him)."""
     if gh:
-        number = gh.create_issue(title, f"@{OWNER} {body}")
+        number = gh.create_issue(title, (f"@{OWNER} " if ping else "") + body)
         summary(f"Alert issue #{number}: {title}")
     else:
         summary(f"ALERT (no GITHUB_TOKEN, not filed): {title}\n{body}")
@@ -488,7 +496,7 @@ def run_alerts(st: dict, data_dir: Path, gh: api.GitHub | None, x_token: str | N
             notify(gh, f"Engagement: {short(r['text'])}",
                    f"a {r['platform']} post is taking off ({', '.join(hit)} over the line).\n\n"
                    f"{r['url']}\n\n> {short(r['text'], 300)}\n\n**Now:** {numbers(r)}\n\n"
-                   f"**Suggestion:** {suggestion(r)}")
+                   f"**Suggestion:** {suggestion(r)}", ping=high_priority(r))
             fired[key] = now.isoformat()
     for n in notable:
         if n["key"] in fired:
@@ -496,7 +504,8 @@ def run_alerts(st: dict, data_dir: Path, gh: api.GitHub | None, x_token: str | N
         notify(gh, f"Engagement: {n['who']} ({n['followers']:,} followers) replied on {n['platform']}",
                f"an account with {n['followers']:,} followers replied to or mentioned Hush.\n\n"
                f"{n['url']}\n\n> {short(n['text'], 300)}\n\n**Suggestion:** a thoughtful personal "
-               "reply here could reach their audience; answer it yourself if the bot skipped it.")
+               "reply here could reach their audience; answer it yourself if the bot skipped it.",
+               ping=True)
         fired[n["key"]] = now.isoformat()
     cutoff = (now - timedelta(days=30)).isoformat()
     for k in [k for k, v in fired.items() if v < cutoff]:

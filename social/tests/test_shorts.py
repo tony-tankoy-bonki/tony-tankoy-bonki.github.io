@@ -207,7 +207,7 @@ def test_engagement_fires_once(env):
     assert get["params"]["id"] == "v1"
     issues = [kw["json"] for _, kw in s.sent("POST", f"repos/{REPO}/issues")]
     assert [i["title"] for i in issues] == ["Engagement: Short Old one"]
-    assert "@tony-tankoy-bonki" in issues[0]["body"] and "1,500 views" in issues[0]["body"]
+    assert "@tony-tankoy-bonki" not in issues[0]["body"] and "1,500 views" in issues[0]["body"]
     s2 = Router(routes(stats))
     run(env, s2, FakeMaker(), "--dry-run")
     assert not s2.sent("POST", f"repos/{REPO}/issues")

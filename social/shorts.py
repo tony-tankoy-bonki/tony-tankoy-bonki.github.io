@@ -144,7 +144,7 @@ def check_engagement(data_dir: Path, log: list[dict], token: str | None, gh: api
             continue
         e = recent[vid]
         title = f"Engagement: Short {short_text(e.get('title') or e.get('hook') or vid)}"
-        body = (f"@{OWNER} a YouTube Short is taking off ({', '.join(hit)} over the line).\n\n"
+        body = (("@" + OWNER + " " if any(s.get(k, 0) >= 5 * v for k, v in THRESHOLDS.items()) else "") + f"a YouTube Short is taking off ({', '.join(hit)} over the line).\n\n"
                 f"{e.get('youtube_url')}\n\n**Now:** {s['views']:,} views, {s['likes']:,} likes, "
                 f"{s['comments']:,} comments\n\n**Suggestion:** reply to the top comments today, "
                 "pin the best one, and make a follow-up Short on the same idea this week.")

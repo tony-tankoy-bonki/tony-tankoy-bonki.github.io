@@ -7,12 +7,8 @@
     "shows": "Settings list 'What Hush does for you': short video feed hidden, Explore hidden, suggested posts hidden, home shows people you follow. Headline: No short videos. No Explore.",
     "alt": "Hush settings listing what it does: short video feed hidden, Explore hidden, suggested posts hidden, home shows people you follow, messages and stories work as usual."
   },
-  "3-message-alerts.png": {
-    "shows": "Optional message alerts prompt. Headline: Messages still reach you.",
-    "alt": "Hush screen titled 'Know when friends message you' with a button to turn on alerts. Headline: Messages still reach you."
-  },
   "4-settings.png": {
-    "shows": "Settings with three app icons (Classic, Indigo, Night), message alerts, Why I made Hush, Become a Hush Supporter. Headline: Small, calm and free.",
-    "alt": "Hush settings showing three app icon choices, a message alerts switch and an optional Hush Supporter payment. Headline: Small, calm and free."
+    "shows": "Settings with Why I made Hush and Become a Hush Supporter. Headline: Free. No ads. No tracking. Made by one person, Supporter is optional.",
+    "alt": "Hush settings on an iPhone with 'Why I made Hush' and 'Become a Hush Supporter'. Headline: Free. No ads. No tracking."
   }
 }
