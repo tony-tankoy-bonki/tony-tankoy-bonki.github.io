@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Hush short</title>
+<style>
+/* 1080x1920 vertical video frame. Everything is driven by window.setTime(t): no real-time animation.
+   Safe zones for Shorts/TikTok UI: no text below y=1536 (bottom 20%) or right of x=950 (right 12%). */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#fff}
+body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;color:#1c1c1e}
+#stage{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#F7F7FA 55%,#EEEEF3 100%);perspective:2400px;perspective-origin:50% 62%}
+/* text column: symmetric 130px margins keeps text clear of the right-hand action buttons */
+.txt{position:absolute;left:130px;right:130px;text-align:center;font-weight:700;letter-spacing:-0.025em;line-height:1.08;text-wrap:balance}
+.txt .w{display:inline-block;opacity:0;will-change:transform,opacity}
+.accent{color:#5856D6}
+#hook{top:200px;font-size:100px}
+.cap{top:220px;font-size:70px;line-height:1.12}
+#shadow{position:absolute;left:280px;width:520px;height:90px;top:1730px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,40,90,.22),rgba(40,40,90,0));filter:blur(6px)}
+#phoneWrap{position:absolute;left:270px;top:590px;width:540px;height:1140px;transform-style:preserve-3d}
+.layer{position:absolute;inset:0;border-radius:86px}
+#front{position:absolute;inset:0;border-radius:86px;background:#0b0b0d;padding:14px;transform:translateZ(26px);box-shadow:inset 0 0 0 2px #3a3a40}
+#screen{position:relative;width:100%;height:100%;border-radius:72px;overflow:hidden;background:#000}
+.scr{position:absolute;inset:0;opacity:0}
+.scr img{position:absolute;left:0;top:52px;width:100%;display:block}
+.status{position:absolute;left:0;right:0;top:0;height:52px;font-size:21px;font-weight:600;letter-spacing:-0.01em}
+.status .tm{position:absolute;left:58px;top:17px}
+.status .bat{position:absolute;right:46px;top:19px;width:36px;height:17px;border-radius:5px;border:2px solid currentColor;opacity:.9}
+.status .bat:after{content:"";position:absolute;left:2px;top:2px;bottom:2px;width:24px;border-radius:2px;background:currentColor}
+.island{position:absolute;left:50%;top:14px;width:140px;height:40px;margin-left:-70px;border-radius:20px;background:#000;z-index:8}
+#gloss{position:absolute;inset:0;border-radius:72px;pointer-events:none;z-index:9}
+#end{position:absolute;inset:0;background:linear-gradient(180deg,#FFFFFF,#F2F2F7);opacity:0}
+#endicon{position:absolute;left:405px;top:360px;width:270px;height:270px;border-radius:62px;box-shadow:0 26px 60px rgba(60,60,120,.18),0 0 0 1px rgba(0,0,0,.04)}
+#eName{top:680px;font-size:120px;color:#111}
+#eLine{top:840px;font-size:54px;font-weight:600;color:#55555f;letter-spacing:-0.02em;line-height:1.15}
+#cta{position:absolute;left:540px;top:1080px;background:#5856D6;color:#fff;font-weight:700;font-size:48px;letter-spacing:-0.015em;padding:28px 56px;border-radius:60px;white-space:nowrap;opacity:0}
+#fine{position:absolute;left:130px;right:130px;top:1230px;text-align:center;font-size:30px;font-weight:500;color:#9a9aa6;opacity:0}
+</style></head><body>
+<div id="stage">
+  <div id="shadow"></div>
+  <div id="phoneWrap">
+    <div id="layers"></div>
+    <div id="front"><div id="screen">
+      <div class="island"></div>
+      <div id="screens"></div>
+      <div id="gloss"></div>
+    </div></div>
+  </div>
+  <div class="txt" id="hook"></div>
+  <div id="caps"></div>
+  <div id="end">
+    <img id="endicon" src="assets/icon.png" alt="">
+    <div class="txt" id="eName"></div>
+    <div class="txt" id="eLine"></div>
+    <div id="cta"></div>
+    <div id="fine">Not affiliated with Meta or Instagram.</div>
+  </div>
+</div>
+<script>
+// ---------------------------------------------------------------- spec
+const SAMPLE={hook:"Your feed was built to *never end.*",
+  scenes:[{screenshot:"2-what-hush-hides.png",caption:"Hush hides the short video feed and Explore."},
+          {screenshot:"1-caught-up.png",caption:"New posts from people you follow. *Then you're done.*"},
+          {screenshot:"3-message-alerts.png",caption:"Messages still reach you."}],
+  end_line:"Keep your friends. Lose the scroll.",duration_s:18,on_app_store:false};
+const S=window.SPEC||SAMPLE;
+// screenshot asset name -> phone screen image + status bar colour
+const SCREENS={
+  "1-caught-up.png":{src:"assets/screen-1-caught-up.png",bg:"#000",fg:"#fff"},
+  "2-what-hush-hides.png":{src:"assets/screen-2-what-hush-hides.png",bg:"#000",fg:"#fff"},
+  "3-message-alerts.png":{src:"assets/screen-3-message-alerts.png",bg:"#fff",fg:"#000"},
+  "4-settings.png":{src:"assets/screen-4-settings.png",bg:"#000",fg:"#fff"}};
+
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>{x=clamp(x);return 1-Math.pow(1-x,3)};
+const eo5=x=>{x=clamp(x);return 1-Math.pow(1-x,5)};
+const eio=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------------------------------------------------------------- timeline
+const D=S.duration_s, n=S.scenes.length;
+const HOOK_END=2.8, END_DUR=3.6, END_START=D-END_DUR;
+const span=(END_START-HOOK_END)/n;
+const sceneStart=i=>i==0?-1:HOOK_END+i*span;   // screen i is on the phone from here
+window.TOTAL=D;
+
+// ---------------------------------------------------------------- phone build
+(function(){const L=$('layers');const N=20;
+  for(let i=0;i<N;i++){const d=document.createElement('div');d.className='layer';const z=-25+50*i/(N-1);
+    const k=i/(N-1);const c=Math.round(lerp(150,226,Math.pow(Math.sin(k*Math.PI),.6)));
+    d.style.background=`rgb(${c},${c},${c+5})`;d.style.transform=`translateZ(${z}px)`;L.appendChild(d);}
+  const box=$('screens');
+  S.scenes.forEach((sc,i)=>{const m=SCREENS[sc.screenshot];const el=document.createElement('div');
+    el.className='scr';el.id='s'+i;el.style.background=m.bg;el.style.color=m.fg;
+    el.innerHTML=`<img src="${m.src}" alt=""><div class="status"><span class="tm">9:41</span><span class="bat"></span></div>`;
+    box.appendChild(el);});
+})();
+
+// ---------------------------------------------------------------- text
+// markup: *words* = indigo accent. Words fade up softly one after another.
+const texts=[];
+function fill(el,markup){
+  let html='';const re=/(\*[^*]+\*|[^\s*]+)/g;let m;const parts=[];
+  while((m=re.exec(markup)))parts.push(m[0]);
+  parts.forEach((p,pi)=>{
+    if(p[0]=='*')html+=`<span class="accent">${p.slice(1,-1).split(/\s+/).map(w=>`<span class="w">${esc(w)}</span>`).join(' ')}</span>`;
+    else html+=`<span class="w">${esc(p)}</span>`;
+    if(pi<parts.length-1)html+=' ';});
+  el.innerHTML=html;
+}
+function fit(el,maxH,minSize){ // shrink font until the block fits its box (deterministic)
+  let s=parseFloat(getComputedStyle(el).fontSize);
+  while(el.offsetHeight>maxH&&s>minSize){s-=2;el.style.fontSize=s+'px';}
+}
+function addText(el,markup,a,b,maxH,minSize,step){
+  fill(el,markup);fit(el,maxH,minSize);
+  texts.push({el,a,b,ws:[...el.querySelectorAll('.w')],step:step||.06});
+}
+addText($('hook'),S.hook,-0.45,HOOK_END-0.25,330,64,.055);
+S.scenes.forEach((sc,i)=>{const el=document.createElement('div');el.className='txt cap';$('caps').appendChild(el);
+  const a=HOOK_END+i*span+0.15;addText(el,sc.caption,a,a+span-0.45,330,48);});
+addText($('eName'),'Hush',END_START+0.55,1e9,200,80);
+addText($('eLine'),S.end_line,END_START+0.8,1e9,190,38,.05);
+$('cta').textContent=S.on_app_store?'On the App Store':'Free beta on TestFlight';
+
+function drawTexts(t){for(const x of texts){
+  const out=eo((t-x.b)/.35);
+  const hidden=t<x.a-.05||t>x.b+.4;x.el.style.visibility=hidden?'hidden':'visible';
+  if(hidden)continue;
+  x.ws.forEach((w,i)=>{const k=eo5((t-(x.a+i*x.step))/.55);
+    w.style.opacity=k*(1-out);w.style.transform=`translateY(${(1-k)*30-out*12}px)`;
+    w.style.filter=k<.999?`blur(${(1-k)*7}px)`:'none';});
+}}
+
+// ---------------------------------------------------------------- camera
+const ANG=[{rx:8,ry:15,rz:-1},{rx:6,ry:-15,rz:1},{rx:4,ry:5,rz:0},{rx:10,ry:-9,rz:.5}];
+const kf=[[0,{y:760,rx:34,ry:-10,rz:5,s:.9}],[1.2,{y:20,rx:12,ry:-18,rz:0,s:.95}],[HOOK_END,{y:0,rx:9,ry:-10,rz:0,s:.97}]];
+for(let i=0;i<n;i++){const a=HOOK_END+i*span,b=a+span,g=ANG[i%ANG.length];
+  kf.push([a+0.9,{y:0,rx:g.rx,ry:g.ry,rz:g.rz,s:1.0}]);
+  kf.push([b-0.05,{y:-10,rx:g.rx*.7,ry:g.ry*.6,rz:g.rz*.5,s:1.06}]);}
+kf.push([END_START+0.7,{y:260,rx:18,ry:0,rz:0,s:.9}]);
+function cam(t){
+  let i=0;while(i<kf.length-1&&t>kf[i+1][0])i++;
+  if(i>=kf.length-1)return kf[kf.length-1][1];
+  const [t0,a]=kf[i],[t1,b]=kf[i+1];const k=eio((t-t0)/(t1-t0));
+  const o={};for(const p in a)o[p]=lerp(a[p],b[p],k);return o;
+}
+
+// ---------------------------------------------------------------- frame
+window.setTime=function(t){
+  drawTexts(t);
+  const p=cam(t);const drift=clamp(t/1.2);
+  const ry=p.ry+Math.sin(t*.7)*1.8*drift, rx=p.rx+Math.sin(t*.5+1)*1.2*drift;
+  const exit=eo((t-END_START)/.6);
+  const ph=$('phoneWrap');
+  ph.style.transform=`translate3d(0,${p.y}px,0) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${p.rz}deg) scale(${p.s})`;
+  ph.style.opacity=1-exit;
+  const sh=$('shadow');sh.style.opacity=(1-exit)*clamp(1-p.y/500)*(.75+.25*Math.cos(ry*Math.PI/180));
+  sh.style.transform=`translateX(${-ry*2}px) scale(${p.s})`;
+  $('gloss').style.background=`linear-gradient(${115+rx}deg,rgba(255,255,255,0) ${40+ry*1.6}%,rgba(255,255,255,.08) ${55+ry*1.6}%,rgba(255,255,255,0) ${72+ry*1.6}%)`;
+  // screens: soft crossfade at each scene start
+  for(let i=0;i<n;i++){const a=sceneStart(i),b=i<n-1?sceneStart(i+1):1e9;
+    // the incoming screen fades in over the outgoing one, so the phone never looks empty
+    const o=t>=b+.6?0:(i==0?1:eo((t-a)/.5));
+    $('s'+i).style.opacity=o;$('s'+i).style.zIndex=i;}
+  // end card
+  const e=eio((t-END_START)/.7);const end=$('end');end.style.opacity=e;
+  const ik=eo5((t-(END_START+.2))/.9);const ic=$('endicon');
+  ic.style.opacity=eo((t-(END_START+.2))/.45);ic.style.transform=`translateY(${(1-ik)*40}px) scale(${.92+.08*ik})`;
+  const ct=eo5((t-(END_START+1.3))/.6);const cta=$('cta');cta.style.opacity=ct;
+  cta.style.transform=`translateX(-50%) translateY(${(1-ct)*22}px)`;
+  $('fine').style.opacity=eo((t-(END_START+1.7))/.5);
+};
+
+// ready once every image is decoded, so frame 0 is never blank
+window.READY=false;
+Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>{
+  if(document.fonts)return document.fonts.ready;}).then(()=>{
+  // re-fit now fonts are final
+  for(const x of texts){x.el.style.fontSize='';}
+  fit($('hook'),330,64);document.querySelectorAll('.cap').forEach(el=>fit(el,330,48));
+  fit($('eLine'),190,38);
+  setTime(0);window.READY=true;});
+setTime(0);
+</script></body></html>
