@@ -10,6 +10,10 @@ on:
         description: "Address after tapping Authorize (leave empty to get the link)"
         required: false
         default: ""
+      wait_branch:
+        description: "Or: wait up to 10 min for the address as x-code.txt on this branch (X codes expire in 30 s)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   connect:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -34,6 +38,7 @@ jobs:
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
           REDIRECT_URL: ${{ inputs.redirect_url }}
+          WAIT_BRANCH: ${{ inputs.wait_branch }}
           SOCIAL_DATA_DIR: data
         run: python social/x_connect.py
       - if: always()

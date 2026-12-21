@@ -12,7 +12,9 @@ import base64
 import hashlib
 import os
 import secrets
+import subprocess
 import sys
+import time
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlparse
 
@@ -55,12 +57,34 @@ def finish(data_dir: Path, client_id: str, secret: str, redirect_url: str, sessi
     state.save(data_dir, secret, data)
 
 
+def wait_for_code(branch: str, minutes: float = 10, every: float = 2.0) -> str:
+    """X codes expire after 30 seconds, too fast to paste by hand. Instead, the address is
+    pushed as x-code.txt to `branch`, and this picks it up within a few seconds."""
+    deadline = time.time() + minutes * 60
+    while time.time() < deadline:
+        if subprocess.run(["git", "fetch", "-q", "--depth=1", "origin", branch],
+                          capture_output=True).returncode == 0:
+            shown = subprocess.run(["git", "show", "FETCH_HEAD:x-code.txt"],
+                                   capture_output=True, text=True)
+            if shown.returncode == 0 and "code=" in shown.stdout:
+                return shown.stdout.strip()
+        time.sleep(every)
+    raise SystemExit(f"No x-code.txt appeared on {branch} in {minutes} minutes.")
+
+
 def main() -> int:
     data_dir = Path(os.environ["SOCIAL_DATA_DIR"])
     data_dir.mkdir(parents=True, exist_ok=True)
     cid, secret = os.environ["X_CLIENT_ID"], os.environ["X_CLIENT_SECRET"]
     url = os.environ.get("REDIRECT_URL", "").strip()
     out = os.environ.get("GITHUB_STEP_SUMMARY")
+    wait_branch = os.environ.get("WAIT_BRANCH", "").strip()
+    if not url and wait_branch:
+        link = start(data_dir, cid, secret)
+        (data_dir / "x-sign-in-link.txt").write_text(link + "\n")
+        subprocess.run(["bash", "social/data-branch.sh", "save", "X sign-in link"], check=True)
+        print(f"Waiting for x-code.txt on {wait_branch}...", flush=True)
+        url = wait_for_code(wait_branch)
     if url:
         finish(data_dir, cid, secret, url)
         (data_dir / "x-sign-in-link.txt").unlink(missing_ok=True)

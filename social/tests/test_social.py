@@ -188,3 +188,13 @@ def test_assets_exist_and_match_schema():
     assert names == set(autopost.ASSETS)
     for n in names:
         assert (autopost.HERE / "assets" / n).stat().st_size < 950_000  # Bluesky limit ~1 MB
+
+
+def test_wait_for_code_reads_pushed_file(monkeypatch):
+    class R:
+        def __init__(self, rc, out=""):
+            self.returncode, self.stdout = rc, out
+    calls = iter([R(0), R(1), R(0), R(0, "http://127.0.0.1:8080/callback?state=s&code=c\n")])
+    monkeypatch.setattr(x_connect.subprocess, "run", lambda *a, **k: next(calls))
+    monkeypatch.setattr(x_connect.time, "sleep", lambda s: None)
+    assert x_connect.wait_for_code("b").endswith("code=c")
