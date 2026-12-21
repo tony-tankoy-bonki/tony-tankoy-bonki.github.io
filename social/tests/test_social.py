@@ -354,3 +354,29 @@ def test_seed_refresh_token_from_secret(run_env, monkeypatch):
     monkeypatch.setattr(platforms, "x_post", lambda *a, **k: "https://x.com/HushCalmSocial/status/1")
     assert autopost.main(["--platform", "x"]) == 0
     assert seen == ["seed"] and state.load(run_env, "sec")["refresh_token"] == "next"
+
+
+def test_x_post_falls_back_to_text_when_image_upload_is_forbidden():
+    import platforms
+
+    class R:
+        def __init__(self, code, data):
+            self.status_code, self._d = code, data
+            self.text, self.content = str(data), b"x"
+
+        def json(self):
+            return self._d
+
+    class S:
+        def __init__(self):
+            self.bodies = []
+
+        def post(self, url, **kw):
+            if url.endswith("/media/upload"):
+                return R(403, {"detail": "Forbidden"})
+            self.bodies.append(kw.get("json"))
+            return R(201, {"data": {"id": "42"}})
+
+    s = S()
+    url = platforms.x_post("tok", "hello", b"png", session=s)
+    assert url.endswith("/42") and s.bodies == [{"text": "hello"}]

@@ -118,11 +118,16 @@ def x_post(access_token: str, text: str, image_bytes: bytes | None = None,
     if reply_to:
         body["reply"] = {"in_reply_to_tweet_id": reply_to}
     if image_bytes:
-        media = _check(session.post(f"{X_API}/media/upload", headers=auth,
-                                    files={"media": ("image.png", image_bytes, "image/png")},
-                                    data={"media_category": "tweet_image"},
-                                    timeout=60), "X image upload")
-        body["media"] = {"media_ids": [media["data"]["id"]]}
+        try:
+            media = _check(session.post(f"{X_API}/media/upload", headers=auth,
+                                        files={"media": ("image.png", image_bytes, "image/png")},
+                                        data={"media_category": "tweet_image"},
+                                        timeout=60), "X image upload")
+            body["media"] = {"media_ids": [media["data"]["id"]]}
+        except RuntimeError as e:
+            # A token without the media.write scope gets 403 here. Post the text anyway
+            # rather than miss the day; the run summary shows the warning.
+            print(f"WARNING: {e}; posting to X without the image")
     out = _check(session.post(f"{X_API}/tweets", headers=auth, json=body, timeout=TIMEOUT),
                  "X post")
     return f"https://x.com/HushCalmSocial/status/{out['data']['id']}"
