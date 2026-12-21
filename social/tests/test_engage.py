@@ -309,7 +309,7 @@ def test_threshold_fires_once(env):
     issues = sess.sent("POST", "issues")
     assert len(issues) == 1
     assert issues[0]["json"]["title"].startswith("Engagement: Your feed can end.")
-    assert "@tony-tankoy-bonki" in issues[0]["json"]["body"] and "12 likes" in issues[0]["json"]["body"]
+    assert "@tony-tankoy-bonki" not in issues[0]["json"]["body"] and "12 likes" in issues[0]["json"]["body"]
 
 
 def test_notable_alert_once_and_weekly_summary(env):
@@ -341,3 +341,9 @@ def test_profile_record_keeps_avatar_and_drops_pronouns():
     assert rec["avatar"] == {"ref": "x"} and "pronouns" not in rec
     assert rec["banner"] == {"ref": "b"} and rec["labels"]["values"][0]["val"] == "bot"
     assert len(rec["description"]) <= 256 and "\u2014" not in rec["description"]
+
+
+def test_only_high_priority_alerts_ping_the_owner():
+    assert not engage.high_priority({"likes": 12, "reposts": 0, "replies": 0, "quotes": 0})
+    assert engage.high_priority({"likes": 50})
+    assert engage.high_priority({"quotes": 5})
