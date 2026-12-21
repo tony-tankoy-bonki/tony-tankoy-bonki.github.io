@@ -40,6 +40,7 @@ jobs:
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
           X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
           HUSH_READ_TOKEN: ${{ secrets.HUSH_READ_TOKEN }}
           SOCIAL_DATA_DIR: data

@@ -24,9 +24,6 @@ import platforms  # noqa: E402
 import state  # noqa: E402
 
 REDIRECT_URI = "http://127.0.0.1:8080/callback"
-# Web page that passes the code on automatically (X codes expire in 30 seconds).
-RELAY_REDIRECT_URI = "https://tony-tankoy-bonki.github.io/Hush/x-callback/"
-RELAY = "https://ntfy.sh/hush-x-"
 
 
 def start(data_dir: Path, client_id: str, secret: str, redirect_uri: str = REDIRECT_URI) -> str:
@@ -77,24 +74,6 @@ def wait_for_code(branch: str, minutes: float = 10, every: float = 2.0) -> str:
     raise SystemExit(f"No x-code.txt appeared on {branch} in {minutes} minutes.")
 
 
-def wait_for_relay(nonce: str, minutes: float = 10, every: float = 2.0, session=None) -> str:
-    """Waits for the x-callback web page to pass on the address X sent the browser to."""
-    import requests
-    session = session or requests
-    deadline = time.time() + minutes * 60
-    while time.time() < deadline:
-        try:
-            r = session.get(RELAY + nonce + "/json", params={"poll": "1", "since": "all"}, timeout=15)
-            for line in r.text.splitlines():
-                msg = json.loads(line) if line.strip() else {}
-                if msg.get("event") == "message" and "code=" in msg.get("message", ""):
-                    return msg["message"]
-        except Exception as e:  # keep waiting through network blips
-            print(f"relay check failed: {e}", flush=True)
-        time.sleep(every)
-    raise SystemExit(f"Nobody authorized within {minutes} minutes.")
-
-
 def main() -> int:
     data_dir = Path(os.environ["SOCIAL_DATA_DIR"])
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -102,12 +81,6 @@ def main() -> int:
     url = os.environ.get("REDIRECT_URL", "").strip()
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     wait_branch = os.environ.get("WAIT_BRANCH", "").strip()
-    if not url and os.environ.get("USE_RELAY") == "true":
-        link = start(data_dir, cid, secret, RELAY_REDIRECT_URI)
-        (data_dir / "x-sign-in-link.txt").write_text(link + "\n")
-        subprocess.run(["bash", "social/data-branch.sh", "save", "X sign-in link"], check=True)
-        print("Waiting for Authorize on X...", flush=True)
-        url = wait_for_relay(state.load(data_dir, secret)["pending"]["state"])
     if not url and wait_branch:
         link = start(data_dir, cid, secret)
         (data_dir / "x-sign-in-link.txt").write_text(link + "\n")

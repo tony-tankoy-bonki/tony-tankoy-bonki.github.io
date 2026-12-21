@@ -264,6 +264,10 @@ def main(argv=None) -> int:
 
     cid, csecret = os.environ.get("X_CLIENT_ID"), os.environ.get("X_CLIENT_SECRET")
     x_state = state.load(data_dir, csecret) if csecret else {}
+    # First run: start from the refresh token made in the X developer console (secret
+    # X_REFRESH_TOKEN). It changes on every use, so later runs use the saved one.
+    if csecret and not x_state.get("refresh_token") and os.environ.get("X_REFRESH_TOKEN"):
+        x_state["refresh_token"] = os.environ["X_REFRESH_TOKEN"].strip()
     if cid and csecret and x_state.get("refresh_token"):
         try:
             tokens = platforms.x_refresh(cid, csecret, x_state["refresh_token"])
@@ -274,7 +278,7 @@ def main(argv=None) -> int:
         except Exception as e:
             failures.append(str(e))
     else:
-        summary("X skipped: not connected yet (run the 'Social: connect X' workflow).")
+        summary("X skipped: not connected yet (add the X_REFRESH_TOKEN secret).")
 
     append_log(data_dir, entry)
     for f in failures:
