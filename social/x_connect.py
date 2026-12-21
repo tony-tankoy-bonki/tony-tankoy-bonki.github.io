@@ -63,11 +63,16 @@ def main() -> int:
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     if url:
         finish(data_dir, cid, secret, url)
+        (data_dir / "x-sign-in-link.txt").unlink(missing_ok=True)
         msg = "X connected. Daily posts will now go to X too."
     else:
         link = start(data_dir, cid, secret)
-        msg = ("Open this link signed in as @HushCalmSocial and tap Authorize, then copy the "
-               f"address of the error page and run this workflow again with it:\n\n{link}")
+        # GitHub hides secret values in logs, which breaks the client id inside the link,
+        # so the link is also saved on the social-data branch (a client id isn't secret).
+        (data_dir / "x-sign-in-link.txt").write_text(link + "\n")
+        msg = ("Open x-sign-in-link.txt on the social-data branch, signed in as @HushCalmSocial, "
+               "tap Authorize, then copy the address of the error page and run this workflow "
+               "again with it.")
     print(msg)
     if out:
         with open(out, "a") as f:
