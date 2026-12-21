@@ -60,3 +60,52 @@ OAuth 2.0 Client ID and Client Secret into the two secrets. Then, on the app's K
 refresh token for @HushCalmSocial and save the **refresh token** as the secret `X_REFRESH_TOKEN`
 (the access token isn't needed). The first post uses it; after that the job keeps its own
 updated copy, encrypted, on the social-data branch.
+
+## YouTube Shorts (and TikTok by hand)
+
+Every day at 16:00 UTC, "Social: YouTube Short" (`shorts.py`) asks Claude for a short vertical
+video on the day's theme from the weekly mix (`video_maker.py` writes and renders it: screen
+recordings and graphics, no realistic synthetic people), uploads it to YouTube as a public Short
+(category Science & Technology, not made for kids), and logs it in `shorts-log.jsonl` on the
+`social-data` branch. One Short a day at most. The video itself is never committed.
+
+**TikTok:** the same video and a caption are kept as the run's `short` artifact for 14 days, and
+the bot opens an issue "TikTok video ready <date>" that @mentions you (so you get an email) with the
+caption and a link to the run. Download, unzip, post `short.mp4` in TikTok with the caption: about 30
+seconds.
+
+**Alerts:** each run checks the last 7 days of Shorts and opens one "Engagement: Short ..." issue per
+video once it reaches 1,000 views, 50 likes or 5 comments.
+
+- **Test it:** Actions > "Social: YouTube Short" > Run workflow (the "Only render" box is ticked by
+  default): the video lands in the run's artifacts, nothing is uploaded and no issue is opened.
+- **Pause it:** repo variable `SOCIAL_SHORTS` = `off` (or `SOCIAL_AUTOPOST` = `off` for all posting).
+- Without the `YT_*` secrets it still makes the video and the TikTok issue, and skips YouTube.
+
+### One-time setup
+
+1. **Channel:** signed in to the Google account that will own it, open YouTube > your profile
+   picture > Create a channel (use a brand name such as Hush, not a personal name).
+2. **Google Cloud project:** console.cloud.google.com > project picker > New project (e.g. `hush-shorts`).
+3. **API:** APIs & Services > Library > "YouTube Data API v3" > Enable.
+4. **Google Auth Platform** (left menu, or search "Google Auth Platform"; click Get started if asked):
+   - **Branding:** app name (Hush), support email, developer contact email. Save.
+   - **Audience:** User type **External**. Then, under Publishing status, click **Publish app** so it
+     says **In production**. (In "Testing", Google refresh tokens die after 7 days and uploads stop.)
+     You don't need Google's verification for your own channel; you will just see a "Google hasn't
+     verified this app" screen once: click Advanced > Go to ... (unsafe) to continue.
+   - **Clients:** Create client > Application type **Web application** > under Authorised redirect
+     URIs add `https://developers.google.com/oauthplayground` > Create. Copy the Client ID and
+     Client secret (the secret is only shown in full once; download the JSON to be safe).
+5. **Refresh token:** open https://developers.google.com/oauthplayground, click the gear (top right),
+   tick **Use your own OAuth credentials**, paste the Client ID and Client secret. In "Input your own
+   scopes" paste
+   `https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly`,
+   click **Authorize APIs**, sign in as the channel's account and pick the Hush channel, allow. Then
+   click **Exchange authorization code for tokens** and copy the **Refresh token**.
+6. **Secrets** (repo Settings > Secrets and variables > Actions > New repository secret):
+   `YT_CLIENT_ID`, `YT_CLIENT_SECRET`, `YT_REFRESH_TOKEN`. This token doesn't change on use, so
+   it stays valid unless you revoke it or it goes unused for 6 months.
+
+Quota: an upload uses the separate "Video Uploads" quota (100 a day by default) and the stats check
+1 unit of the normal 10,000 a day, so one Short a day is well inside the free limits.
