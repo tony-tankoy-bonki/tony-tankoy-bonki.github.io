@@ -7,9 +7,9 @@ name: "Social: daily post"
 
 on:
   schedule:
-    - cron: "0 14 * * *" # X, every day 14:00 UTC
-    - cron: "0 19 * * 1-5" # Bluesky, Mon-Fri 19:00 UTC
-    - cron: "0 17 * * 0,6" # Bluesky, Sat-Sun 17:00 UTC
+    - cron: "7 14 * * *" # X, every day ~14:07 UTC (off the hour: GitHub drops many :00 runs)
+    - cron: "7 19 * * 1-5" # Bluesky, Mon-Fri ~19:07 UTC
+    - cron: "7 17 * * 0,6" # Bluesky, Sat-Sun ~17:07 UTC
   workflow_dispatch:
     inputs:
       dry_run:
@@ -63,8 +63,8 @@ jobs:
         run: |
           if [ "$PREVIEW" = "true" ]; then exec python social/autopost.py --preview 7; fi
           case "$SCHEDULE" in
-            "0 14 * * *") PLATFORM=x ;;
-            "0 19 * * 1-5"|"0 17 * * 0,6") PLATFORM=bluesky ;;
+            "7 14 * * *") PLATFORM=x ;;
+            "7 19 * * 1-5"|"7 17 * * 0,6") PLATFORM=bluesky ;;
             *) PLATFORM="${CHOSEN:-both}" ;;
           esac
           if [ "$DRY" = "true" ]; then
