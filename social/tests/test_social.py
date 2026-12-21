@@ -172,6 +172,7 @@ def test_main_dry_run_posts_nothing(tmp_path, monkeypatch):
     monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: pytest.fail("posted"))
     assert autopost.main(["--dry-run"]) == 0
     assert autopost.read_log(tmp_path) == []
+    assert json.loads((tmp_path / "last-draft.json").read_text())["x_text"] == "A calm post."
 
 
 def test_make_good_draft_retries_with_feedback(monkeypatch):
