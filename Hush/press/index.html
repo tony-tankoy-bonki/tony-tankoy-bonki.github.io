@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hush: Calm Social · Press kit</title>
+<meta name="description" content="Press kit for Hush: Calm Social, a free iPhone app for keeping up with friends without the endless scroll. Descriptions, key facts, logos and screenshots.">
+<style>
+  :root { --accent: #5856D6; --text: #1c1c1e; --head: #000; --muted: #6e6e73; --card: #fff; --line: rgba(0,0,0,.08); --soft: #f2f2f7; }
+  * { box-sizing: border-box; }
+  html { background: #EEEEF3; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(#FFFFFF, #EEEEF3); color: var(--text); font: 17px/1.55 "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif; -webkit-text-size-adjust: 100%; overflow-wrap: break-word; }
+  main { width: 100%; max-width: 760px; margin: 0 auto; padding: max(32px, env(safe-area-inset-top)) 20px max(64px, env(safe-area-inset-bottom)); }
+  header.top { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 0.5px solid var(--line); }
+  header.top svg { width: 32px; height: 32px; flex: none; }
+  header.top .name { font-weight: 700; font-size: 24px; letter-spacing: -0.02em; }
+  header.top .tag { margin-left: auto; color: var(--muted); font-size: 15px; }
+  .hero { padding: 40px 0 8px; }
+  h1 { font-size: clamp(40px, 12vw, 84px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; color: var(--head); margin: 0 0 16px; }
+  h1 em { font-style: normal; color: var(--accent); }
+  .sub { color: var(--muted); font-size: clamp(17px, 4.6vw, 21px); line-height: 1.45; margin: 0 0 20px; max-width: 36em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .actions .btn { flex: 1 1 auto; }
+  @media (min-width: 560px) { .actions .btn { flex: 0 0 auto; } }
+  a.btn, button.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border-radius: 12px; border: 0; background: var(--soft); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; line-height: 1.3; text-align: center; text-decoration: none; cursor: pointer; }
+  a.btn.main { background: var(--accent); color: #fff; }
+  a.btn:hover, button.btn:hover { opacity: .85; }
+  section { margin-top: 48px; }
+  h2 { font-size: clamp(24px, 6.4vw, 32px); line-height: 1.15; letter-spacing: -0.03em; font-weight: 800; color: var(--head); margin: 0 0 6px; }
+  h2 + .note { color: var(--muted); margin: 0 0 16px; font-size: 16px; }
+  h3 { font-size: 15px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0; }
+  p { margin: 0 0 12px; }
+  a { color: var(--accent); }
+  .card { background: var(--card); border: 0.5px solid var(--line); border-radius: 18px; padding: 18px; margin: 0 0 12px; }
+  .copyhead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .copyhead button.btn { min-height: 36px; padding: 6px 14px; font-size: 15px; flex: none; }
+  .copytext { margin: 0; }
+  dl.facts { margin: 0; }
+  dl.facts div { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-bottom: 0.5px solid var(--line); }
+  dl.facts div:first-child { padding-top: 0; }
+  dl.facts div:last-child { border-bottom: 0; padding-bottom: 0; }
+  dl.facts dt { font-weight: 600; }
+  dl.facts dd { margin: 0; color: var(--text); }
+  @media (max-width: 520px) { dl.facts div { grid-template-columns: minmax(0, 1fr); } }
+  ul.plain { margin: 0; padding-left: 1.2em; }
+  ul.plain li { margin: 0 0 6px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr)); gap: 12px; }
+  .grid.shots { grid-template-columns: repeat(auto-fit, minmax(min(100%, 124px), 1fr)); }
+  figure.asset { margin: 0; background: var(--card); border: 0.5px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  figure.asset .frame { background: var(--soft); border-radius: 10px; display: flex; align-items: center; justify-content: center; aspect-ratio: 1 / 1; overflow: hidden; }
+  .shots figure.asset .frame { aspect-ratio: 1320 / 2868; background: none; }
+  figure.asset img { display: block; max-width: 100%; height: auto; }
+  .logos figure.asset img { width: 62%; }
+  .shots figure.asset img { width: 100%; border-radius: 8px; }
+  @media (max-width: 520px) {
+    .grid.logos { grid-template-columns: minmax(0, 1fr); }
+    .logos figure.asset { display: grid; grid-template-columns: 88px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 14px; row-gap: 4px; align-items: center; }
+    .logos figure.asset .frame { grid-row: 1 / span 2; }
+    .logos figure.asset figcaption { align-self: end; }
+    .logos figure.asset a.dl { align-self: start; }
+  }
+  figure.asset figcaption { font-size: 14px; color: var(--muted); line-height: 1.35; }
+  figure.asset figcaption strong { display: block; color: var(--text); font-weight: 600; }
+  figure.asset a.dl { font-size: 15px; font-weight: 600; text-decoration: none; }
+  .zip { margin-top: 16px; }
+  footer { margin-top: 56px; padding-top: 16px; border-top: 0.5px solid var(--line); color: var(--muted); font-size: 14px; }
+  footer p { margin: 0 0 8px; }
+  footer a { color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#5856D6" d="M20.5 4.2A12 12 0 1 0 27.8 20 9.6 9.6 0 0 1 20.5 4.2z"/></svg>
+    <span class="name">Hush</span>
+    <span class="tag">Press kit</span>
+  </header>
+
+  <div class="hero">
+    <h1>Write about <em>Hush</em></h1>
+    <p class="sub">Everything you need for a story, with nothing to ask for. Copy the text, take the facts, download the images.</p>
+    <div class="actions">
+      <a class="btn main" href="assets/hush-press-kit.zip" download>Download everything (.zip)</a>
+      <a class="btn" href="mailto:hushcalmsocial@gmail.com">Email Hush</a>
+    </div>
+  </div>
+
+  <section id="descriptions" aria-labelledby="h-desc">
+    <h2 id="h-desc">Descriptions</h2>
+    <p class="note">Use any of these as they are, or edit them to fit.</p>
+
+    <div class="card">
+      <div class="copyhead"><h3 id="d1">One line</h3><button class="btn" type="button" data-copy="t1" aria-describedby="d1">Copy</button></div>
+      <p class="copytext" id="t1">Hush is a free iPhone app for keeping up with friends on Instagram without the endless scroll.</p>
+    </div>
+
+    <div class="card">
+      <div class="copyhead"><h3 id="d2">50 words</h3><button class="btn" type="button" data-copy="t2" aria-describedby="d2">Copy</button></div>
+      <p class="copytext" id="t2">Hush is a free iPhone app for keeping up with friends, not scrolling forever. It opens Instagram's normal mobile website and hides the short video feed, Explore and suggested posts. Home shows new posts from people you follow, then a "You're all caught up" screen. Messages and Stories still work.</p>
+    </div>
+
+    <div class="card">
+      <div class="copyhead"><h3 id="d3">150 words</h3><button class="btn" type="button" data-copy="t3" aria-describedby="d3">Copy</button></div>
+      <p class="copytext" id="t3">Hush: Calm Social is a free iPhone app for people who want to keep up with friends without losing their evenings to endless short videos. It opens Instagram's normal mobile website and hides the parts built to keep you scrolling: the short video feed, Explore and suggested posts. Home shows new posts from people you follow, newest first. When you reach the end, Hush shows a "You're all caught up" screen, so there is a natural place to stop. Messages, Stories and profiles work as usual. Hush has no ads of its own, no tracking and no account of its own; you sign in to Instagram directly. It was made in Ireland by Tony, a 25-year-old solo developer, with help from AI tools. Hush is in public beta on TestFlight, with an App Store release planned for early January 2027. An optional one-time Hush Supporter tip helps fund the work.</p>
+    </div>
+  </section>
+
+  <section id="facts" aria-labelledby="h-facts">
+    <h2 id="h-facts">Key facts</h2>
+    <div class="card">
+      <dl class="facts">
+        <div><dt>Name</dt><dd>Hush: Calm Social</dd></div>
+        <div><dt>Price</dt><dd>Free. An optional one-time "Hush Supporter" tip adds a few extras, such as extra app icons.</dd></div>
+        <div><dt>Platform</dt><dd>iPhone only</dd></div>
+        <div><dt>Availability</dt><dd>Public beta on TestFlight: <a href="https://testflight.apple.com/join/VXhvWh53">testflight.apple.com/join/VXhvWh53</a></dd></div>
+        <div><dt>App Store</dt><dd>Release planned for early January 2027</dd></div>
+        <div><dt>Made by</dt><dd>Tony, a 25-year-old solo developer in Ireland, with help from AI tools</dd></div>
+        <div><dt>Privacy</dt><dd>No ads, no tracking and no account of its own. Hush has no servers of its own and collects nothing. <a href="../privacy/">Privacy policy</a></dd></div>
+        <div><dt>Independent</dt><dd>Hush is not affiliated with, endorsed by or connected to Meta or Instagram.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="what" aria-labelledby="h-what">
+    <h2 id="h-what">What it does</h2>
+    <div class="card">
+      <p>Hush opens Instagram's normal mobile website inside a simple iPhone app, and hides the parts built to keep you scrolling.</p>
+      <ul class="plain">
+        <li>The short video feed, Explore and suggested posts are hidden.</li>
+        <li>Home shows new posts from people you follow, then a "You're all caught up" screen.</li>
+        <li>Messages, Stories and profiles work as usual.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="story" aria-labelledby="h-story">
+    <h2 id="h-story">Why Hush exists</h2>
+    <div class="card">
+      <p>Tony, a 25-year-old developer in Ireland, got tired of losing evenings to endless short videos. He only opened the app to see what his friends were up to, and an hour later he was still scrolling.</p>
+      <p style="margin:0">So he built the version he wanted: see what your friends posted, reach the end, put the phone down. He made Hush on his own, with help from AI tools.</p>
+    </div>
+  </section>
+
+  <section id="assets" aria-labelledby="h-assets">
+    <h2 id="h-assets">Logos</h2>
+    <p class="note">PNG files. Please don't change the colours or shape of the moon.</p>
+    <div class="grid logos">
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-logo-rounded-1024.png" alt="Hush app icon with rounded corners: an indigo crescent moon on a light background" loading="lazy" width="1024" height="1024"></div>
+        <figcaption><strong>App icon, rounded</strong>1024 × 1024, transparent corners</figcaption>
+        <a class="dl" href="assets/hush-logo-rounded-1024.png" download>Download</a>
+      </figure>
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-icon-square-1024.png" alt="Hush app icon, square: an indigo crescent moon on a light background" loading="lazy" width="1024" height="1024"></div>
+        <figcaption><strong>App icon, square</strong>1024 × 1024</figcaption>
+        <a class="dl" href="assets/hush-icon-square-1024.png" download>Download</a>
+      </figure>
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-moon-transparent.png" alt="Hush indigo crescent moon on a transparent background" loading="lazy" width="546" height="558"></div>
+        <figcaption><strong>Moon, transparent</strong>546 × 558</figcaption>
+        <a class="dl" href="assets/hush-moon-transparent.png" download>Download</a>
+      </figure>
+    </div>
+  </section>
+
+  <section id="screens" aria-labelledby="h-screens">
+    <h2 id="h-screens">Screenshots</h2>
+    <p class="note">App Store set, 6.9-inch iPhone, 1320 × 2868 PNG.</p>
+    <div class="grid shots">
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-appstore-6.9-1.png" alt="Your feed has an end: the You're all caught up screen in Hush" loading="lazy" width="1320" height="2868"></div>
+        <figcaption><strong>1. Your feed has an end</strong></figcaption>
+        <a class="dl" href="assets/hush-appstore-6.9-1.png" download>Download</a>
+      </figure>
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-appstore-6.9-2.png" alt="No short videos, no Explore: the list of what Hush hides" loading="lazy" width="1320" height="2868"></div>
+        <figcaption><strong>2. What Hush hides</strong></figcaption>
+        <a class="dl" href="assets/hush-appstore-6.9-2.png" download>Download</a>
+      </figure>
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-appstore-6.9-3.png" alt="Free, no ads, no tracking: Hush settings with the optional Supporter tip" loading="lazy" width="1320" height="2868"></div>
+        <figcaption><strong>3. Free, made by one person</strong></figcaption>
+        <a class="dl" href="assets/hush-appstore-6.9-3.png" download>Download</a>
+      </figure>
+      <figure class="asset">
+        <div class="frame"><img src="assets/hush-appstore-6.9-4.png" alt="Pick a calm icon: the Classic, Indigo and Night app icons" loading="lazy" width="1320" height="2868"></div>
+        <figcaption><strong>4. Pick a calm icon</strong></figcaption>
+        <a class="dl" href="assets/hush-appstore-6.9-4.png" download>Download</a>
+      </figure>
+    </div>
+    <p class="zip"><a class="btn main" href="assets/hush-press-kit.zip" download>Download all logos and screenshots (.zip, 2 MB)</a></p>
+  </section>
+
+  <section id="contact" aria-labelledby="h-contact">
+    <h2 id="h-contact">Contact</h2>
+    <div class="card">
+      <p>Questions, interviews or a build to test: <a href="mailto:hushcalmsocial@gmail.com">hushcalmsocial@gmail.com</a></p>
+      <p style="margin:0">More: <a href="../links/">Hush links</a> · <a href="../privacy/">Privacy policy</a> · <a href="https://testflight.apple.com/join/VXhvWh53">Free iPhone beta</a></p>
+    </div>
+  </section>
+
+  <footer>
+    <p>Hush: Calm Social is made by one person in Ireland. Not affiliated with Meta or Instagram.</p>
+    <p><a href="../links/">Links</a> · <a href="../support/">Support</a> · <a href="../privacy/">Privacy</a></p>
+  </footer>
+</main>
+<script>
+  document.querySelectorAll('button[data-copy]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var text = document.getElementById(b.dataset.copy).textContent.trim();
+      var done = function () { b.textContent = 'Copied'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+      } else { fallback(text); done(); }
+    });
+  });
+  function fallback(text) {
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+  }
+</script>
+</body>
+</html>
