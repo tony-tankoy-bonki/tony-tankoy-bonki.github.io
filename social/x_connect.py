@@ -1,8 +1,8 @@
 """One-time X sign-in (OAuth 2.0 with PKCE), run from the 'Social: connect X' workflow.
 
 Step 1 (no URL): prints a link. Open it on a device signed in to @HushCalmSocial, tap
-Authorize. The browser then goes to http://127.0.0.1:8080/callback?... and shows an
-error page. That's expected: copy the whole address from the address bar.
+Authorize. The browser then goes to tony-tankoy-bonki.github.io/Hush/x-callback/?... (a 404 page,
+which is expected): copy the whole address from the address bar.
 Step 2: run the workflow again and paste that address. The sign-in is saved, encrypted.
 """
 
@@ -23,7 +23,9 @@ sys.path.insert(0, str(Path(__file__).parent))
 import platforms  # noqa: E402
 import state  # noqa: E402
 
-REDIRECT_URI = "http://127.0.0.1:8080/callback"
+# Must match the callback URL registered on the X app (console.x.com > app > Settings).
+# The page there is a plain 404; only the code and state in its address matter.
+REDIRECT_URI = "https://tony-tankoy-bonki.github.io/Hush/x-callback/"
 
 
 def start(data_dir: Path, client_id: str, secret: str, redirect_uri: str = REDIRECT_URI) -> str:
