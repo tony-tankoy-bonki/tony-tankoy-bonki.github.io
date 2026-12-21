@@ -332,3 +332,12 @@ def test_sections_fail_independently(env, monkeypatch):
     assert engage.main([], session=Router({}), client=FakeClient([])) == 1
     assert calls == ["alerts"]
     assert (env / engage.STATE_FILE).exists()
+
+
+def test_profile_record_keeps_avatar_and_drops_pronouns():
+    import bsky_profile as prof
+    cur = {"avatar": {"ref": "x"}, "pronouns": "he/him", "labels": {"values": [{"val": "bot"}]}}
+    rec = prof.build_record(cur, {"ref": "b"})
+    assert rec["avatar"] == {"ref": "x"} and "pronouns" not in rec
+    assert rec["banner"] == {"ref": "b"} and rec["labels"]["values"][0]["val"] == "bot"
+    assert len(rec["description"]) <= 256 and "\u2014" not in rec["description"]
