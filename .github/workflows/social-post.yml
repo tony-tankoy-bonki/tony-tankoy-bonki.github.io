@@ -8,8 +8,12 @@ name: "Social: daily post"
 on:
   schedule:
     - cron: "7 14 * * *" # X, every day ~14:07 UTC (off the hour: GitHub drops many :00 runs)
+    - cron: "37 15 * * *" # X backup: GitHub often runs schedules hours late or not at all;
+    - cron: "47 17 * * *" # X backup  a run that finds today's post already up does nothing.
     - cron: "7 19 * * 1-5" # Bluesky, Mon-Fri ~19:07 UTC
+    - cron: "37 20 * * 1-5" # Bluesky backup, Mon-Fri
     - cron: "7 17 * * 0,6" # Bluesky, Sat-Sun ~17:07 UTC
+    - cron: "37 18 * * 0,6" # Bluesky backup, Sat-Sun
   workflow_dispatch:
     inputs:
       dry_run:
@@ -63,8 +67,8 @@ jobs:
         run: |
           if [ "$PREVIEW" = "true" ]; then exec python social/autopost.py --preview 7; fi
           case "$SCHEDULE" in
-            "7 14 * * *") PLATFORM=x ;;
-            "7 19 * * 1-5"|"7 17 * * 0,6") PLATFORM=bluesky ;;
+            "7 14 * * *"|"37 15 * * *"|"47 17 * * *") PLATFORM=x ;;
+            "7 19 * * 1-5"|"37 20 * * 1-5"|"7 17 * * 0,6"|"37 18 * * 0,6") PLATFORM=bluesky ;;
             *) PLATFORM="${CHOSEN:-both}" ;;
           esac
           if [ "$DRY" = "true" ]; then
