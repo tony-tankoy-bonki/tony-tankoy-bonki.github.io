@@ -1,0 +1,49 @@
+name: "Social: replies and alerts"
+
+# Every 2 hours: answers Bluesky replies and mentions, drafts X replies into the
+# "X replies to approve" issue (react 👍 to post one), and opens an issue when a post
+# takes off. Pause posting: Settings > Secrets and variables > Actions > Variables >
+# SOCIAL_AUTOPOST = off or SOCIAL_REPLIES = off (it then only drafts and alerts).
+
+on:
+  schedule:
+    - cron: "30 8-22/2 * * *" # 08:30 to 22:30 UTC, every 2 hours (off the hour, so it never queues next to the daily post)
+  workflow_dispatch:
+
+permissions:
+  contents: write # push engage-state.json to the social-data branch
+  issues: write # approval issue and alerts
+
+concurrency:
+  group: social # same group as the daily post: X sign-in tokens change on every use
+  cancel-in-progress: false
+
+jobs:
+  engage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r social/requirements.txt
+      - name: Get the post log
+        run: bash social/data-branch.sh checkout
+      - name: Reply and alert
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOCIAL_DATA_DIR: data
+          SOCIAL_AUTOPOST: ${{ vars.SOCIAL_AUTOPOST }}
+          SOCIAL_REPLIES: ${{ vars.SOCIAL_REPLIES }}
+        run: python social/engage.py
+      - name: Save the reply log
+        if: always()
+        run: bash social/data-branch.sh save "Engage log ${{ github.run_id }}"

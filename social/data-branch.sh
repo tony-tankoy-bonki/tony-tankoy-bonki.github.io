@@ -16,6 +16,12 @@ case "$1" in
     if git diff --cached --quiet; then echo "Nothing to save"; exit 0; fi
     git -c user.name="hush-social-bot" -c user.email="hush-social-bot@users.noreply.github.com" \
       commit -q -m "$2"
-    git push -q origin social-data
+    # Another run may have pushed meanwhile: rebase onto it and try again.
+    for i in 1 2 3; do
+      if git push -q origin social-data; then exit 0; fi
+      git pull -q --rebase origin social-data || { git rebase --abort || true; }
+      sleep $((i * 3))
+    done
+    echo "Could not save the post log" >&2; exit 1
     ;;
 esac

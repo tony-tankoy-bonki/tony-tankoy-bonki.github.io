@@ -111,9 +111,12 @@ def x_refresh(client_id: str, client_secret: str, refresh_token: str, session=re
 
 
 def x_post(access_token: str, text: str, image_bytes: bytes | None = None,
-           session=requests) -> str:
+           session=requests, reply_to: str | None = None) -> str:
+    """Returns the post URL; the post id is its last part."""
     auth = {"Authorization": f"Bearer {access_token}"}
     body: dict = {"text": text}
+    if reply_to:
+        body["reply"] = {"in_reply_to_tweet_id": reply_to}
     if image_bytes:
         media = _check(session.post(f"{X_API}/media/upload", headers=auth,
                                     files={"media": ("image.png", image_bytes, "image/png")},
