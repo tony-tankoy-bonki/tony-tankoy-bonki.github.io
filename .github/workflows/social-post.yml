@@ -1,18 +1,30 @@
 name: "Social: daily post"
 
-# Writes one post a day with Claude and posts it to Bluesky and X.
+# Writes one post a day with Claude and posts it to X and Bluesky at different times.
+# The first run of the day writes the draft; the second reuses it.
 # Pause it: Settings > Secrets and variables > Actions > Variables > SOCIAL_AUTOPOST = off
 # (it then only drafts, posts nothing).
 
 on:
   schedule:
-    - cron: "0 17 * * *" # 17:00 UTC = 5 PM Dublin in winter, 6 PM in summer
+    - cron: "0 14 * * *" # X, every day 14:00 UTC
+    - cron: "0 19 * * 1-5" # Bluesky, Mon-Fri 19:00 UTC
+    - cron: "0 17 * * 0,6" # Bluesky, Sat-Sun 17:00 UTC
   workflow_dispatch:
     inputs:
       dry_run:
         description: "Only draft, post nothing"
         type: boolean
         default: true
+      platform:
+        description: "Where to post"
+        type: choice
+        options: [both, x, bluesky]
+        default: both
+      preview_week:
+        description: "Draft the next 7 days into preview.md on social-data (posts nothing)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write # push the post log to the social-data branch
@@ -45,8 +57,21 @@ jobs:
           HUSH_READ_TOKEN: ${{ secrets.HUSH_READ_TOKEN }}
           SOCIAL_DATA_DIR: data
           DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.SOCIAL_AUTOPOST == 'off' }}
+          PREVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_week }}
+          SCHEDULE: ${{ github.event.schedule }}
+          CHOSEN: ${{ inputs.platform }}
         run: |
-          if [ "$DRY" = "true" ]; then python social/autopost.py --dry-run; else python social/autopost.py; fi
+          if [ "$PREVIEW" = "true" ]; then exec python social/autopost.py --preview 7; fi
+          case "$SCHEDULE" in
+            "0 14 * * *") PLATFORM=x ;;
+            "0 19 * * 1-5"|"0 17 * * 0,6") PLATFORM=bluesky ;;
+            *) PLATFORM="${CHOSEN:-both}" ;;
+          esac
+          if [ "$DRY" = "true" ]; then
+            python social/autopost.py --dry-run --platform "$PLATFORM"
+          else
+            python social/autopost.py --platform "$PLATFORM"
+          fi
       - name: Save the post log
         if: always()
         run: bash social/data-branch.sh save "Post log ${{ github.run_id }}"
