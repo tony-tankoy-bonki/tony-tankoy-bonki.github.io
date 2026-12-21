@@ -236,6 +236,9 @@ def main(argv=None) -> int:
     summary(f"### Draft ({d.theme})\n\n**X:**\n\n{d.x_text}\n\n**Bluesky:**\n\n{d.bluesky_text}\n\n"
             f"Image: {d.image}\n")
     if args.dry_run:
+        # Kept on the social-data branch so drafts can be reviewed without opening Actions.
+        (data_dir / "last-draft.json").write_text(json.dumps(
+            {"made": datetime.now(timezone.utc).isoformat(), **d.model_dump()}, indent=2, ensure_ascii=False))
         summary("Dry run: nothing posted.")
         return 0
 
