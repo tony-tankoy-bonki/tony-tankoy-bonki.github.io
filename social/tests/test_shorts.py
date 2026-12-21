@@ -1,0 +1,226 @@
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import shorts  # noqa: E402
+import youtube  # noqa: E402
+
+NOW = datetime(2026, 12, 21, 16, 0, tzinfo=timezone.utc)  # a Monday
+REPO = "owner/repo"
+
+
+class Resp:
+    def __init__(self, data, status=200, headers=None):
+        self._d, self.status_code, self.headers = data, status, headers or {}
+        self.content = json.dumps(data).encode()
+        self.text = self.content.decode()
+
+    def json(self):
+        return self._d
+
+
+class Router:
+    """Fake requests session: routes (METHOD, url substring) to data or a callable."""
+
+    def __init__(self, routes):
+        self.routes, self.calls = routes, []
+
+    def _go(self, method, url, **kw):
+        self.calls.append((method, url, kw))
+        for (m, part), out in self.routes.items():
+            if m == method and part in url:
+                out = out(kw) if callable(out) else out
+                return out if isinstance(out, Resp) else Resp(out)
+        raise AssertionError(f"unexpected {method} {url}")
+
+    def get(self, url, **kw):
+        return self._go("GET", url, **kw)
+
+    def post(self, url, **kw):
+        return self._go("POST", url, **kw)
+
+    def put(self, url, **kw):
+        return self._go("PUT", url, **kw)
+
+    def patch(self, url, **kw):
+        return self._go("PATCH", url, **kw)
+
+    def sent(self, method, part):
+        return [(u, kw) for m, u, kw in self.calls if m == method and part in u]
+
+
+class FakeMaker:
+    """Stands in for video_maker (VideoSpec, render, draft_spec)."""
+
+    def __init__(self):
+        self.themes, self.rendered = [], []
+
+    def draft_spec(self, log, theme, client):
+        self.themes.append(theme)
+        return SimpleNamespace(spec=SimpleNamespace(hook="Your feed never ends. Hush does."),
+                               youtube_title="The feed that ends #Shorts",
+                               youtube_description="Hush shows friends' posts, then stops.",
+                               tiktok_caption="A feed with an end #screentime")
+
+    def render(self, spec, out_path):
+        self.rendered.append(out_path)
+        Path(out_path).write_bytes(b"fake mp4")
+        return Path(out_path)
+
+
+def routes(stats=None):
+    return {
+        ("POST", "/comments"): {"id": 1},
+        ("POST", "oauth2.googleapis.com/token"): {"access_token": "AT", "expires_in": 3599},
+        ("POST", "upload/youtube/v3/videos"): Resp({}, headers={"Location": "https://up.example/session1"}),
+        ("PUT", "up.example/session1"): {"id": "vid123"},
+        ("GET", "youtube/v3/videos"): {"items": [{"id": k, "statistics": v} for k, v in (stats or {}).items()]},
+        ("GET", f"repos/{REPO}/issues"): [],
+        ("POST", f"repos/{REPO}/issues"): lambda kw: {"number": 7},
+    }
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    for k, v in {"SOCIAL_DATA_DIR": str(tmp_path / "data"), "YT_CLIENT_ID": "cid",
+                 "YT_CLIENT_SECRET": "cs", "YT_REFRESH_TOKEN": "rt", "GITHUB_TOKEN": "gt",
+                 "GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "999"}.items():
+        monkeypatch.setenv(k, v)
+    for k in ("SOCIAL_AUTOPOST", "SOCIAL_SHORTS", "SOCIAL_BANNED_WORDS", "GITHUB_STEP_SUMMARY"):
+        monkeypatch.delenv(k, raising=False)
+    return tmp_path
+
+
+def run(env, session, maker, *args):
+    return shorts.main(["--out", str(env / "out"), *args], session=session, client=object(),
+                       maker=maker, now=NOW)
+
+
+def test_token_refresh_request():
+    s = Router(routes())
+    assert youtube.access_token("cid", "cs", "rt", s) == "AT"
+    (_, kw), = s.sent("POST", "oauth2")
+    assert kw["data"] == {"grant_type": "refresh_token", "refresh_token": "rt",
+                          "client_id": "cid", "client_secret": "cs"}
+
+
+def test_upload_request_shape(tmp_path):
+    s = Router(routes())
+    f = tmp_path / "v.mp4"
+    f.write_bytes(b"12345")
+    out = youtube.upload("AT", f, "Title <b>", "Desc", ["a"], session=s)
+    assert out == {"id": "vid123", "url": "https://youtube.com/shorts/vid123"}
+    (url, kw), = s.sent("POST", "upload/youtube")
+    assert kw["params"] == {"uploadType": "resumable", "part": "snippet,status"}
+    assert kw["headers"]["X-Upload-Content-Type"] == "video/mp4"
+    assert kw["headers"]["X-Upload-Content-Length"] == "5"
+    body = kw["json"]
+    assert body["snippet"]["categoryId"] == "28"
+    assert body["snippet"]["defaultLanguage"] == "en"
+    assert body["snippet"]["title"] == "Title b"
+    assert body["status"] == {"privacyStatus": "public", "selfDeclaredMadeForKids": False,
+                              "containsSyntheticMedia": False}
+    (_, put), = s.sent("PUT", "up.example")
+    assert put["data"] == b"12345"
+
+
+def test_video_stats():
+    s = Router(routes({"v1": {"viewCount": "12", "likeCount": "3", "commentCount": "1"}}))
+    assert youtube.video_stats("AT", ["v1"], s) == {"v1": {"views": 12, "likes": 3, "comments": 1}}
+
+
+def test_daily_run_uploads_logs_and_hands_off(env):
+    s, maker = Router(routes()), FakeMaker()
+    assert run(env, s, maker) == 0
+    assert maker.themes == ["build in public"]  # Monday in autopost's weekly mix
+    assert (env / "out" / "caption.txt").read_text().strip() == "A feed with an end #screentime"
+    log = shorts.read_log(env / "data")
+    assert log[0]["youtube_url"] == "https://youtube.com/shorts/vid123"
+    assert log[0]["hook"] == "Your feed never ends. Hush does."
+    assert set(log[0]) >= {"date", "hook", "title", "youtube_url", "tiktok_caption"}
+    (_, kw), = s.sent("POST", f"repos/{REPO}/issues")
+    assert kw["json"]["title"] == "TikTok video ready 2026-12-21"
+    assert "@tony-tankoy-bonki" in kw["json"]["body"]
+    assert "A feed with an end #screentime" in kw["json"]["body"]
+    assert f"https://github.com/{REPO}/actions/runs/999" in kw["json"]["body"]
+    assert not list((env / "data").glob("*.mp4"))  # video never lands in the data branch
+
+
+def test_once_a_day(env):
+    s, maker = Router(routes()), FakeMaker()
+    run(env, s, maker)
+    s2 = Router(routes())
+    assert run(env, s2, maker) == 0
+    assert not s2.sent("POST", "upload/youtube") and len(maker.rendered) == 1
+    assert run(env, s2, maker, "--force") == 0
+    assert len(s2.sent("POST", "upload/youtube")) == 1
+
+
+def test_existing_tiktok_issue_gets_a_comment(env):
+    r = routes()
+    r[("GET", f"repos/{REPO}/issues")] = [{"number": 3, "title": "TikTok video ready 2026-12-21"}]
+    s = Router(r)
+    run(env, s, FakeMaker())
+    assert all("/comments" in u for u, _ in s.sent("POST", f"repos/{REPO}/issues"))
+    assert s.sent("POST", "issues/3/comments")
+
+
+def test_dry_run_uploads_nothing(env):
+    s, maker = Router(routes()), FakeMaker()
+    assert run(env, s, maker, "--dry-run") == 0
+    assert (env / "out" / "short.mp4").exists()
+    assert not s.sent("POST", "upload/youtube") and not s.sent("PUT", "")
+    assert not s.sent("POST", "api.github.com")
+    assert shorts.read_log(env / "data") == []
+
+
+@pytest.mark.parametrize("var", ["SOCIAL_AUTOPOST", "SOCIAL_SHORTS"])
+def test_switch_off_uploads_nothing(env, monkeypatch, var):
+    monkeypatch.setenv(var, "off")
+    s = Router(routes())
+    assert run(env, s, FakeMaker()) == 0
+    assert not s.sent("POST", "upload/youtube")
+
+
+def test_private_name_is_rejected(env, monkeypatch):
+    monkeypatch.setenv("SOCIAL_BANNED_WORDS", "Feed")
+    with pytest.raises(RuntimeError, match="private name"):
+        run(env, Router(routes()), FakeMaker())
+
+
+def test_engagement_fires_once(env):
+    data = env / "data"
+    data.mkdir()
+    shorts.append_log(data, {"date": "2026-12-19", "title": "Old one", "hook": "h",
+                             "youtube_id": "v1", "youtube_url": "https://youtube.com/shorts/v1"})
+    shorts.append_log(data, {"date": "2026-12-01", "title": "Too old", "youtube_id": "v0"})
+    stats = {"v1": {"viewCount": "1500", "likeCount": "2", "commentCount": "0"}}
+    s = Router(routes(stats))
+    run(env, s, FakeMaker(), "--dry-run")
+    (_, get), = s.sent("GET", "youtube/v3/videos")
+    assert get["params"]["id"] == "v1"
+    issues = [kw["json"] for _, kw in s.sent("POST", f"repos/{REPO}/issues")]
+    assert [i["title"] for i in issues] == ["Engagement: Short Old one"]
+    assert "@tony-tankoy-bonki" in issues[0]["body"] and "1,500 views" in issues[0]["body"]
+    s2 = Router(routes(stats))
+    run(env, s2, FakeMaker(), "--dry-run")
+    assert not s2.sent("POST", f"repos/{REPO}/issues")
+
+
+def test_below_thresholds_no_alert(env):
+    data = env / "data"
+    data.mkdir()
+    shorts.append_log(data, {"date": "2026-12-20", "title": "Quiet", "youtube_id": "v1"})
+    s = Router(routes({"v1": {"viewCount": "999", "likeCount": "49", "commentCount": "4"}}))
+    run(env, s, FakeMaker(), "--dry-run")
+    assert not s.sent("POST", f"repos/{REPO}/issues")
+
+
+def test_real_video_maker_interface():
+    vm = pytest.importorskip("video_maker")
+    assert callable(vm.render) and callable(vm.draft_spec) and hasattr(vm, "VideoSpec")

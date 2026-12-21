@@ -1,0 +1,72 @@
+name: "Social: YouTube Short"
+
+# Once a day: makes one short video with Claude, uploads it to YouTube Shorts, and opens a
+# "TikTok video ready" issue (with the video in the run's artifacts) to post on TikTok by hand.
+# Also opens an "Engagement: Short ..." issue when a Short takes off.
+# Pause it: Settings > Secrets and variables > Actions > Variables > SOCIAL_SHORTS = off
+# (or SOCIAL_AUTOPOST = off for everything). It then only renders, uploads nothing.
+
+on:
+  schedule:
+    - cron: "0 16 * * *" # every day 16:00 UTC
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only render the video (saved in the run's artifacts), upload nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # push shorts-log.jsonl to the social-data branch
+  issues: write # TikTok hand-off and engagement alerts
+
+concurrency:
+  group: shorts # no X tokens here, so it can run beside the "social" group; the save step retries
+  cancel-in-progress: false
+
+jobs:
+  short:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+      - run: pip install -q -r social/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Get the post log
+        run: bash social/data-branch.sh checkout
+      - name: Make and upload the Short
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOCIAL_DATA_DIR: data
+          SOCIAL_AUTOPOST: ${{ vars.SOCIAL_AUTOPOST }}
+          SOCIAL_SHORTS: ${{ vars.SOCIAL_SHORTS }}
+          DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.SOCIAL_AUTOPOST == 'off' || vars.SOCIAL_SHORTS == 'off' }}
+          OUT: ${{ runner.temp }}/short
+        run: |
+          if [ "$DRY" = "true" ]; then
+            python social/shorts.py --dry-run --out "$OUT"
+          else
+            python social/shorts.py --out "$OUT"
+          fi
+      - name: Keep the video for TikTok
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: short
+          path: |
+            ${{ runner.temp }}/short/short.mp4
+            ${{ runner.temp }}/short/caption.txt
+          retention-days: 14
+          if-no-files-found: ignore
+      - name: Save the Shorts log
+        if: always()
+        run: bash social/data-branch.sh save "Shorts log ${{ github.run_id }}"
