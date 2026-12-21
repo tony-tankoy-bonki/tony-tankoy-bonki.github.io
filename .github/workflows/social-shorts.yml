@@ -8,7 +8,7 @@ name: "Social: YouTube Short"
 
 on:
   schedule:
-    - cron: "0 16 * * *" # every day 16:00 UTC
+    - cron: "13 16 * * *" # every day ~16:13 UTC (off the hour)
   workflow_dispatch:
     inputs:
       dry_run:
