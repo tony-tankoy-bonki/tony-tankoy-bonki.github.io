@@ -198,3 +198,22 @@ def test_wait_for_code_reads_pushed_file(monkeypatch):
     monkeypatch.setattr(x_connect.subprocess, "run", lambda *a, **k: next(calls))
     monkeypatch.setattr(x_connect.time, "sleep", lambda s: None)
     assert x_connect.wait_for_code("b").endswith("code=c")
+
+
+def test_relay_flow(tmp_path):
+    url = x_connect.start(tmp_path, "cid", "sec", x_connect.RELAY_REDIRECT_URI)
+    q = parse_qs(urlparse(url).query)
+    assert q["redirect_uri"] == [x_connect.RELAY_REDIRECT_URI]
+    nonce = q["state"][0]
+    back = f"{x_connect.RELAY_REDIRECT_URI}?state={nonce}&code=zz"
+
+    class G:
+        def get(self, u, **k):
+            assert u == x_connect.RELAY + nonce + "/json"
+            return type("R", (), {"text": json.dumps({"event": "open"}) + "\n" +
+                                  json.dumps({"event": "message", "message": back}) + "\n"})()
+    assert x_connect.wait_for_relay(nonce, session=G()) == back
+    sess = FakeSession([{"access_token": "a", "refresh_token": "r2"}])
+    x_connect.finish(tmp_path, "cid", "sec", back, session=sess)
+    assert sess.calls[0][1]["data"]["redirect_uri"] == x_connect.RELAY_REDIRECT_URI
+    assert state.load(tmp_path, "sec")["refresh_token"] == "r2"

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
 import os
 import secrets
 import subprocess
@@ -23,17 +24,20 @@ import platforms  # noqa: E402
 import state  # noqa: E402
 
 REDIRECT_URI = "http://127.0.0.1:8080/callback"
+# Web page that passes the code on automatically (X codes expire in 30 seconds).
+RELAY_REDIRECT_URI = "https://tony-tankoy-bonki.github.io/Hush/x-callback/"
+RELAY = "https://ntfy.sh/hush-x-"
 
 
-def start(data_dir: Path, client_id: str, secret: str) -> str:
+def start(data_dir: Path, client_id: str, secret: str, redirect_uri: str = REDIRECT_URI) -> str:
     verifier = secrets.token_urlsafe(64)[:96]
     challenge = base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
-    nonce = secrets.token_urlsafe(16)
+    nonce = secrets.token_urlsafe(24)
     data = state.load(data_dir, secret)
-    data["pending"] = {"verifier": verifier, "state": nonce}
+    data["pending"] = {"verifier": verifier, "state": nonce, "redirect_uri": redirect_uri}
     state.save(data_dir, secret, data)
     return platforms.X_AUTHORIZE_URL + "?" + urlencode({
-        "response_type": "code", "client_id": client_id, "redirect_uri": REDIRECT_URI,
+        "response_type": "code", "client_id": client_id, "redirect_uri": redirect_uri,
         "scope": platforms.X_SCOPES, "state": nonce,
         "code_challenge": challenge, "code_challenge_method": "S256",
     })
@@ -51,7 +55,8 @@ def finish(data_dir: Path, client_id: str, secret: str, redirect_url: str, sessi
     if not code:
         raise SystemExit("No code in that address. Copy the full address after tapping Authorize.")
     kwargs = {"session": session} if session else {}
-    tokens = platforms.x_exchange_code(client_id, secret, code, pending["verifier"], REDIRECT_URI, **kwargs)
+    tokens = platforms.x_exchange_code(client_id, secret, code, pending["verifier"],
+                                       pending.get("redirect_uri", REDIRECT_URI), **kwargs)
     data.pop("pending", None)
     data["refresh_token"] = tokens["refresh_token"]
     state.save(data_dir, secret, data)
@@ -72,6 +77,24 @@ def wait_for_code(branch: str, minutes: float = 10, every: float = 2.0) -> str:
     raise SystemExit(f"No x-code.txt appeared on {branch} in {minutes} minutes.")
 
 
+def wait_for_relay(nonce: str, minutes: float = 10, every: float = 2.0, session=None) -> str:
+    """Waits for the x-callback web page to pass on the address X sent the browser to."""
+    import requests
+    session = session or requests
+    deadline = time.time() + minutes * 60
+    while time.time() < deadline:
+        try:
+            r = session.get(RELAY + nonce + "/json", params={"poll": "1", "since": "all"}, timeout=15)
+            for line in r.text.splitlines():
+                msg = json.loads(line) if line.strip() else {}
+                if msg.get("event") == "message" and "code=" in msg.get("message", ""):
+                    return msg["message"]
+        except Exception as e:  # keep waiting through network blips
+            print(f"relay check failed: {e}", flush=True)
+        time.sleep(every)
+    raise SystemExit(f"Nobody authorized within {minutes} minutes.")
+
+
 def main() -> int:
     data_dir = Path(os.environ["SOCIAL_DATA_DIR"])
     data_dir.mkdir(parents=True, exist_ok=True)
@@ -79,6 +102,12 @@ def main() -> int:
     url = os.environ.get("REDIRECT_URL", "").strip()
     out = os.environ.get("GITHUB_STEP_SUMMARY")
     wait_branch = os.environ.get("WAIT_BRANCH", "").strip()
+    if not url and os.environ.get("USE_RELAY") == "true":
+        link = start(data_dir, cid, secret, RELAY_REDIRECT_URI)
+        (data_dir / "x-sign-in-link.txt").write_text(link + "\n")
+        subprocess.run(["bash", "social/data-branch.sh", "save", "X sign-in link"], check=True)
+        print("Waiting for Authorize on X...", flush=True)
+        url = wait_for_relay(state.load(data_dir, secret)["pending"]["state"])
     if not url and wait_branch:
         link = start(data_dir, cid, secret)
         (data_dir / "x-sign-in-link.txt").write_text(link + "\n")
