@@ -1,8 +1,9 @@
 """Hush vertical video maker (YouTube Shorts / TikTok).
 
 A short VideoSpec (hook, 2-4 screenshot scenes with captions, end line) is rendered into a
-1080x1920 30 fps H.264 MP4 with a silent audio track. The look lives in
-social/video/template.html: a 3D phone on white, soft fades, no music. The page exposes
+1080x1920 30 fps H.264 MP4 with a original music track. The look lives in
+social/video/template.html: a 3D phone on white, soft fades, an original chill
+background track from social/music.py (no licensed music). The page exposes
 window.setTime(t), so every frame is deterministic; Chromium (Playwright) screenshots each
 frame and ffmpeg encodes them.
 
@@ -178,7 +179,7 @@ def _ask(theme: str, recent_hooks: list[str], feedback: Optional[str], on_app_st
     ask = (
         f"Plan a 15-30 second vertical video (YouTube Shorts and TikTok) for Hush. Theme: {theme}.\n\n"
         "How the video looks: white background, a 3D iPhone showing one real Hush screenshot per "
-        "scene, one caption line above it, soft fades, no music, no voice. It opens with a big "
+        "scene, one caption line above it, soft fades, a calm original lo-fi track underneath, no voice. It opens with a big "
         "hook line, then 2-4 scenes, then an end card with the app icon, the name Hush, your "
         f"end_line and a button that says \"{end}\".\n\n"
         "The hook does all the work: a concrete moment or a clear claim that makes someone stop "
@@ -244,8 +245,13 @@ def _launch(pw):
         raise
 
 
-def render(spec: VideoSpec, out_path, fps: int = FPS, quality: int = 90) -> Path:
-    """Render spec to a vertical MP4 (H.264 yuv420p, 1080x1920, silent AAC). Returns out_path."""
+def render(spec: VideoSpec, out_path, fps: int = FPS, quality: int = 90,
+           music_seed: str | None = "hush") -> Path:
+    """Render spec to a vertical MP4 (H.264 yuv420p, 1080x1920, AAC). Returns out_path.
+
+    The sound is an original chill track from music.py, seeded by music_seed (a new track
+    per seed). music_seed=None gives a silent track.
+    """
     from playwright.sync_api import sync_playwright
 
     out_path = Path(out_path)
@@ -273,10 +279,16 @@ def render(spec: VideoSpec, out_path, fps: int = FPS, quality: int = 90) -> Path
             browser.close()
             if errors:
                 raise RuntimeError(f"template error: {errors[0]}")
+        if music_seed is None:
+            audio_in = ["-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100"]
+        else:
+            import music
+            wav = music.write_wav(tmp / "music.wav", music.make_track(spec.duration_s, music_seed))
+            audio_in = ["-i", str(wav)]
         subprocess.run([
             ffmpeg, "-y", "-loglevel", "error",
             "-framerate", str(fps), "-i", str(tmp / "f%05d.jpg"),
-            "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
+            *audio_in,
             "-map", "0:v", "-map", "1:a", "-shortest",
             "-vf", f"scale={W}:{H},format=yuv420p",
             "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-profile:v", "high",
