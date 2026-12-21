@@ -7,7 +7,7 @@ name: "Social: replies and alerts"
 
 on:
   schedule:
-    - cron: "0 8-22/2 * * *" # 08:00 to 22:00 UTC, every 2 hours
+    - cron: "30 8-22/2 * * *" # 08:30 to 22:30 UTC, every 2 hours (off the hour, so it never queues next to the daily post)
   workflow_dispatch:
 
 permissions:

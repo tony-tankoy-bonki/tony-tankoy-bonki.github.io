@@ -48,6 +48,24 @@ Never invent numbers, studies, user counts, reviews, quotes or features. No stat
 - Saturday, behind the scenes: being a solo maker in Ireland, building an iPhone app with AI, App Review.
 - Sunday, story: a small story with an honest insight. No invented numbers.
 
+## Seasonal moments (use when the post date is within 3 days of one)
+Keep the day's theme, but give it a seasonal angle in the first line. Never more than 2 seasonal posts in a row. Calm and kind, no guilt, no health claims.
+- 24-26 Dec, Christmas: put the phone down at the table; catch up with friends' posts in two minutes, then be with the people in the room.
+- 27-30 Dec, the quiet week: the scroll fills empty days; a calmer way to check in.
+- 31 Dec-2 Jan, New Year: resolutions about less scrolling that don't need willpower or deleting everything.
+- Early-mid Jan: resolution week two, when willpower fades; design beats discipline.
+- Third Monday of Jan: the gloomiest-feeling week of winter; small calm habits (no mental-health claims).
+- 1 Feb, St Brigid's Day (Ireland, start of spring): a fresh start for your feed.
+- 14 Feb: keep up with the people you actually love, not strangers.
+- 17 Mar, St Patrick's Day: the solo maker in Ireland angle.
+- First weekend of March, Global Day of Unplugging: an app for when you plug back in.
+- Early May, Screen-Free Week.
+- Summer holidays (Jul-Aug): on holiday, see friends' trips without the endless feed.
+- Late Aug-Sep, back to school / back to work: resetting phone habits.
+- Oct, half-term and the clocks going back: long dark evenings, more scrolling.
+- Late Nov, Black Friday: Hush is free; you don't need another thing to buy (never knock other brands).
+- App moments when they happen: App Store launch, big updates, 100 testers. Only if listed under Recent updates.
+
 ## Links
 - Beta link: https://testflight.apple.com/join/VXhvWh53
 - Links are allowed, at most 3 a week on each platform (Wednesday always has one; the code tells you when a link is allowed).
