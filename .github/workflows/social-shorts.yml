@@ -9,6 +9,7 @@ name: "Social: YouTube Short"
 on:
   schedule:
     - cron: "13 16 * * *" # every day ~16:13 UTC (off the hour)
+    - cron: "43 18 * * *" # backup: GitHub runs schedules late or skips them; a second run that day does nothing
   workflow_dispatch:
     inputs:
       dry_run:
