@@ -1,1 +1,0 @@
-https://x.com/i/oauth2/authorize?response_type=code&client_id=YnVWY1AxMm5QajczdzdQWmF1Ylc6MTpjaQ&redirect_uri=https%3A%2F%2Ftony-tankoy-bonki.github.io%2FHush%2Fx-callback%2F&scope=tweet.read+tweet.write+users.read+media.write+offline.access&state=eLG-X10TP4D5AR3Lt6uhP8Q89VPODKlI&code_challenge=_c-MfDrIr1be5NgucsLmU5qJqAin18YCykjdx7Af4tY&code_challenge_method=S256
