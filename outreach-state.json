@@ -1,6 +1,8 @@
 {
   "opt_out": [],
-  "authors": {},
+  "authors": {
+    "did:plc:kv6cplsjpabhl6fzssi46gmu": "2026-12-22T14:04:54.267707+00:00"
+  },
   "seen": [
     "at://did:plc:l2u34pyxepcombpqyxbhzgy3/app.bsky.feed.post/3n5am5z67us2a",
     "at://did:plc:uq73hz3mc7pk6z43j7d4asc6/app.bsky.feed.post/3n56sfh3lm22l",
@@ -11,18 +13,52 @@
     "2135106086382551125",
     "2135298348680892793",
     "2135330765001084995",
-    "2135016794893029430"
+    "2135016794893029430",
+    "at://did:plc:sw6sb5zvngjb6yisim7qc2df/app.bsky.feed.post/3n56x3daegs2e",
+    "at://did:plc:pmabelamluongtlgfr4eu6zj/app.bsky.feed.post/3n57cqzce422c",
+    "at://did:plc:ycknvh4lsmz7y74bwkeclx2j/app.bsky.feed.post/3n57detz2ic2y",
+    "at://did:plc:a3ifpbp74ln32mve7tcwv764/app.bsky.feed.post/3n57hlfn4fk2b",
+    "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
+    "at://did:plc:5tfyzcqajcghftz2ujz5ppnz/app.bsky.feed.post/3n57w42hozc2s"
   ],
-  "mentions": [],
-  "log": [],
+  "mentions": [
+    false
+  ],
+  "log": [
+    {
+      "time": "2026-12-22T14:04:54.267707+00:00",
+      "platform": "bluesky",
+      "action": "draft",
+      "url": "https://bsky.app/profile/electrarhodes.bsky.social/post/3n57b7qhqd227",
+      "note": ""
+    }
+  ],
   "bsky": {
     "days": {
-      "2026-12-22": {}
+      "2026-12-22": {
+        "drafts": 1
+      }
     },
-    "pending": {},
+    "pending": {
+      "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227": {
+        "comment_id": 7953896138,
+        "text": "The 1970s wrapping paper is the best detail here. Nothing in a feed has ever been as good as paper that waited fifty years for its moment. Happy Yule, and happy 17 years.",
+        "created": "2026-12-22T14:04:54.267707+00:00",
+        "url": "https://bsky.app/profile/electrarhodes.bsky.social/post/3n57b7qhqd227",
+        "parent": {
+          "uri": "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
+          "cid": "bafyreiegn7skuufq6n5r4jsodmttj7hwck54zt557lhyxo27cnu6ddx6mi"
+        },
+        "root": {
+          "uri": "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
+          "cid": "bafyreiegn7skuufq6n5r4jsodmttj7hwck54zt557lhyxo27cnu6ddx6mi"
+        }
+      }
+    },
     "handled": [],
     "liked": [],
-    "followed": []
+    "followed": [],
+    "issue": 26
   },
   "x": {
     "days": {
