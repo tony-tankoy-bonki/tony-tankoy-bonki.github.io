@@ -42,6 +42,32 @@ rewritten up to 3 times, then the day is skipped.
 Costs: Claude about 4 cents a day. X charges $0.015 a post, or $0.20 if it has a link; the link reply
 goes out at most 3 times a week, so X costs roughly $0.70 a week. Bluesky is free.
 
+## Outreach (getting the new accounts seen)
+
+Three times a day (09:41, 13:41, 20:41 UTC), "Social: outreach" (`outreach.py`) looks for popular
+posts from the last 24 hours on Bluesky and X about screen time, doomscrolling, digital minimalism,
+phone habits, social media breaks and new year phone resolutions, and drafts a short, useful reply
+to the best few (in the voice of `outreach.md` + `brand.md`).
+
+- **Nothing is posted without you.** Drafts go into the issues "X replies to approve" and
+  "Bluesky replies to approve", with the original post's link, author, followers and likes. React
+  👍 to post one, 👎 to drop it; they expire after 2 days. Unsolicited automated replies are spam
+  under both X's automation rules and Bluesky's guidelines, so this never changes.
+- **Caps:** 5 drafts per platform a day. Hush is named in at most 1 of every 4 drafts, never with a
+  link. Authors get at most one draft per 14 days.
+- **Skips:** opted-out people (the reply bot's do-not-reply list), our own posts, bots, brands, and
+  anything about politics, grief, health crises, kids or Meta/Instagram.
+- **X cost:** one search a day of 10 posts and their authors: at most about $0.15 (X charges $0.005
+  a post and $0.010 a user read). Logged per day in `outreach-state.json` on `social-data`.
+- **Bluesky likes and follows:** up to 15 likes and 5 follows a day of real people posting on the
+  topic, only if you set the variable `SOCIAL_OUTREACH_AUTO_ENGAGE` = `on`. It is off by default
+  because Bluesky's developer guidelines count automated likes and follows as spam; while off, the
+  run summary lists the posts and people worth a like or follow by hand. Never on X (its rules
+  forbid automated likes and aggressive following).
+- **Pause it:** variable `SOCIAL_OUTREACH` = `off`. `SOCIAL_AUTOPOST`/`SOCIAL_REPLIES` = `off` keep it
+  drafting but approved replies wait.
+- **Test it:** Actions > "Social: outreach" > Run workflow ("Only draft" is ticked by default).
+
 ## One-time setup (repo Settings > Secrets and variables > Actions > New repository secret)
 
 | Secret | Where to get it |
