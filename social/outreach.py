@@ -46,10 +46,11 @@ STATE_FILE = "outreach-state.json"
 X_TITLE = engage.APPROVAL_TITLE  # same issue as the mention replies
 BSKY_TITLE = "Bluesky replies to approve"
 
+X_AUTO_CAP = 3  # X replies sent without a 👍 per run: X can suspend for automated replies
 DRAFT_CAP = 5            # drafts per platform per UTC day
 BSKY_DRAFTS_PER_RUN = 2  # spread Bluesky drafts over the day's runs
 CLAUDE_TRIES_PER_RUN = 6  # candidates sent to Claude per platform per run (cost bound)
-LIKE_CAP = 15            # Bluesky likes per day (only with SOCIAL_OUTREACH_AUTO_ENGAGE=on)
+LIKE_CAP = 10            # Bluesky likes per day (only with SOCIAL_OUTREACH_AUTO_ENGAGE=on)
 FOLLOW_CAP = 5           # Bluesky follows per day (same switch)
 AUTHOR_COOLDOWN_DAYS = 14
 PENDING_DAYS = 2         # a reply to a day-old post is stale after that
@@ -290,6 +291,13 @@ def draft_comment(c: dict, text: str) -> str:
             f"Expires after {PENDING_DAYS} days.")
 
 
+def auto_reply() -> bool:
+    """tony (22 Dec): "take the risk and engage yourself, don't wait for my approval".
+    Drafts still go in the approval issue as a record, then post on the same run.
+    Set SOCIAL_OUTREACH_AUTO_REPLY=off to go back to waiting for a 👍."""
+    return os.environ.get("SOCIAL_OUTREACH_AUTO_REPLY", "on").lower() != "off"
+
+
 def draft_replies(st: dict, section: dict, cands: list[dict], gh: api.GitHub | None, client,
                   dry: bool, now: datetime, title: str, limit: int) -> int:
     """Draft up to `limit` replies into the approval issue. Returns how many."""
@@ -320,7 +328,7 @@ def draft_replies(st: dict, section: dict, cands: list[dict], gh: api.GitHub | N
             number = approval_issue(gh, section, title, c["platform_name"])
         cid = gh.comment(number, draft_comment(c, d.text))
         section["pending"][c["key"]] = {"comment_id": cid, "text": d.text, "created": now.isoformat(),
-                                        "url": c["url"], **c.get("refs", {})}
+                                        "url": c["url"], "auto": auto_reply(), **c.get("refs", {})}
         st["authors"][c["author_key"]] = now.isoformat()
         st["mentions"].append(d.mentions_hush)
         del st["mentions"][:-50]
@@ -440,6 +448,9 @@ def run_bluesky(st: dict, data_dir: Path, gh, client, post: bool, dry: bool, aut
     cands = [c for c in cands if on_topic(c)]
     summary(f"Bluesky: {len(posts)} posts found, {len(cands)} pass the skip rules.")
     draft_replies(st, bs, cands, gh, client, dry, now, BSKY_TITLE, BSKY_DRAFTS_PER_RUN)
+    if gh is not None and not dry and auto_reply():
+        engage.handle_approvals(bs, "", gh, post, now, session, days=PENDING_DAYS,
+                                poster=lambda key, p: b.reply(p["text"], p["parent"], p["root"]))
     bsky_likes_and_follows(st, None if dry or not post else b, cands, auto, now)
 
 
@@ -510,7 +521,9 @@ def run_x(st: dict, data_dir: Path, token: str, gh, client, post: bool, dry: boo
     summary(f"X: search read {len(out.get('data') or [])} posts (est. ${counts['usd']:.3f} today).")
     cands = usable(x_candidates(out), st, opt_out_list(st, data_dir), "x:" + xs["user_id"], now)
     cands = [c for c in cands if on_topic(c)]
-    draft_replies(st, xs, cands, gh, client, dry, now, X_TITLE, DRAFT_CAP)
+    draft_replies(st, xs, cands, gh, client, dry, now, X_TITLE, X_AUTO_CAP if auto_reply() else DRAFT_CAP)
+    if not dry and auto_reply():
+        engage.handle_approvals(xs, token, gh, post, now, session, days=PENDING_DAYS)
 
 
 # ---------------------------------------------------------------- main
