@@ -271,7 +271,13 @@ def test_likes_and_follows_off_by_default(env):
     assert records(sess, "app.bsky.feed.like") == [] and records(sess, "app.bsky.graph.follow") == []
 
 
-def test_likes_and_follows_capped_and_filtered(env):
+def test_likes_and_follows_capped_and_filtered(env, monkeypatch):
+    # Pretend Claude read every post and judged it worth joining.
+    def approve_all(st, section, cands, *a, **k):
+        for c in cands:
+            c["approved_by_claude"] = True
+        return 0
+    monkeypatch.setattr(outreach, "draft_replies", approve_all)
     posts = [bpost(i, likes=10 + i) for i in range(1, 25)] + [bpost(30, liked=True)]
     profiles = {f"did:plc:u{i}": profile(f"did:plc:u{i}", followers=100000) for i in range(1, 15)}
     profiles["did:plc:u20"] = profile("did:plc:u20", following=True)
@@ -330,3 +336,21 @@ def test_on_topic_filters_unrelated_posts():
     assert not outreach.on_topic({"text": "Fred Astaire in this novel is perfect"})
     assert not outreach.on_topic({"text": "Bird photos from the marsh today"})
     assert all(q.startswith('"') or " " not in q for q in outreach.BSKY_QUERIES)
+
+
+def test_likes_and_follows_only_posts_claude_approved():
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 22, 12, tzinfo=timezone.utc)
+    st = {"bsky": {"liked": [], "followed": [], "days": {}}}
+    base = {"liked": False, "following": False, "followers": 500, "posts": 300, "follows": 200,
+            "url": "u", "handle": "h", "cid": "c"}
+    cands = [dict(base, key="a", author_key="A", approved_by_claude=False),
+             dict(base, key="b", author_key="B")]
+    lines = []
+    orig = outreach.summary
+    outreach.summary = lines.append
+    try:
+        outreach.bsky_likes_and_follows(st, None, cands, False, now)
+    finally:
+        outreach.summary = orig
+    assert lines == []

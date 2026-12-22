@@ -307,6 +307,7 @@ def draft_replies(st: dict, section: dict, cands: list[dict], gh: api.GitHub | N
         del st["seen"][:-1000]
         allow = mention_allowed(st)
         d = decide(c, allow, client)
+        c["approved_by_claude"] = d.action != "skip"
         if d.action == "skip":
             summary(f"{c['platform_name']}: skipped {c['url']} ({d.reason})")
             continue
@@ -367,6 +368,9 @@ def bsky_likes_and_follows(st: dict, b: api.Bsky | None, cands: list[dict], auto
     bs = st["bsky"]
     counts = today_counts(bs, now.date().isoformat())
     liked, followed = set(bs["liked"]), set(bs["followed"])
+    # Only posts Claude read and judged worth joining: keyword matches alone let jokes,
+    # venting and adult promos through on the first live run.
+    cands = [c for c in cands if c.get("approved_by_claude")]
     to_like, authors = [], set()
     for c in cands:
         if len(to_like) >= LIKE_CAP - counts.get("likes", 0):
