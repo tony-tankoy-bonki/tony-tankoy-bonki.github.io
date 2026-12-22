@@ -312,7 +312,8 @@ def handle_approvals(xs: dict, token: str, gh: api.GitHub, post: bool, now: date
     for tid, p in list(pending.items()):
         votes = {r.get("content") for r in gh.reactions(p["comment_id"])
                  if (r.get("user") or {}).get("login", "").lower() == OWNER}
-        if "+1" in votes:
+        # "auto": outreach drafts tony chose to send without a 👍 (22 Dec); a 👎 still stops one.
+        if "+1" in votes or (p.get("auto") and "-1" not in votes):
             if not post:
                 continue  # replies are paused; keep it pending
             url = poster(tid, p)

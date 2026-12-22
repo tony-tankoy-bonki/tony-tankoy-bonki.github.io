@@ -6,6 +6,7 @@ name: "Social: outreach"
 # and posts the replies you approved. X search is capped at one small search a day.
 # Pause: Settings > Secrets and variables > Actions > Variables > SOCIAL_OUTREACH = off.
 # Bluesky likes and follows are ON (tony chose to take the risk, 22 Dec); set SOCIAL_OUTREACH_AUTO_ENGAGE = off to stop them.
+# Replies post WITHOUT a thumbs-up (tony, 22 Dec: "take the risk"); set SOCIAL_OUTREACH_AUTO_REPLY = off to require one again.
 
 on:
   schedule:
@@ -53,6 +54,7 @@ jobs:
           SOCIAL_REPLIES: ${{ vars.SOCIAL_REPLIES }}
           SOCIAL_OUTREACH: ${{ vars.SOCIAL_OUTREACH }}
           SOCIAL_OUTREACH_AUTO_ENGAGE: ${{ vars.SOCIAL_OUTREACH_AUTO_ENGAGE || 'on' }}
+          SOCIAL_OUTREACH_AUTO_REPLY: ${{ vars.SOCIAL_OUTREACH_AUTO_REPLY || 'on' }}
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
         run: python social/outreach.py $DRY_RUN
       - name: Save the outreach log

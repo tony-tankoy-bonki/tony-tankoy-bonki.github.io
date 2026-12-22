@@ -79,6 +79,7 @@ def env(monkeypatch, tmp_path):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("BSKY_HANDLE", "hush.bsky.social")
     monkeypatch.setenv("BSKY_APP_PASSWORD", "pw")
+    monkeypatch.setenv("SOCIAL_OUTREACH_AUTO_REPLY", "off")  # tests opt in to auto replies
     monkeypatch.setenv("SOCIAL_DATA_DIR", str(tmp_path))
     return tmp_path
 
@@ -354,3 +355,20 @@ def test_likes_and_follows_only_posts_claude_approved():
     finally:
         outreach.summary = orig
     assert lines == []
+
+
+def test_auto_reply_posts_on_same_run_unless_thumbs_down(env, monkeypatch):
+    monkeypatch.setenv("SOCIAL_OUTREACH_AUTO_REPLY", "on")
+    sess = Router(bsky_routes([bpost(1, likes=80)]))
+    st = run_bsky(env, sess, FakeClient([ok("Grey screen plus charging it in the hall works for me.")]))
+    rec = records(sess, "app.bsky.feed.post")
+    assert len(rec) == 1 and rec[0]["text"].startswith("Grey screen") and st["bsky"]["pending"] == {}
+    # The draft is still filed in the issue as a record.
+    assert sess.sent("POST", "/comments")
+
+
+def test_auto_reply_respects_owner_thumbs_down(env, monkeypatch):
+    monkeypatch.setenv("SOCIAL_OUTREACH_AUTO_REPLY", "on")
+    sess = Router(bsky_routes([bpost(1, likes=80)], reactions=[{"content": "-1", "user": {"login": OWNER}}]))
+    st = run_bsky(env, sess, FakeClient([ok("Grey screen plus charging it in the hall works for me.")]))
+    assert records(sess, "app.bsky.feed.post") == [] and st["bsky"]["pending"] == {}
