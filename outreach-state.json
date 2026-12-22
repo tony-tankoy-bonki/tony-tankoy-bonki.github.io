@@ -1,7 +1,8 @@
 {
   "opt_out": [],
   "authors": {
-    "did:plc:kv6cplsjpabhl6fzssi46gmu": "2026-12-22T14:04:54.267707+00:00"
+    "did:plc:kv6cplsjpabhl6fzssi46gmu": "2026-12-22T14:04:54.267707+00:00",
+    "did:plc:n2riza4hrgabw7ghtnn7dsep": "2026-12-22T14:25:21.603766+00:00"
   },
   "seen": [
     "at://did:plc:l2u34pyxepcombpqyxbhzgy3/app.bsky.feed.post/3n5am5z67us2a",
@@ -19,9 +20,16 @@
     "at://did:plc:ycknvh4lsmz7y74bwkeclx2j/app.bsky.feed.post/3n57detz2ic2y",
     "at://did:plc:a3ifpbp74ln32mve7tcwv764/app.bsky.feed.post/3n57hlfn4fk2b",
     "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
-    "at://did:plc:5tfyzcqajcghftz2ujz5ppnz/app.bsky.feed.post/3n57w42hozc2s"
+    "at://did:plc:5tfyzcqajcghftz2ujz5ppnz/app.bsky.feed.post/3n57w42hozc2s",
+    "at://did:plc:5hcsy2fwkjucidy3657one5s/app.bsky.feed.post/3n56tthktz223",
+    "at://did:plc:n2riza4hrgabw7ghtnn7dsep/app.bsky.feed.post/3n572khe3dc2o",
+    "at://did:plc:ckrrdhtzt2dh3bfpaazbrgkw/app.bsky.feed.post/3n5acwtwqwk2h",
+    "at://did:plc:a3ifpbp74ln32mve7tcwv764/app.bsky.feed.post/3n57hxynwnc2b",
+    "at://did:plc:5awznmuhow3ft3l63wy5b3ca/app.bsky.feed.post/3n57ovx5vms2d",
+    "at://did:plc:sqdzd22pccjypnnuzm3naomm/app.bsky.feed.post/3n57z7nu3rs2a"
   ],
   "mentions": [
+    false,
     false
   ],
   "log": [
@@ -31,33 +39,48 @@
       "action": "draft",
       "url": "https://bsky.app/profile/electrarhodes.bsky.social/post/3n57b7qhqd227",
       "note": ""
+    },
+    {
+      "time": "2026-12-22T14:25:21.603766+00:00",
+      "platform": "bluesky",
+      "action": "draft",
+      "url": "https://bsky.app/profile/birdhism.com/post/3n572khe3dc2o",
+      "note": ""
+    },
+    {
+      "time": "2026-12-22T14:25:21.603766+00:00",
+      "platform": "bluesky",
+      "action": "like",
+      "url": "https://bsky.app/profile/birdhism.com/post/3n572khe3dc2o",
+      "note": ""
+    },
+    {
+      "time": "2026-12-22T14:25:21.603766+00:00",
+      "platform": "bluesky",
+      "action": "follow",
+      "url": "https://bsky.app/profile/birdhism.com",
+      "note": ""
     }
   ],
   "bsky": {
     "days": {
       "2026-12-22": {
-        "drafts": 1
+        "drafts": 2,
+        "likes": 1,
+        "follows": 1
       }
     },
-    "pending": {
-      "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227": {
-        "comment_id": 7953896138,
-        "text": "The 1970s wrapping paper is the best detail here. Nothing in a feed has ever been as good as paper that waited fifty years for its moment. Happy Yule, and happy 17 years.",
-        "created": "2026-12-22T14:04:54.267707+00:00",
-        "url": "https://bsky.app/profile/electrarhodes.bsky.social/post/3n57b7qhqd227",
-        "parent": {
-          "uri": "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
-          "cid": "bafyreiegn7skuufq6n5r4jsodmttj7hwck54zt557lhyxo27cnu6ddx6mi"
-        },
-        "root": {
-          "uri": "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
-          "cid": "bafyreiegn7skuufq6n5r4jsodmttj7hwck54zt557lhyxo27cnu6ddx6mi"
-        }
-      }
-    },
-    "handled": [],
-    "liked": [],
-    "followed": [],
+    "pending": {},
+    "handled": [
+      "at://did:plc:kv6cplsjpabhl6fzssi46gmu/app.bsky.feed.post/3n57b7qhqd227",
+      "at://did:plc:n2riza4hrgabw7ghtnn7dsep/app.bsky.feed.post/3n572khe3dc2o"
+    ],
+    "liked": [
+      "at://did:plc:n2riza4hrgabw7ghtnn7dsep/app.bsky.feed.post/3n572khe3dc2o"
+    ],
+    "followed": [
+      "did:plc:n2riza4hrgabw7ghtnn7dsep"
+    ],
     "issue": 26
   },
   "x": {
