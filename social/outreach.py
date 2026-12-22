@@ -49,7 +49,7 @@ BSKY_TITLE = "Bluesky replies to approve"
 DRAFT_CAP = 5            # drafts per platform per UTC day
 BSKY_DRAFTS_PER_RUN = 2  # spread Bluesky drafts over the day's runs
 CLAUDE_TRIES_PER_RUN = 6  # candidates sent to Claude per platform per run (cost bound)
-LIKE_CAP = 15            # Bluesky likes per day (only with SOCIAL_OUTREACH_AUTO_ENGAGE=on)
+LIKE_CAP = 10            # Bluesky likes per day (only with SOCIAL_OUTREACH_AUTO_ENGAGE=on)
 FOLLOW_CAP = 5           # Bluesky follows per day (same switch)
 AUTHOR_COOLDOWN_DAYS = 14
 PENDING_DAYS = 2         # a reply to a day-old post is stale after that
