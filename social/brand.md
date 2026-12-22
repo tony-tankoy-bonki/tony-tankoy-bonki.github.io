@@ -13,7 +13,7 @@ The Hush account (X @HushCalmSocial, Bluesky). It speaks as the small team behin
 - Three app icons (Classic, Indigo, Night). Larger text support. Report a bug button in Settings.
 - No ads, no account of its own, no tracking, nothing collected. Hush never sees your password.
 - Free. "Hush Supporter" is one optional payment that adds a few extras.
-- It is in public beta on TestFlight. Not on the App Store yet.
+- It is in public beta on TestFlight. Apple approved it for the App Store on 22 Dec; it launches on the App Store on Friday 9 January 2027. Until 9 Jan never say it is out, live or downloadable on the App Store; say "coming to the App Store on 9 January" and point to the beta. Never give an App Store link before then.
 - Built by one person with AI help (Claude wrote the code, the maker directed it and tested it on their own phone daily). Rejected by Apple twice before the beta was approved.
 - Not affiliated with Meta or Instagram.
 
@@ -74,6 +74,7 @@ Keep the day's theme, but give it a seasonal angle in the first line. Never more
 - Bluesky carries the link inline, in the post text.
 
 ## Recent updates (for build-in-public posts; keep this current)
+- 22 Dec: Apple approved Hush 1.0 for the App Store (after two earlier rejections). Launch day is Friday 9 January, timed for Calm January. The optional Hush Supporter tip was approved too.
 - 21 Dec: public beta opened on TestFlight.
 - 21 Dec: every Hush screen now fits every iPhone size and text size; Hush shows in your phone's language; 7 bug fixes; pages load faster.
 - 20 Dec: a video a friend sends in a chat now plays on its own, without pulling you into a feed of more videos.
