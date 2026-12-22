@@ -66,9 +66,19 @@ X_SEARCH_RESULTS = 10    # the endpoint's minimum
 X_DAILY_USD = 0.20
 X_SEARCHES_PER_DAY = 1
 
-BSKY_QUERIES = ["screen time", "doomscrolling", "digital minimalism", "phone addiction",
-                "social media break", "Calm January", "phone free january",
-                "new year phone resolution"]
+# Quoted: Bluesky search matches unquoted words separately ("screen" OR "time" style noise).
+BSKY_QUERIES = ['"screen time"', "doomscrolling", '"digital minimalism"', '"phone addiction"',
+                '"social media break"', '"Calm January"', '"phone free january"',
+                '"less scrolling"', '"scroll less"']
+# A post must actually say one of these to be drafted for, liked or have its author followed.
+ON_TOPIC = re.compile(r"screen ?time|doom ?scroll\w*|digital minimalis\w*|phone addict\w*|"
+                      r"social media (break|detox)|calm january|phone[- ]free|scroll(ing)? less|"
+                      r"less scrolling|on my phone (too much|less)|digital detox|dumb ?phone",
+                      re.IGNORECASE)
+
+
+def on_topic(c: dict) -> bool:
+    return bool(ON_TOPIC.search(c.get("text", "")))
 X_QUERY = ('("screen time" OR doomscrolling OR "digital minimalism" OR "phone addiction" OR '
            '"social media break" OR "calm january" OR "phone free january" OR '
            '"scroll less" OR "less screen time") lang:en -is:retweet -is:reply -has:links '
@@ -423,6 +433,7 @@ def run_bluesky(st: dict, data_dir: Path, gh, client, post: bool, dry: bool, aut
         return
     profiles = {p["did"]: p for p in b.profiles(sorted({p["author"]["did"] for p in posts}))}
     cands = usable(bsky_candidates(posts, profiles), st, opt_out_list(st, data_dir), b.did, now)
+    cands = [c for c in cands if on_topic(c)]
     summary(f"Bluesky: {len(posts)} posts found, {len(cands)} pass the skip rules.")
     draft_replies(st, bs, cands, gh, client, dry, now, BSKY_TITLE, BSKY_DRAFTS_PER_RUN)
     bsky_likes_and_follows(st, None if dry or not post else b, cands, auto, now)
@@ -494,6 +505,7 @@ def run_x(st: dict, data_dir: Path, token: str, gh, client, post: bool, dry: boo
     counts["usd"] = x_cost(counts)
     summary(f"X: search read {len(out.get('data') or [])} posts (est. ${counts['usd']:.3f} today).")
     cands = usable(x_candidates(out), st, opt_out_list(st, data_dir), "x:" + xs["user_id"], now)
+    cands = [c for c in cands if on_topic(c)]
     draft_replies(st, xs, cands, gh, client, dry, now, X_TITLE, DRAFT_CAP)
 
 

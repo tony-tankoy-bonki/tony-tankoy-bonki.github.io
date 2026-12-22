@@ -323,3 +323,10 @@ def test_sections_fail_independently(env, monkeypatch):
     monkeypatch.setattr(outreach, "run_bluesky", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("down")))
     assert outreach.main([], session=Router({("POST", "x"): Resp({}, 500)}), client=FakeClient([])) == 1
     assert (env / outreach.STATE_FILE).exists()
+def test_on_topic_filters_unrelated_posts():
+
+    assert outreach.on_topic({"text": "Cutting my screen time for January"})
+    assert outreach.on_topic({"text": "Doomscrolling again at 2am"})
+    assert not outreach.on_topic({"text": "Fred Astaire in this novel is perfect"})
+    assert not outreach.on_topic({"text": "Bird photos from the marsh today"})
+    assert all(q.startswith('"') or " " not in q for q in outreach.BSKY_QUERIES)
