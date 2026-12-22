@@ -300,7 +300,14 @@ def approval_issue(gh: api.GitHub, xs: dict) -> int:
 
 
 def handle_approvals(xs: dict, token: str, gh: api.GitHub, post: bool, now: datetime,
-                     session=requests) -> None:
+                     session=requests, poster=None, days: int = PENDING_DAYS) -> None:
+    """Post drafts the owner reacted 👍 to, drop 👎 ones, expire old ones.
+
+    poster(key, pending_entry) -> url posts one draft; the default replies on X.
+    outreach.py reuses this for its X and Bluesky drafts."""
+    if poster is None:
+        def poster(tid, p):
+            return api.x_reply(token, p["text"], tid, session)
     pending, done = xs.setdefault("pending", {}), xs.setdefault("handled", [])
     for tid, p in list(pending.items()):
         votes = {r.get("content") for r in gh.reactions(p["comment_id"])
@@ -308,20 +315,20 @@ def handle_approvals(xs: dict, token: str, gh: api.GitHub, post: bool, now: date
         if "+1" in votes:
             if not post:
                 continue  # replies are paused; keep it pending
-            url = api.x_reply(token, p["text"], tid, session)
+            url = poster(tid, p)
             del pending[tid]
             done.append(tid)
-            summary(f"X: posted approved reply {url}")
+            summary(f"Posted approved reply {url}")
             gh.edit_comment(p["comment_id"], f"Posted: {url}\n\n> {p['text']}")
         elif "-1" in votes:
             del pending[tid]
             done.append(tid)
             gh.edit_comment(p["comment_id"], f"Dropped\n\n> {p['text']}")
-        elif now - parse_time(p["created"]) > timedelta(days=PENDING_DAYS):
+        elif now - parse_time(p["created"]) > timedelta(days=days):
             del pending[tid]
             done.append(tid)
             gh.edit_comment(p["comment_id"],
-                            f"Expired (not approved within {PENDING_DAYS} days)\n\n> {p['text']}")
+                            f"Expired (not approved within {days} days)\n\n> {p['text']}")
     del done[:-500]
 
 

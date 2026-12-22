@@ -29,6 +29,7 @@ Never invent numbers, studies, user counts, reviews, quotes or features. No stat
 - Don't shame people for scrolling. Calm, warm, a little dry. Short sentences.
 - No medical or mental health claims.
 - Never ask people to DM for anything, never run giveaways, never ask for follows.
+- Outreach replies (to strangers' posts, see outreach.md): never a link of any kind, no "link in bio", and Hush named in at most 1 of every 4 replies, only when it directly fits. Every outreach reply is approved by a human before it posts.
 
 ## Voice
 - The first line does the work: strong and specific, a concrete moment or a clear claim. No warm-up.

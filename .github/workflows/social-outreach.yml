@@ -1,0 +1,60 @@
+name: "Social: outreach"
+
+# Three times a day: finds popular recent posts on Bluesky and X about screen time and
+# doomscrolling, drafts a few useful replies into the "X replies to approve" and
+# "Bluesky replies to approve" issues (react 👍 to post one; nothing is posted otherwise),
+# and posts the replies you approved. X search is capped at one small search a day.
+# Pause: Settings > Secrets and variables > Actions > Variables > SOCIAL_OUTREACH = off.
+# Bluesky likes and follows only run with SOCIAL_OUTREACH_AUTO_ENGAGE = on (off by default).
+
+on:
+  schedule:
+    - cron: "41 9,13,20 * * *" # off the hour, away from the daily posts and the reply bot
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only draft (file nothing in issues, post nothing)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # push outreach-state.json to the social-data branch
+  issues: write # approval issues
+
+concurrency:
+  group: social # same group as the other social jobs: X sign-in tokens change on every use
+  cancel-in-progress: false
+
+jobs:
+  outreach:
+    if: vars.SOCIAL_OUTREACH != 'off'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r social/requirements.txt
+      - name: Get the post log
+        run: bash social/data-branch.sh checkout
+      - name: Find conversations and draft replies
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOCIAL_DATA_DIR: data
+          SOCIAL_AUTOPOST: ${{ vars.SOCIAL_AUTOPOST }}
+          SOCIAL_REPLIES: ${{ vars.SOCIAL_REPLIES }}
+          SOCIAL_OUTREACH: ${{ vars.SOCIAL_OUTREACH }}
+          SOCIAL_OUTREACH_AUTO_ENGAGE: ${{ vars.SOCIAL_OUTREACH_AUTO_ENGAGE }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+        run: python social/outreach.py $DRY_RUN
+      - name: Save the outreach log
+        if: always()
+        run: bash social/data-branch.sh save "Outreach log ${{ github.run_id }}"

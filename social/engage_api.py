@@ -72,6 +72,25 @@ class Bsky:
                          "Bluesky reply")
         return f"https://bsky.app/profile/{self.handle}/post/{out['uri'].rsplit('/', 1)[-1]}"
 
+    def search_posts(self, q: str, since: str, limit: int = 25) -> list[dict]:
+        """Top posts matching q since an ISO time (used by outreach.py)."""
+        return self._get("app.bsky.feed.searchPosts",
+                         {"q": q, "sort": "top", "since": since, "lang": "en", "limit": limit},
+                         "Bluesky search").get("posts", [])
+
+    def _create(self, collection: str, record: dict, what: str) -> dict:
+        return self._post("com.atproto.repo.createRecord",
+                          {"repo": self.did, "collection": collection, "record": record}, what)
+
+    def like(self, uri: str, cid: str) -> None:
+        self._create("app.bsky.feed.like", {"$type": "app.bsky.feed.like", "createdAt": now_z(),
+                                            "subject": {"uri": uri, "cid": cid}}, "Bluesky like")
+
+    def follow(self, did: str) -> None:
+        self._create("app.bsky.graph.follow", {"$type": "app.bsky.graph.follow",
+                                               "createdAt": now_z(), "subject": did},
+                     "Bluesky follow")
+
     def update_seen(self, seen_at: str) -> None:
         self._post("app.bsky.notification.updateSeen", {"seenAt": seen_at}, "Bluesky updateSeen")
 
