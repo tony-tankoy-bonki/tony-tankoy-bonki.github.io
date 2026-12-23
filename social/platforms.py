@@ -55,13 +55,15 @@ def bsky_facets(text: str) -> list[dict]:
     return facets
 
 
-def bsky_post(handle: str, app_password: str, text: str,
-              image_bytes: bytes | None = None, alt: str = "",
-              aspect: tuple[int, int] | None = None, session=requests) -> str:
-    login = _check(session.post(f"{BSKY}/com.atproto.server.createSession",
-                                json={"identifier": handle, "password": app_password},
-                                timeout=TIMEOUT), "Bluesky sign-in")
-    auth = {"Authorization": f"Bearer {login['accessJwt']}"}
+def bsky_login(handle: str, app_password: str, session=requests) -> dict:
+    """createSession: {"did", "accessJwt", "didDoc", ...}."""
+    return _check(session.post(f"{BSKY}/com.atproto.server.createSession",
+                               json={"identifier": handle, "password": app_password},
+                               timeout=TIMEOUT), "Bluesky sign-in")
+
+
+def bsky_record(text: str) -> dict:
+    """A post record with clickable links and hashtags (no embed yet)."""
     record = {
         "$type": "app.bsky.feed.post",
         "text": text,
@@ -71,6 +73,26 @@ def bsky_post(handle: str, app_password: str, text: str,
     facets = bsky_facets(text)
     if facets:
         record["facets"] = facets
+    return record
+
+
+def bsky_create(login: dict, handle: str, record: dict, session=requests) -> str:
+    """createRecord for a post; returns its bsky.app URL."""
+    out = _check(session.post(f"{BSKY}/com.atproto.repo.createRecord",
+                              json={"repo": login["did"], "collection": "app.bsky.feed.post",
+                                    "record": record},
+                              headers={"Authorization": f"Bearer {login['accessJwt']}"},
+                              timeout=TIMEOUT), "Bluesky post")
+    rkey = out["uri"].rsplit("/", 1)[-1]
+    return f"https://bsky.app/profile/{handle}/post/{rkey}"
+
+
+def bsky_post(handle: str, app_password: str, text: str,
+              image_bytes: bytes | None = None, alt: str = "",
+              aspect: tuple[int, int] | None = None, session=requests) -> str:
+    login = bsky_login(handle, app_password, session)
+    auth = {"Authorization": f"Bearer {login['accessJwt']}"}
+    record = bsky_record(text)
     if image_bytes:
         blob = _check(session.post(f"{BSKY}/com.atproto.repo.uploadBlob",
                                    data=image_bytes,
@@ -80,12 +102,7 @@ def bsky_post(handle: str, app_password: str, text: str,
         if aspect:
             image["aspectRatio"] = {"width": aspect[0], "height": aspect[1]}
         record["embed"] = {"$type": "app.bsky.embed.images", "images": [image]}
-    out = _check(session.post(f"{BSKY}/com.atproto.repo.createRecord",
-                              json={"repo": login["did"], "collection": "app.bsky.feed.post",
-                                    "record": record},
-                              headers=auth, timeout=TIMEOUT), "Bluesky post")
-    rkey = out["uri"].rsplit("/", 1)[-1]
-    return f"https://bsky.app/profile/{handle}/post/{rkey}"
+    return bsky_create(login, handle, record, session)
 
 
 # ---------------------------------------------------------------- X
@@ -111,12 +128,18 @@ def x_refresh(client_id: str, client_secret: str, refresh_token: str, session=re
 
 
 def x_post(access_token: str, text: str, image_bytes: bytes | None = None,
-           session=requests, reply_to: str | None = None) -> str:
-    """Returns the post URL; the post id is its last part."""
+           session=requests, reply_to: str | None = None,
+           media_ids: list[str] | None = None) -> str:
+    """Returns the post URL; the post id is its last part.
+
+    media_ids: already uploaded media (for example a video from post_video.py).
+    """
     auth = {"Authorization": f"Bearer {access_token}"}
     body: dict = {"text": text}
     if reply_to:
         body["reply"] = {"in_reply_to_tweet_id": reply_to}
+    if media_ids:
+        body["media"] = {"media_ids": list(media_ids)}
     if image_bytes:
         try:
             media = _check(session.post(f"{X_API}/media/upload", headers=auth,

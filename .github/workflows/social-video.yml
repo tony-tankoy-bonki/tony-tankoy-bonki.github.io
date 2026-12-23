@@ -1,0 +1,80 @@
+name: "Social: post a video"
+
+# One-off, by hand: posts one video with a caption to X and Bluesky (social/post_video.py).
+# Running it again the same day skips any platform that already has the video
+# (video_x_url / video_bluesky_url in today's log entry on social-data).
+
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "Path to the mp4 in the repo"
+        type: string
+        default: social/media/launch-video.mp4
+      x_text:
+        description: "X post text (no links; put the link in the X reply)"
+        type: string
+        default: ""
+      bluesky_text:
+        description: "Bluesky post text (may carry the App Store link)"
+        type: string
+        default: ""
+      x_reply:
+        description: "Optional reply under the X post (for example the App Store link)"
+        type: string
+        default: ""
+      platform:
+        description: "Where to post"
+        type: choice
+        options: [both, x, bluesky]
+        default: both
+      dry_run:
+        description: "Only check the texts and the video, post nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # push the post log to the social-data branch
+
+concurrency:
+  group: social # X sign-in tokens change on every use; never run two at once
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r social/requirements.txt
+      - name: Get the post log
+        run: bash social/data-branch.sh checkout
+      - name: Post the video
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL || 'https://apps.apple.com/app/id6849283144' }}
+          SOCIAL_APP_LINK: ${{ vars.SOCIAL_APP_LINK }}
+          SOCIAL_DATA_DIR: data
+          VIDEO: ${{ inputs.video }}
+          X_TEXT: ${{ inputs.x_text }}
+          BLUESKY_TEXT: ${{ inputs.bluesky_text }}
+          X_REPLY: ${{ inputs.x_reply }}
+          PLATFORM: ${{ inputs.platform }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          args=(--video "$VIDEO" --x-text "$X_TEXT" --bluesky-text "$BLUESKY_TEXT"
+                --x-reply "$X_REPLY" --platform "$PLATFORM")
+          if [ "$DRY" = "true" ]; then args+=(--dry-run); fi
+          python social/post_video.py "${args[@]}"
+      - name: Save the post log
+        if: always()
+        run: bash social/data-branch.sh save "Video post ${{ github.run_id }}"
