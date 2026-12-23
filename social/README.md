@@ -80,6 +80,15 @@ to the best few (in the voice of `outreach.md` + `brand.md`).
   drafting but approved replies wait.
 - **Test it:** Actions > "Social: outreach" > Run workflow ("Only draft" is ticked by default).
 
+## Posting a video by hand (X and Bluesky)
+
+Actions > "Social: post a video" > Run workflow. Fill in the X text (no links), the Bluesky
+text (may carry the App Store link) and, optionally, an X reply (the place for the link on X).
+It starts as a dry run (checks the texts and the video, posts nothing); untick "dry run" to post.
+`social/post_video.py` uploads the video (default `social/media/launch-video.mp4`) with alt
+text, and logs `video_x_url` / `video_bluesky_url` in today's entry on social-data, so running
+it again the same day skips any platform that already has it.
+
 ## One-time setup (repo Settings > Secrets and variables > Actions > New repository secret)
 
 | Secret | Where to get it |
