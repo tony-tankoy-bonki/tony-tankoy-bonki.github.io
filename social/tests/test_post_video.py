@@ -305,11 +305,12 @@ def test_launch_video_is_in_the_repo():
 
 
 def test_workflow_uses_social_concurrency_and_dispatch_only():
-    import yaml
-    wf = yaml.safe_load((Path(__file__).parents[2] / ".github/workflows/social-video.yml").read_text())
-    assert wf["concurrency"]["group"] == "social"
-    on = wf[True] if True in wf else wf["on"]
-    assert list(on) == ["workflow_dispatch"]
-    inputs = on["workflow_dispatch"]["inputs"]
-    assert inputs["dry_run"]["default"] is True
-    assert inputs["video"]["default"] == "social/media/launch-video.mp4"
+    # Plain-text checks: CI has no YAML parser installed.
+    import re
+    text = (Path(__file__).parents[2] / ".github/workflows/social-video.yml").read_text()
+    assert re.search(r"^concurrency:\s*\n\s+group:\s*social\b", text, re.M)
+    on_block = re.search(r"^on:\s*\n((?:[ \t]+.*\n|\s*\n)+)", text, re.M).group(1)
+    triggers = re.findall(r"^  (\w+):", on_block, re.M)
+    assert triggers == ["workflow_dispatch"]
+    assert re.search(r"dry_run:(?:\n\s{8,}.*)*?\n\s+default:\s*true", text)
+    assert re.search(r"video:(?:\n\s{8,}.*)*?\n\s+default:\s*\"?social/media/launch-video\.mp4\"?", text)
