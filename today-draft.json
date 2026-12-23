@@ -3,12 +3,13 @@
   "links": {
     "x": true,
     "bluesky": true,
-    "required": true
+    "required": true,
+    "app": true
   },
   "draft": {
     "theme": "demo",
-    "x_text": "The best screen in Hush is the last one. New posts from people you follow, then \"You're all caught up.\" No more feed underneath. You're just done.\n\nHush is a free iPhone app, coming to the App Store on 9 January. The beta is open now.",
-    "bluesky_text": "Every feed should have a bottom. In Hush it looks like this: your friends' new posts, then \"You're all caught up\" and nothing pulling you further. Free iPhone app, coming to the App Store 9 Jan. Beta's open now:\nhttps://testflight.apple.com/join/VXhvWh53\n#DigitalMinimalism",
+    "x_text": "Pre-orders for Hush opened today. This is the screen I'm proudest of: new posts from people you follow, then \"You're all caught up.\" That's the whole home screen. Free on iPhone, coming 9 January, and the beta is open now.",
+    "bluesky_text": "Hush is up for pre-order today. Free, coming 9 January.\nThe bit I care about most: friends' new posts, then \"You're all caught up.\" That's it.\nPre-order: https://apps.apple.com/app/id6849283144\nBeta now: https://testflight.apple.com/join/VXhvWh53\n#indiedev #DigitalMinimalism",
     "image": "1-caught-up.png",
     "include_beta_link": true
   }
