@@ -6,7 +6,8 @@ name: "Social: launch countdown"
 # platform's slot is logged (countdown_x_url, countdown_bluesky_url), so backups never double post.
 # Pause it: Settings > Secrets and variables > Actions > Variables > SOCIAL_COUNTDOWN = off.
 # Pausing the main post (SOCIAL_AUTOPOST = off) also makes this one draft only.
-# Optional link: repository variable HUSH_PREORDER_URL (X gets it as a reply).
+# Every countdown post carries the App Store pre-order link (X gets it as a reply). Override the
+# link with the repository variable HUSH_PREORDER_URL; set SOCIAL_APP_LINK to off to drop it.
 
 on:
   schedule:
@@ -56,7 +57,8 @@ jobs:
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
           HUSH_READ_TOKEN: ${{ secrets.HUSH_READ_TOKEN }}
-          HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL }}
+          HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL || 'https://apps.apple.com/app/id6849283144' }}
+          SOCIAL_APP_LINK: ${{ vars.SOCIAL_APP_LINK }}
           SOCIAL_COUNTDOWN: ${{ vars.SOCIAL_COUNTDOWN }}
           SOCIAL_DATA_DIR: data
           DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.SOCIAL_AUTOPOST == 'off' }}

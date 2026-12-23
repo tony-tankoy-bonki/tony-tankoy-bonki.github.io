@@ -10,7 +10,9 @@ Each run:
 Run:  python social/shorts.py [--dry-run] [--force] [--out DIR] [--privacy public|unlisted|private]
 Env:  ANTHROPIC_API_KEY, YT_CLIENT_ID, YT_CLIENT_SECRET, YT_REFRESH_TOKEN, SOCIAL_BANNED_WORDS,
       GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_RUN_ID, SOCIAL_DATA_DIR,
-      SOCIAL_AUTOPOST / SOCIAL_SHORTS ("off" = render only, upload and announce nothing).
+      SOCIAL_AUTOPOST / SOCIAL_SHORTS ("off" = render only, upload and announce nothing),
+      HUSH_APP_STORE_URL / HUSH_PREORDER_URL (App Store link override),
+      SOCIAL_APP_LINK ("off" = leave the App Store line out of descriptions and captions).
 """
 
 from __future__ import annotations
@@ -126,6 +128,20 @@ def good_draft(maker, log: list[dict], theme: str, client):
     raise RuntimeError(f"No Short draft passed the checks after {TRIES} tries: {'; '.join(issues)}")
 
 
+def with_app_line(description: str, caption: str, day) -> tuple[str, str]:
+    """Add the App Store line (pre-order until 9 Jan, then download) to the YouTube
+    description (above the #Shorts line) and the TikTok caption."""
+    if not autopost.app_link_on():
+        return description, caption
+    line = autopost.app_line(day)
+    lines = description.rstrip().splitlines()
+    if lines and lines[-1].strip().lower() == "#shorts":
+        description = "\n".join(lines[:-1]).rstrip() + f"\n\n{line}\n\n{lines[-1].strip()}"
+    else:
+        description = description.rstrip() + f"\n\n{line}"
+    return description, caption.rstrip() + f"\n\n{line}"
+
+
 # ---------------------------------------------------------------- engagement
 
 def check_engagement(data_dir: Path, log: list[dict], token: str | None, gh: api.GitHub | None,
@@ -233,27 +249,29 @@ def main(argv=None, session=requests, client=None, maker=None, now: datetime | N
 
     theme = autopost.theme_for(now.date())[0]
     d = good_draft(maker, log, theme, client)
+    description, caption = with_app_line(d.youtube_description, d.tiktok_caption,
+                                         autopost.dublin_today(now))
     out_dir = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="short-"))
     out_dir.mkdir(parents=True, exist_ok=True)
     video = Path(maker.render(d.spec(), out_dir / "short.mp4", music_seed=today))
-    (out_dir / "caption.txt").write_text(d.tiktok_caption + "\n")
+    (out_dir / "caption.txt").write_text(caption + "\n")
     summary(f"### Today's Short ({theme})\n\n**YouTube title:** {d.youtube_title}\n\n"
-            f"**TikTok caption:**\n\n{d.tiktok_caption}\n\nVideo: {video}")
+            f"**TikTok caption:**\n\n{caption}\n\nVideo: {video}")
 
     if not live:
         (data_dir / "last-short-draft.json").write_text(json.dumps(
             {"made": now.isoformat(), "theme": theme, "youtube_title": d.youtube_title,
-             "youtube_description": d.youtube_description, "tiktok_caption": d.tiktok_caption},
+             "youtube_description": description, "tiktok_caption": caption},
             indent=2, ensure_ascii=False))
         summary("Dry run: nothing uploaded, no TikTok issue.")
         return 0
 
     entry = {"date": today, "theme": theme, "hook": d.hook or d.youtube_title,
-             "title": d.youtube_title, "youtube_url": None, "tiktok_caption": d.tiktok_caption}
+             "title": d.youtube_title, "youtube_url": None, "tiktok_caption": caption}
     failures = []
     if token:
         try:
-            up = youtube.upload(token, video, d.youtube_title, d.youtube_description, TAGS,
+            up = youtube.upload(token, video, d.youtube_title, description, TAGS,
                                 args.privacy, session)
             entry.update(youtube_url=up["url"], youtube_id=up["id"])
             summary(f"YouTube: {up['url']}")
@@ -264,7 +282,7 @@ def main(argv=None, session=requests, client=None, maker=None, now: datetime | N
     else:
         summary("YouTube skipped: YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN not set.")
     try:
-        tiktok_issue(gh, today, d.tiktok_caption, entry["youtube_url"])
+        tiktok_issue(gh, today, caption, entry["youtube_url"])
     except Exception as e:
         failures.append(str(e))
     append_log(data_dir, entry)

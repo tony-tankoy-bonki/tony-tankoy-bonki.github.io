@@ -372,3 +372,12 @@ def test_auto_reply_respects_owner_thumbs_down(env, monkeypatch):
     sess = Router(bsky_routes([bpost(1, likes=80)], reactions=[{"content": "-1", "user": {"login": OWNER}}]))
     st = run_bsky(env, sess, FakeClient([ok("Grey screen plus charging it in the hall works for me.")]))
     assert records(sess, "app.bsky.feed.post") == [] and st["bsky"]["pending"] == {}
+
+
+@pytest.mark.parametrize("platform", ["x", "bluesky"])
+def test_outreach_replies_stay_link_free_with_preorders_open(platform):
+    import autopost
+    for text in (f"Pre-order Hush: {autopost.APP_STORE_DEFAULT}", "Pre-order it on apps.apple.com",
+                 f"Try the beta {autopost.BETA_LINK}"):
+        assert any("may not contain any link" in i
+                   for i in outreach.outreach_problems(text, platform, allow_mention=True))

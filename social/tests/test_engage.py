@@ -347,3 +347,10 @@ def test_only_high_priority_alerts_ping_the_owner():
     assert not engage.high_priority({"likes": 12, "reposts": 0, "replies": 0, "quotes": 0})
     assert engage.high_priority({"likes": 50})
     assert engage.high_priority({"quotes": 5})
+
+
+def test_engage_replies_never_carry_the_app_store_link():
+    import autopost
+    text = f"Thanks! Pre-order here: {autopost.APP_STORE_DEFAULT}"
+    assert any("may not contain links" in i for i in engage.reply_problems(text, "x"))
+    assert any("unknown link" in i for i in engage.reply_problems(text, "bluesky"))

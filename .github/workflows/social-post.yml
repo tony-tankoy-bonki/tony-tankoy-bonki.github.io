@@ -58,6 +58,8 @@ jobs:
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
           X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL || 'https://apps.apple.com/app/id6849283144' }}
+          SOCIAL_APP_LINK: ${{ vars.SOCIAL_APP_LINK }}
           HUSH_READ_TOKEN: ${{ secrets.HUSH_READ_TOKEN }}
           SOCIAL_DATA_DIR: data
           DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.SOCIAL_AUTOPOST == 'off' }}

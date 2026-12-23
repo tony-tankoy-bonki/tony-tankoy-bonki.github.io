@@ -10,13 +10,19 @@ The day's draft (an X version and a Bluesky version) is written by whichever run
 saved as `today-draft.json` on the `social-data` branch; the later run reuses it. Each day has one
 line in `log.jsonl`, updated when the second platform posts. TikTok and Reddit stay manual.
 
-**What it writes each weekday (UTC):** Mon build in public, Tue an opinion on attention (no link),
+**What it writes each weekday (UTC):** Mon build in public, Tue an opinion on attention (no beta link),
 Wed a demo of the "You're all caught up" screen with the beta link, Thu a decision or mistake and
 the lesson, Fri a real question to the audience, Sat behind the scenes, Sun a small honest story.
 
-**Links:** at most 3 beta links a week on each platform (rolling 7 days; Wednesday always gets
-one). X shows link posts to fewer people, so the X post never has a link: the bot replies to its
-own post with "Free beta on TestFlight: <link>". Bluesky has the link in the post.
+**Links:** every daily and countdown post carries the App Store link
+(https://apps.apple.com/app/id6849283144): "Pre-order ..., coming 9 January" until 8 Jan, then
+"out now, free on the App Store" from 9 Jan (Dublin date). Override the link with the variable
+`HUSH_PREORDER_URL` (or env `HUSH_APP_STORE_URL`); turn it off with the variable `SOCIAL_APP_LINK` =
+`off`. The beta link keeps its cap: at most 3 a week on each platform (rolling 7 days; Wednesday
+always gets one). X shows link posts to fewer people, so the X post never has a link: the bot
+replies to its own post with the App Store line (plus "Free beta on TestFlight: <link>" when the
+post has the beta link). Bluesky has the links in the post. Shorts get the App Store line in the
+YouTube description and the TikTok caption. Outreach and engage replies stay link-free.
 
 It lives in this public website repo because public repos run GitHub Actions for free; the app
 repo is private. Secrets stay secret either way (forks and pull requests never see them).
@@ -35,7 +41,7 @@ repo is private. Secrets stay secret either way (forks and pull requests never s
   each day from 23 Dec 2026 to 8 Jan 2027 (Dublin dates), X ~09:37 UTC and Bluesky ~11:37 UTC, one
   backup each. Logged as `countdown_x_url` / `countdown_bluesky_url` in the day's entry, so each
   slot posts once. It writes the day's main draft early (the main runs reuse it) so the two don't
-  repeat. Only link it may carry: variable `HUSH_PREORDER_URL` (X gets it as a reply). Pause:
+  repeat. Every countdown post carries the App Store pre-order link (X gets it as a reply). Pause:
   variable `SOCIAL_COUNTDOWN` = `off`. It stops by itself after 8 Jan.
 
 Safety checks before anything posts: no "Reels", no private names (from the `SOCIAL_BANNED_WORDS` secret), no tagging accounts, Instagram named at

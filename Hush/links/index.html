@@ -3,7 +3,7 @@
 <title>Hush: links</title>
 <link rel="icon" type="image/png" href="../brand/favicon.png">
 <link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
-<meta name="description" content="Hush is a calm way to keep up with friends. Free iPhone beta.">
+<meta name="description" content="Hush is a calm way to keep up with friends. Free iPhone app, open for pre-order on the App Store, out 9 January 2027.">
 <style>
   :root { --accent: #5856D6; --text: #1c1c1e; --muted: #6c6c70; --bg: #fff; --card: #f2f2f7; }
   @media (prefers-color-scheme: dark) { :root { --accent: #A5A3F3; --text: #f2f2f7; --muted: #a1a1a6; --bg: #000; --card: #1c1c1e; } }
@@ -13,6 +13,7 @@
   img.moon { display: block; width: auto; height: 72px; margin: 0 auto; }
   h1 { font-size: 34px; margin: 8px 0 4px; letter-spacing: -0.02em; }
   p { color: var(--muted); margin: 0 0 24px; }
+  p.note { margin: -4px 0 20px; font-size: 15px; }
   a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
   a.btn:hover { opacity: .8; }
   a.btn.main { background: #5856D6; color: #fff; }
@@ -23,11 +24,24 @@
   <picture><source srcset="../brand/moon-dark.png" media="(prefers-color-scheme: dark)"><img class="moon" src="../brand/moon.png" alt="" width="211" height="216"></picture>
   <h1>Hush</h1>
   <p>Keep your friends. Lose the scroll.</p>
-  <a class="btn main" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>
+  <a class="btn main" href="https://apps.apple.com/app/id6849283144" data-appstore>Pre-order on the App Store</a>
+  <a class="btn" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>
+  <p class="note" data-appstore-note>Free. Pre-order now; on the App Store 9 January 2027.</p>
   <a class="btn" href="https://youtube.com/@HushCalmSocial">YouTube</a>
   <a class="btn" href="https://x.com/HushCalmSocial">X</a>
   <a class="btn" href="https://bsky.app/profile/hushcalmsocial.bsky.social">Bluesky</a>
   <a class="btn" href="https://www.tiktok.com/@hush.calm">TikTok</a>
   <a class="btn" href="../press/">Press kit</a>
   <small>Made by one person in Ireland. Not affiliated with Meta or Instagram.<br><a href="../support/">Support</a> &middot; <a href="../privacy/">Privacy</a></small>
-</main></body></html>
+</main>
+<script>
+  // From launch day (9 January 2027, Irish time) the pre-order button becomes a download button.
+  (function () {
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin' }).format(new Date());
+    if (today >= '2027-01-09') {
+      document.querySelectorAll('[data-appstore]').forEach(function (a) { a.textContent = 'Get it on the App Store'; });
+      document.querySelectorAll('[data-appstore-note]').forEach(function (p) { p.textContent = 'Free. Out now on the App Store.'; });
+    }
+  })();
+</script>
+</body></html>

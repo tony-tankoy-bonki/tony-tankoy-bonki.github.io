@@ -11,6 +11,7 @@ import autopost  # noqa: E402
 import platforms  # noqa: E402
 
 PRE = "https://example.com/hush-preorder"
+APP = autopost.APP_STORE_DEFAULT
 DEC23, XMAS, JAN8 = date(2026, 12, 23), date(2026, 12, 25), date(2027, 1, 8)
 
 
@@ -92,6 +93,8 @@ def test_link_only_when_preorder_url_set():
     assert any("no link" in i for i in autopost.countdown_problems(with_link, DEC23, None))
     assert any("isn't allowed" in i for i in autopost.countdown_problems(with_link, DEC23, None))
     assert autopost.countdown_problems(with_link, DEC23, PRE) == []
+    # With a link to share, every countdown post carries it.
+    assert any("must be true" in i for i in autopost.countdown_problems(c(), DEC23, PRE))
     beta = c(b="17 days. " + autopost.BETA_LINK)
     assert any("isn't allowed" in i for i in autopost.countdown_problems(beta, DEC23, PRE))
     assert any("never on X" in i for i in autopost.countdown_problems(c(x="17 days " + PRE, link=True,
@@ -122,7 +125,8 @@ class Clock(autopost.datetime):
 def env(tmp_path, monkeypatch):
     monkeypatch.setenv("SOCIAL_DATA_DIR", str(tmp_path))
     for k in ("BSKY_HANDLE", "BSKY_APP_PASSWORD", "X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN",
-              "GITHUB_STEP_SUMMARY", "HUSH_PREORDER_URL", "SOCIAL_COUNTDOWN"):
+              "GITHUB_STEP_SUMMARY", "HUSH_PREORDER_URL", "SOCIAL_COUNTDOWN", "SOCIAL_APP_LINK",
+              "HUSH_APP_STORE_URL"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(autopost, "datetime", Clock)
     Clock.day, Clock.hour = DEC23, 9
@@ -151,11 +155,12 @@ def fake_countdown(calls, draft):
 
 def test_per_slot_guard_and_shared_draft(env, monkeypatch):
     tmp, calls = env
-    monkeypatch.setattr(autopost, "make_good_countdown", fake_countdown(calls, c()))
+    monkeypatch.setattr(autopost, "make_good_countdown", fake_countdown(calls, c(b="17 days. " + APP, link=True)))
     assert autopost.main(["--countdown", "--platform", "x"]) == 0
-    assert calls["x"] == [("17 days until Hush is on the App Store.", None)]  # no link: no reply
+    assert calls["x"] == [("17 days until Hush is on the App Store.", None),
+                          (autopost.app_line(DEC23), "1")]  # the App Store link as a reply
     assert autopost.main(["--countdown", "--platform", "x"]) == 0  # X backup: nothing
-    assert len(calls["x"]) == 1
+    assert len(calls["x"]) == 2
     Clock.hour = 11
     assert autopost.main(["--countdown", "--platform", "bluesky"]) == 0
     assert autopost.main(["--countdown", "--platform", "bluesky"]) == 0  # Bluesky backup
@@ -176,7 +181,9 @@ def test_main_post_still_posts_after_countdown(env, monkeypatch):
     assert autopost.main(["--countdown"]) == 0
     Clock.hour = 14
     assert autopost.main(["--platform", "x"]) == 0
-    assert calls["x"][-1] == ("Your feed can have an end.", None) and len(calls["main"]) == 1
+    assert calls["x"][-2:] == [("Your feed can have an end.", None),
+                               (autopost.app_line(date(2026, 12, 24)), "3")]
+    assert len(calls["main"]) == 1
     e = autopost.read_log(tmp)[0]
     assert e["x_url"] and e["countdown_x_url"] and e["countdown_bluesky_url"]
     # Countdown backups still see their slot as done.
@@ -192,16 +199,33 @@ def test_x_link_goes_in_reply_when_preorder_url_set(env, monkeypatch):
     assert autopost.main(["--countdown"]) == 0
     assert calls["countdown"][0][2] == PRE
     assert calls["x"][0] == ("17 days until Hush is on the App Store.", None)
-    assert calls["x"][1] == (autopost.countdown_link_reply(PRE), "1")
+    assert calls["x"][1] == (autopost.countdown_link_reply(PRE, DEC23), "1")
+    assert calls["x"][1][0] == "Pre-order Hush, free on the App Store, coming 9 January: " + PRE
     assert PRE in calls["bsky"][0]
     assert autopost.read_log(tmp)[0]["countdown_x_link_url"].endswith("/2")
 
 
-def test_no_link_when_url_unset(env, monkeypatch):
+def test_app_store_link_by_default_when_url_unset(env, monkeypatch):
     tmp, calls = env
-    monkeypatch.setattr(autopost, "make_good_countdown", fake_countdown(calls, c(link=True)))
+    monkeypatch.setattr(autopost, "make_good_countdown", fake_countdown(calls, c(b="17 days. " + APP, link=True)))
+    assert autopost.main(["--countdown"]) == 0
+    assert calls["countdown"][0][2] == APP == "https://apps.apple.com/app/id6849283144"
+    assert calls["x"][1] == (autopost.app_line(DEC23), "1") and APP in calls["bsky"][0]
+
+
+def test_no_link_when_switched_off(env, monkeypatch):
+    tmp, calls = env
+    monkeypatch.setenv("SOCIAL_APP_LINK", "off")
+    monkeypatch.setattr(autopost, "make_good_countdown", fake_countdown(calls, c()))
     assert autopost.main(["--countdown"]) == 0
     assert calls["countdown"][0][2] is None and len(calls["x"]) == 1  # no reply
+
+
+def test_countdown_prompt_asks_for_preorder_with_the_link():
+    client = FakeClient([c(b="17 days. Pre-order: " + APP, link=True)])
+    autopost.make_good_countdown([], DEC23, None, APP, client=client)
+    ask = client.kw[0]["messages"][0]["content"]
+    assert APP in ask and "pre-order" in ask and "include_link true" in ask
 
 
 def test_outside_window_and_pause_do_nothing(env, monkeypatch):
@@ -255,3 +279,11 @@ def test_workflow_maps_every_cron():
         assert wf.count(f'"{cron}"') == 2, cron  # listed once and mapped once in the case statement
     assert "group: social" in wf and "--countdown" in wf and "vars.HUSH_PREORDER_URL" in wf
     assert "vars.SOCIAL_COUNTDOWN" in wf
+
+
+def test_workflows_default_to_the_app_store_link():
+    wf_dir = autopost.HERE.parent / ".github" / "workflows"
+    for name in ("social-countdown.yml", "social-post.yml", "social-shorts.yml"):
+        wf = (wf_dir / name).read_text()
+        assert f"vars.HUSH_PREORDER_URL || '{APP}'" in wf, name
+        assert "SOCIAL_APP_LINK: ${{ vars.SOCIAL_APP_LINK }}" in wf, name
