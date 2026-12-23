@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hush: links</title>
+<link rel="icon" type="image/png" href="../brand/favicon.png">
+<link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
 <meta name="description" content="Hush is a calm way to keep up with friends. Free iPhone beta.">
 <style>
   :root { --accent: #5856D6; --text: #1c1c1e; --muted: #6c6c70; --bg: #fff; --card: #f2f2f7; }
@@ -8,17 +10,17 @@
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100vh; display: flex; justify-content: center; background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; padding: max(32px, env(safe-area-inset-top)) 20px max(32px, env(safe-area-inset-bottom)); }
   main { width: 100%; max-width: 420px; }
-  svg { width: 72px; height: 72px; }
+  img.moon { display: block; width: auto; height: 72px; margin: 0 auto; }
   h1 { font-size: 34px; margin: 8px 0 4px; letter-spacing: -0.02em; }
   p { color: var(--muted); margin: 0 0 24px; }
   a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
   a.btn:hover { opacity: .8; }
-  a.btn.main { background: var(--accent); color: #fff; }
+  a.btn.main { background: #5856D6; color: #fff; }
   small { display: block; color: var(--muted); margin-top: 20px; font-size: 13px; }
   small a { color: var(--muted); }
 </style></head>
 <body><main>
-  <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C6AE6"/><stop offset="1" stop-color="#504ACC"/></linearGradient></defs><path fill="url(#m)" d="M20.5 4.2A12 12 0 1 0 27.8 20 9.6 9.6 0 0 1 20.5 4.2z"/></svg>
+  <picture><source srcset="../brand/moon-dark.png" media="(prefers-color-scheme: dark)"><img class="moon" src="../brand/moon.png" alt="" width="211" height="216"></picture>
   <h1>Hush</h1>
   <p>Keep your friends. Lose the scroll.</p>
   <a class="btn main" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>

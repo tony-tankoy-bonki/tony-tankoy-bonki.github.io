@@ -1,18 +1,33 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hush: Calm Social</title>
+<meta name="description" content="Hush is a calm way to keep up with friends on iPhone. Fewer features, more focus.">
+<link rel="icon" type="image/png" href="brand/favicon.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <style>
-  :root { --accent: #5856D6; --text: #1c1c1e; --muted: #6c6c70; --bg: #fff; }
-  @media (prefers-color-scheme: dark) { :root { --accent: #A5A3F3; --text: #f2f2f7; --muted: #a1a1a6; --bg: #000; } }
-  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; }
-  svg { width: 72px; height: 72px; }
-  h1 { font-size: 34px; margin: 12px 0 4px; letter-spacing: -0.02em; }
-  p { color: var(--muted); margin: 0 0 20px; }
-  a { color: var(--accent); }
+  :root { --accent: #5856D6; --button: #5856D6; --text: #1c1c1e; --head: #000; --muted: #6c6c70; --top: #fff; --bottom: #EEEEF3; --card: #fff; }
+  @media (prefers-color-scheme: dark) { :root { --accent: #A5A3F3; --text: #f2f2f7; --head: #fff; --muted: #a1a1a6; --top: #000; --bottom: #0E0D1F; --card: #1c1c1e; } }
+  * { box-sizing: border-box; }
+  html { background: var(--bottom); }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; background: linear-gradient(var(--top), var(--bottom)); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom)); }
+  main { width: 100%; max-width: 420px; animation: rise .6s ease-out both; }
+  img.moon { display: block; width: auto; height: 104px; margin: 0 auto 28px; }
+  h1 { font-size: clamp(36px, 11vw, 46px); line-height: 1.08; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.03em; color: var(--head); }
+  h1 em { font-style: normal; color: var(--accent); }
+  p { color: var(--muted); margin: 0 auto 32px; max-width: 320px; }
+  a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
+  a.btn:hover, a.btn:active { opacity: .8; }
+  a.btn.main { background: var(--button); color: #fff; }
+  small { display: block; color: var(--muted); margin-top: 24px; font-size: 13px; }
+  small a { color: var(--muted); display: inline-block; padding: 8px 4px; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { main { animation: none; } }
 </style></head>
 <body><main>
-  <svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6C6AE6"/><stop offset="1" stop-color="#504ACC"/></linearGradient></defs><path fill="url(#m)" d="M20.5 4.2A12 12 0 1 0 27.8 20 9.6 9.6 0 0 1 20.5 4.2z"/></svg>
-  <h1>Hush</h1>
-  <p>A calmer way to use social.</p>
-  <a href="links/">Try the beta &amp; follow Hush</a><br><a href="support/">Support</a> &middot; <a href="privacy/">Privacy Policy</a>
+  <picture><source srcset="brand/moon-dark.png" media="(prefers-color-scheme: dark)"><img class="moon" src="brand/moon.png" alt="" width="211" height="216"></picture>
+  <h1>Fewer features.<br><em>More focus.</em></h1>
+  <p>Hush is a calmer way to keep up with your friends on iPhone.</p>
+  <a class="btn main" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>
+  <a class="btn" href="links/">Follow Hush</a>
+  <small>Made by one person in Ireland. Not affiliated with Meta or Instagram.<br><a href="support/">Support</a> <a href="privacy/">Privacy</a> <a href="press/">Press</a></small>
 </main></body></html>
