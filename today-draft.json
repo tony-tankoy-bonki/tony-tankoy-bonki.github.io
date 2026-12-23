@@ -1,15 +1,15 @@
 {
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "links": {
-    "x": false,
-    "bluesky": false,
-    "required": false
+    "x": true,
+    "bluesky": true,
+    "required": true
   },
   "draft": {
-    "theme": "opinion",
-    "x_text": "Christmas week, full house, one quiet minute, and the phone comes out to fill it. I don't think that's a willpower problem. Most feeds are built with no bottom, so there's never a natural place to stop. Good apps should have an ending.",
-    "bluesky_text": "The quiet bits of Christmas are where the scroll sneaks in. Kettle's on, someone's in the shower, you've got a minute. A minute is fine. The trouble is a feed with no end turns it into the rest of the evening. I'd rather apps ran out.\n\n#DigitalMinimalism #NoSurf",
-    "image": "none",
-    "include_beta_link": false
+    "theme": "demo",
+    "x_text": "The best screen in Hush is the last one. New posts from people you follow, then \"You're all caught up.\" No more feed underneath. You're just done.\n\nHush is a free iPhone app, coming to the App Store on 9 January. The beta is open now.",
+    "bluesky_text": "Every feed should have a bottom. In Hush it looks like this: your friends' new posts, then \"You're all caught up\" and nothing pulling you further. Free iPhone app, coming to the App Store 9 Jan. Beta's open now:\nhttps://testflight.apple.com/join/VXhvWh53\n#DigitalMinimalism",
+    "image": "1-caught-up.png",
+    "include_beta_link": true
   }
 }
