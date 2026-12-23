@@ -46,6 +46,8 @@ jobs:
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
           SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL || 'https://apps.apple.com/app/id6849283144' }}
+          SOCIAL_APP_LINK: ${{ vars.SOCIAL_APP_LINK }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOCIAL_DATA_DIR: data
           SOCIAL_AUTOPOST: ${{ vars.SOCIAL_AUTOPOST }}

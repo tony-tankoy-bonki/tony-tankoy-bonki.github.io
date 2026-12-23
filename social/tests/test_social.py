@@ -13,6 +13,7 @@ import state  # noqa: E402
 import x_connect  # noqa: E402
 
 LINK = autopost.BETA_LINK
+APP = autopost.APP_STORE_DEFAULT
 MON, TUE, WED, THU = date(2026, 12, 21), date(2026, 12, 22), date(2026, 12, 23), date(2026, 12, 24)
 ALL_LINKS = {"x": True, "bluesky": True, "required": False}
 
@@ -104,24 +105,107 @@ def test_hashtag_rules():
     assert any("#random" in i for i in autopost.problems(d(b="Calm #random")))
 
 
+@pytest.fixture(autouse=True)
+def no_link_env(monkeypatch):
+    for k in ("SOCIAL_APP_LINK", "HUSH_APP_STORE_URL", "HUSH_PREORDER_URL"):
+        monkeypatch.delenv(k, raising=False)
+
+
 def test_link_rules_rolling_week():
-    assert autopost.link_rules([], TUE) == {"x": False, "bluesky": False, "required": False}
+    assert autopost.link_rules([], TUE) == {"x": False, "bluesky": False, "required": False, "app": True}
     assert autopost.link_rules([], WED)["required"] is True
     two = [{"date": "2026-12-18", "x_link_url": "u", "bluesky_url": "u", "bluesky_text": LINK},
            {"date": "2026-12-20", "x_link_url": "u", "bluesky_url": "u", "bluesky_text": LINK}]
     assert autopost.links_in_week(two, MON, "x") == 2
-    assert autopost.link_rules(two, MON) == {"x": False, "bluesky": False, "required": False}
+    assert autopost.link_rules(two, MON) == {"x": False, "bluesky": False, "required": False, "app": True}
     assert autopost.link_rules(two, WED)["x"] is True  # Wednesday keeps its slot
     assert autopost.link_rules(two, date(2026, 12, 25))["x"] is True  # 18th left the window
     old = [{"date": "2026-12-10", "x_link_url": "u"}] * 5
     assert autopost.link_rules(old, THU)["x"] is True
+    # Daily App Store replies and links don't use up the beta link's weekly cap.
+    app_only = [{"date": f"2026-12-{n}", "x_link_url": "u", "x_link_text": autopost.app_line(MON),
+                 "bluesky_url": "u", "bluesky_text": "Pre-order " + APP} for n in (18, 19, 20)]
+    assert autopost.links_in_week(app_only, MON, "x") == 0
+    assert autopost.links_in_week(app_only, MON, "bluesky") == 0
+    assert autopost.link_rules(app_only, MON)["x"] is True
+
+
+def test_app_store_url_env_and_off_switch(monkeypatch):
+    assert autopost.app_store_url() == APP == "https://apps.apple.com/app/id6849283144"
+    monkeypatch.setenv("HUSH_PREORDER_URL", "https://example.com/pre")
+    assert autopost.app_store_url() == "https://example.com/pre"
+    monkeypatch.setenv("HUSH_APP_STORE_URL", "https://example.com/app")
+    assert autopost.app_store_url() == "https://example.com/app"  # wins over HUSH_PREORDER_URL
+    monkeypatch.setenv("HUSH_APP_STORE_URL", "  ")
+    assert autopost.app_store_url() == "https://example.com/pre"
+    monkeypatch.setenv("SOCIAL_APP_LINK", "off")
+    assert autopost.link_rules([], THU)["app"] is False and autopost.preorder_url() is None
+    assert autopost.x_link_reply(THU, False, False) is None
+
+
+def test_app_link_required_on_every_bluesky_post():
+    on = {"x": False, "bluesky": False, "required": False, "app": True}
+    assert any("App Store link" in i for i in autopost.problems(d(), on, THU))
+    assert autopost.problems(d(b="Pre-order it, free, coming 9 January: " + APP), on, THU) == []
+    # Tuesday has no beta link but still carries the App Store link.
+    assert autopost.problems(d(b="Feeds should end. Pre-order: " + APP), on, TUE) == []
+    # Never on X itself, and not allowed at all when the switch is off.
+    assert any("never on X" in i for i in autopost.problems(d(x="Pre-order " + APP, b="x " + APP), on, THU))
+    assert any("never on X" in i for i in autopost.problems(d(x="Pre-order at apps.apple.com", b="x " + APP), on, THU))
+    assert any("unknown link" in i for i in autopost.problems(d(b="Pre-order " + APP), autopost.NO_LINKS, THU))
+
+
+def test_launch_day_wording_switch():
+    on = {"x": False, "bluesky": False, "required": False, "app": True}
+    jan8, jan9 = date(2027, 1, 8), date(2027, 1, 9)
+    assert not autopost.launched(jan8) and autopost.launched(jan9)
+    assert autopost.app_line(jan8) == ("Pre-order Hush, free on the App Store, coming 9 January: " + APP)
+    assert autopost.app_line(jan9) == "Hush is out now, free on the App Store: " + APP
+    assert "pre-order" in autopost.app_wording(jan8).lower() and "download" in autopost.app_wording(jan9)
+    out_now = d(x="Hush is out now.", b="Hush is out now, free: " + APP)
+    pre = d(x="Pre-orders are open.", b="Pre-order it, coming 9 January: " + APP)
+    download = d(x="Download it now.", b="Free. " + APP)
+    assert any("out before 9 Jan" in i for i in autopost.problems(out_now, on, jan8))
+    assert any("download" in i for i in autopost.problems(download, on, jan8))
+    assert autopost.problems(pre, on, jan8) == []
+    assert autopost.problems(out_now, on, jan9) == [] and autopost.problems(download, on, jan9) == []
+    assert any("pre-order after" in i for i in autopost.problems(pre, on, jan9))
+
+
+def test_x_link_reply_combines_app_and_beta_lines():
+    assert autopost.x_link_reply(THU, True, False) == autopost.app_line(THU)
+    both = autopost.x_link_reply(WED, True, True)
+    assert both.startswith(autopost.app_line(WED)) and both.endswith(autopost.X_LINK_REPLY)
+    assert autopost.x_link_reply(WED, False, True) == autopost.X_LINK_REPLY
+
+
+def test_draft_prompt_asks_for_preorder_link_then_download(monkeypatch):
+    monkeypatch.setattr(autopost, "recent_changelog", lambda: [])
+    asks = []
+
+    class C:
+        messages = None
+
+        def parse(self, **kw):
+            asks.append(kw["messages"][0]["content"])
+            return type("R", (), {"stop_reason": "end_turn", "parsed_output": d()})()
+    c = C()
+    c.messages = c
+    on = {"x": False, "bluesky": False, "required": False, "app": True}
+    autopost.draft([], THU, on, client=c)
+    autopost.draft([], date(2027, 1, 9), on, client=c)
+    autopost.draft([], THU, autopost.NO_LINKS, client=c)
+    assert APP in asks[0] and "pre-order" in asks[0] and "coming 9 January" in asks[0]
+    assert APP in asks[1] and "out now" in asks[1] and "download" in asks[1]
+    assert APP not in asks[2] and "No App Store link" in asks[2]
 
 
 def test_wednesday_needs_caught_up_screen():
     links = autopost.link_rules([], WED)
-    issues = autopost.problems(d(b="See it " + LINK, link=True), links, WED)
+    b = f"See it {LINK} Pre-order: {APP}"
+    issues = autopost.problems(d(b=b, link=True), links, WED)
     assert any("1-caught-up.png" in i for i in issues)
-    assert autopost.problems(d(b="See it " + LINK, link=True, image="1-caught-up.png"), links, WED) == []
+    assert autopost.problems(d(b=b, link=True, image="1-caught-up.png"), links, WED) == []
 
 
 def test_x_length_counts_links_as_23():
@@ -212,7 +296,8 @@ class FixedDate(autopost.datetime):
 def run_env(tmp_path, monkeypatch):
     monkeypatch.setenv("SOCIAL_DATA_DIR", str(tmp_path))
     for k in ("BSKY_HANDLE", "BSKY_APP_PASSWORD", "X_CLIENT_ID", "X_CLIENT_SECRET",
-              "X_REFRESH_TOKEN", "GITHUB_STEP_SUMMARY"):
+              "X_REFRESH_TOKEN", "GITHUB_STEP_SUMMARY", "SOCIAL_APP_LINK", "HUSH_APP_STORE_URL",
+              "HUSH_PREORDER_URL"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setattr(autopost, "datetime", FixedDate)
     return tmp_path
@@ -247,7 +332,7 @@ def test_platforms_post_separately_from_one_draft(run_env, monkeypatch):
 
     def fake_draft(log, day, links, client=None):
         drafts.append(links)
-        return d(b="See it " + LINK, link=True, image="1-caught-up.png")
+        return d(b=f"See it {LINK} Pre-order: {APP}", link=True, image="1-caught-up.png")
     monkeypatch.setattr(autopost, "make_good_draft", fake_draft)
     monkeypatch.setattr(platforms, "x_refresh", lambda *a: {"access_token": "a", "refresh_token": "n"})
     x_calls, bsky_calls = [], []
@@ -256,7 +341,8 @@ def test_platforms_post_separately_from_one_draft(run_env, monkeypatch):
     monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: bsky_calls.append(a) or "https://bsky.app/b")
 
     assert autopost.main(["--platform", "x"]) == 0
-    assert x_calls == [("A calm post.", None), (autopost.X_LINK_REPLY, "1")]
+    assert x_calls == [("A calm post.", None), (autopost.x_link_reply(WED, True, True), "1")]
+    assert drafts[0]["app"] is True
     assert bsky_calls == [] and json.loads((tmp_path / "today-draft.json").read_text())["date"] == WED.isoformat()
     assert autopost.main(["--platform", "x"]) == 0  # already posted on X today
     assert len(x_calls) == 2
@@ -267,6 +353,47 @@ def test_platforms_post_separately_from_one_draft(run_env, monkeypatch):
     e = log[0]
     assert e["x_url"].endswith("/1") and e["x_link_url"].endswith("/2") and e["bluesky_url"]
     assert autopost.links_in_week(log, WED, "x") == 1 and autopost.links_in_week(log, WED, "bluesky") == 1
+
+
+def test_app_store_reply_on_a_day_without_the_beta_link(run_env, monkeypatch):
+    FixedDate.day = THU
+    for k, v in {"X_CLIENT_ID": "cid", "X_CLIENT_SECRET": "sec", "X_REFRESH_TOKEN": "seed"}.items():
+        monkeypatch.setenv(k, v)
+    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(b="Pre-order " + APP))
+    monkeypatch.setattr(platforms, "x_refresh", lambda *a: {"access_token": "a", "refresh_token": "n"})
+    x_calls = []
+    monkeypatch.setattr(platforms, "x_post", lambda tok, text, img=None, reply_to=None:
+                        x_calls.append((text, reply_to)) or f"https://x.com/HushCalmSocial/status/{len(x_calls)}")
+    assert autopost.main(["--platform", "x"]) == 0
+    assert x_calls == [("A calm post.", None), (autopost.app_line(THU), "1")]
+    log = autopost.read_log(run_env)
+    assert log[0]["x_link_text"] == autopost.app_line(THU)
+    assert autopost.links_in_week(log, THU, "x") == 0  # the beta cap is untouched
+
+
+def test_off_switch_drops_the_app_store_reply(run_env, monkeypatch):
+    FixedDate.day = THU
+    monkeypatch.setenv("SOCIAL_APP_LINK", "off")
+    for k, v in {"X_CLIENT_ID": "cid", "X_CLIENT_SECRET": "sec", "X_REFRESH_TOKEN": "seed"}.items():
+        monkeypatch.setenv(k, v)
+    seen = []
+    monkeypatch.setattr(autopost, "make_good_draft", lambda log, day, links, client=None: seen.append(links) or d())
+    monkeypatch.setattr(platforms, "x_refresh", lambda *a: {"access_token": "a", "refresh_token": "n"})
+    x_calls = []
+    monkeypatch.setattr(platforms, "x_post", lambda tok, text, img=None, reply_to=None:
+                        x_calls.append((text, reply_to)) or "https://x.com/HushCalmSocial/status/1")
+    assert autopost.main(["--platform", "x"]) == 0
+    assert x_calls == [("A calm post.", None)] and seen[0]["app"] is False
+
+
+def test_old_saved_draft_without_app_link_is_redrafted(run_env, monkeypatch):
+    FixedDate.day = THU
+    (run_env / "today-draft.json").write_text(json.dumps(
+        {"date": THU.isoformat(), "links": {"x": True, "bluesky": True, "required": False},
+         "draft": d().model_dump()}))
+    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(b="Pre-order " + APP))
+    out, links = autopost.todays_draft(run_env, [], THU)
+    assert APP in out.bluesky_text and links["app"] is True
 
 
 def test_main_dry_run_posts_nothing(run_env, monkeypatch):
@@ -291,8 +418,10 @@ class FakeClient:
                  "What keeps you scrolling at night?", "Solo, in Ireland, with a kettle.",
                  "My friend asked why it stops.", "Spare draft one.", "Spare draft two."]
         link = "must carry the beta link" in self.asks[-1]
+        app = "App Store link, on every post" in self.asks[-1]
         text = texts[self.n - 1]
-        out = autopost.Draft(theme="x", x_text=text, bluesky_text=text + (" " + LINK if link else "") + " #NoSurf",
+        out = autopost.Draft(theme="x", x_text=text, bluesky_text=text + (" " + LINK if link else "")
+                             + (" Pre-order: " + APP if app else "") + " #NoSurf",
                              image="1-caught-up.png" if link else "none", include_beta_link=link)
 
         class R:
@@ -312,8 +441,10 @@ def test_preview_writes_week(run_env, monkeypatch):
     md = (run_env / "preview.md").read_text()
     assert md.count("## 2026-12-") == 7
     assert "(Monday): build in public" in md and "(Sunday): story" in md
-    assert md.count("X reply:") == 1  # only Wednesday's
-    assert "Link: X yes (as a reply), Bluesky yes" in md
+    assert md.count("X reply:") == 7  # the App Store line goes under every post
+    assert md.count(autopost.X_LINK_REPLY) == 1  # the beta link only on Wednesday
+    assert md.count("Beta link: X yes (as a reply), Bluesky yes") == 1
+    assert md.count("App Store link: yes, both") == 7 and md.count(APP) == 14
     assert autopost.read_log(run_env) == [] and not (run_env / "today-draft.json").exists()
     assert "Opened the app for one message." in client.asks[-1]  # later days see earlier previews
 

@@ -83,7 +83,8 @@
     <h1>Write about <em>Hush</em></h1>
     <p class="sub">Everything you need for a story, with nothing to ask for. Copy the text, take the facts, download the images.</p>
     <div class="actions">
-      <a class="btn main" href="assets/hush-press-kit.zip" download>Download everything (.zip)</a>
+      <a class="btn main" href="https://apps.apple.com/app/id6849283144" data-appstore>Pre-order on the App Store</a>
+      <a class="btn" href="assets/hush-press-kit.zip" download>Download everything (.zip)</a>
       <a class="btn" href="mailto:hushcalmsocial@gmail.com">Email Hush</a>
     </div>
   </div>
@@ -104,7 +105,7 @@
 
     <div class="card">
       <div class="copyhead"><h3 id="d3">150 words</h3><button class="btn" type="button" data-copy="t3" aria-describedby="d3">Copy</button></div>
-      <p class="copytext" id="t3">Hush: Calm Social is a free iPhone app for people who want to keep up with friends without losing their evenings to endless short videos. It opens Instagram's normal mobile website and hides the parts built to keep you scrolling: the short video feed, Explore and suggested posts. Home shows new posts from people you follow, newest first. When you reach the end, Hush shows a "You're all caught up" screen, so there is a natural place to stop. Messages, Stories and profiles work as usual. Hush has no ads of its own, no tracking and no account of its own; you sign in to Instagram directly. It was made in Ireland by Tony, a 25-year-old solo developer, with help from AI tools. Hush is in public beta on TestFlight, with an App Store release planned for early January 2027. An optional one-time Hush Supporter tip helps fund the work.</p>
+      <p class="copytext" id="t3">Hush: Calm Social is a free iPhone app for people who want to keep up with friends without losing their evenings to endless short videos. It opens Instagram's normal mobile website and hides the parts built to keep you scrolling: the short video feed, Explore and suggested posts. Home shows new posts from people you follow, newest first. When you reach the end, Hush shows a "You're all caught up" screen, so there is a natural place to stop. Messages, Stories and profiles work as usual. Hush has no ads of its own, no tracking and no account of its own; you sign in to Instagram directly. It was made in Ireland by Tony, a 25-year-old solo developer, with help from AI tools. Hush is open for pre-order on the App Store now and comes out on 9 January 2027; a public beta is on TestFlight. An optional one-time Hush Supporter tip helps fund the work.</p>
     </div>
   </section>
 
@@ -115,8 +116,8 @@
         <div><dt>Name</dt><dd>Hush: Calm Social</dd></div>
         <div><dt>Price</dt><dd>Free. An optional one-time "Hush Supporter" tip adds a few extras, such as extra app icons.</dd></div>
         <div><dt>Platform</dt><dd>iPhone only</dd></div>
-        <div><dt>Availability</dt><dd>Public beta on TestFlight: <a href="https://testflight.apple.com/join/VXhvWh53">testflight.apple.com/join/VXhvWh53</a></dd></div>
-        <div><dt>App Store</dt><dd>Release planned for early January 2027</dd></div>
+        <div><dt>Availability</dt><dd>Pre-order now; on the App Store 9 January 2027. Public beta on TestFlight: <a href="https://testflight.apple.com/join/VXhvWh53">testflight.apple.com/join/VXhvWh53</a></dd></div>
+        <div><dt>App Store</dt><dd><a href="https://apps.apple.com/app/id6849283144">apps.apple.com/app/id6849283144</a></dd></div>
         <div><dt>Made by</dt><dd>Tony, a 25-year-old solo developer in Ireland, with help from AI tools</dd></div>
         <div><dt>Privacy</dt><dd>No ads, no tracking and no account of its own. Hush has no servers of its own and collects nothing. <a href="../privacy/">Privacy policy</a></dd></div>
         <div><dt>Independent</dt><dd>Hush is not affiliated with, endorsed by or connected to Meta or Instagram.</dd></div>
@@ -198,7 +199,7 @@
     <h2 id="h-contact">Contact</h2>
     <div class="card">
       <p>Questions, interviews or a build to test: <a href="mailto:hushcalmsocial@gmail.com">hushcalmsocial@gmail.com</a></p>
-      <p style="margin:0">More: <a href="../links/">Hush links</a> · <a href="../privacy/">Privacy policy</a> · <a href="https://testflight.apple.com/join/VXhvWh53">Free iPhone beta</a></p>
+      <p style="margin:0">More: <a href="../links/">Hush links</a> · <a href="../privacy/">Privacy policy</a> · <a href="https://apps.apple.com/app/id6849283144">App Store (pre-order)</a> · <a href="https://testflight.apple.com/join/VXhvWh53">Free iPhone beta</a></p>
     </div>
   </section>
 
@@ -224,6 +225,15 @@
     try { document.execCommand('copy'); } catch (e) {}
     document.body.removeChild(t);
   }
+</script>
+<script>
+  // From launch day (9 January 2027, Irish time) the pre-order button becomes a download button.
+  (function () {
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin' }).format(new Date());
+    if (today >= '2027-01-09') {
+      document.querySelectorAll('[data-appstore]').forEach(function (a) { a.textContent = 'Get it on the App Store'; });
+    }
+  })();
 </script>
 </body>
 </html>

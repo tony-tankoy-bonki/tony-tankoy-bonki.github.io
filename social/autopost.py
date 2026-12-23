@@ -12,8 +12,10 @@ Run:  python social/autopost.py [--platform x|bluesky|both] [--dry-run]
 Env:  ANTHROPIC_API_KEY, BSKY_HANDLE, BSKY_APP_PASSWORD, X_CLIENT_ID, X_CLIENT_SECRET,
       SOCIAL_DATA_DIR (checkout of the social-data branch), HUSH_READ_TOKEN (optional,
       read-only token for the private app repo, for the weekly changelog),
-      HUSH_PREORDER_URL (optional, the only link a countdown post may carry),
-      SOCIAL_COUNTDOWN (set to "off" to pause the countdown posts).
+      HUSH_APP_STORE_URL / HUSH_PREORDER_URL (optional overrides of the App Store link,
+      which every daily and countdown post carries), SOCIAL_APP_LINK (set to "off" to
+      stop adding the App Store link), SOCIAL_COUNTDOWN (set to "off" to pause the
+      countdown posts).
 """
 
 from __future__ import annotations
@@ -41,12 +43,61 @@ BETA_LINK = "https://testflight.apple.com/join/VXhvWh53"
 X_LINK_REPLY = f"Free beta on TestFlight: {BETA_LINK}"
 MODEL = "claude-opus-5-5"
 PLATFORMS = ("x", "bluesky")
-LINKS_PER_WEEK = 3  # per platform, rolling 7 days
+LINKS_PER_WEEK = 3  # beta links per platform, rolling 7 days (the App Store link is extra)
+
+# The App Store page (pre-order until launch day, then download). Every daily and countdown
+# post carries it, on both platforms, unless SOCIAL_APP_LINK=off.
+APP_STORE_DEFAULT = "https://apps.apple.com/app/id6849283144"
+DUBLIN = ZoneInfo("Europe/Dublin")
+LAUNCH_DAY = date(2027, 1, 9)  # App Store launch, Europe/Dublin date
+
+
+def app_store_url() -> str:
+    """HUSH_APP_STORE_URL, else HUSH_PREORDER_URL, else the App Store page above."""
+    for name in ("HUSH_APP_STORE_URL", "HUSH_PREORDER_URL"):
+        url = os.environ.get(name, "").strip()
+        if url:
+            return url
+    return APP_STORE_DEFAULT
+
+
+APP_STORE_URL = app_store_url()
+
+
+def app_link_on() -> bool:
+    return os.environ.get("SOCIAL_APP_LINK", "").strip().lower() != "off"
+
+
+def dublin_today(now: Optional[datetime] = None) -> date:
+    return (now or datetime.now(timezone.utc)).astimezone(DUBLIN).date()
+
+
+def launched(day: date) -> bool:
+    """True from launch day (9 Jan 2027, inclusive): 'out now' and download, not pre-order."""
+    return day >= LAUNCH_DAY
+
+
+def app_line(day: date, url: Optional[str] = None) -> str:
+    """The fixed App Store line (X link reply, Short descriptions, TikTok captions)."""
+    url = url or app_store_url()
+    if launched(day):
+        return f"Hush is out now, free on the App Store: {url}"
+    return f"Pre-order Hush, free on the App Store, coming 9 January: {url}"
+
+
+def app_wording(day: date) -> str:
+    """How posts talk about the App Store on `day` (for the prompts)."""
+    if launched(day):
+        return ("Hush is out now on the App Store, free. Invite people to download it. "
+                "Don't say pre-order any more.")
+    return ("Pre-orders are open on the App Store: Hush is free and comes out on Saturday "
+            "9 January. Invite people to pre-order it. Say 'pre-order', 'coming 9 January', "
+            "'free'. Never say it is out now or to download it now.")
 
 # Weekly content mix, Monday = 0. Keep in step with "Weekly content mix" in brand.md.
 WEEKLY_MIX = [
     ("build in public", "What changed in Hush this week, in plain user words, with a screenshot."),
-    ("opinion", "A short, slightly opinionated take on doomscrolling or attention. No link."),
+    ("opinion", "A short, slightly opinionated take on doomscrolling or attention. No beta link."),
     ("demo", "Show the \"You're all caught up\" screen (attach 1-caught-up.png) and invite people to the beta."),
     ("lesson", "A decision or a mistake made building Hush, and what was learned."),
     ("question", "A genuine question to the audience that helps shape Hush (for example, what makes you scroll too long)."),
@@ -77,8 +128,9 @@ class Draft(BaseModel):
     x_text: str = Field(description="The X post. Under 260 characters. Never contains a link: "
                         "if include_beta_link is true the code adds the link as a reply.")
     bluesky_text: str = Field(description="The Bluesky post, written natively for Bluesky. Under 290 "
-                              "characters including the link. Contains the beta link only when "
-                              "include_beta_link is true and Bluesky links are allowed today.")
+                              "characters including links. Contains the App Store link whenever the "
+                              "code says so (normally every day), and the beta link only when "
+                              "include_beta_link is true and Bluesky beta links are allowed today.")
     image: Literal["none", "1-caught-up.png", "2-what-hush-hides.png",
                    "4-settings.png"]
     include_beta_link: bool = Field(description="True if this post should carry the beta link "
@@ -142,7 +194,8 @@ def links_in_week(log: list[dict], day: date, platform: str) -> int:
     for e in log:
         if not first <= e.get("date", "") <= day.isoformat():
             continue
-        if platform == "x" and e.get("x_link_url"):
+        # x_link_text names what the X reply carried; older entries only had beta replies.
+        if platform == "x" and e.get("x_link_url") and BETA_LINK in e.get("x_link_text", BETA_LINK):
             n += 1
         if platform == "bluesky" and e.get("bluesky_url") and BETA_LINK in e.get("bluesky_text", ""):
             n += 1
@@ -153,11 +206,19 @@ def link_rules(log: list[dict], day: date) -> dict:
     """Whether each platform may carry the beta link on `day`, and whether it must.
 
     Wednesday always gets one; other days leave room for it (at most 3 a week in all).
+    "app" is the App Store link, which goes on every post (both platforms) unless
+    SOCIAL_APP_LINK=off; it doesn't count towards the beta link's weekly cap.
     """
     wd = day.weekday()
     cap = LINKS_PER_WEEK if wd == LINK_DAY else LINKS_PER_WEEK - 1
     ok = {p: wd not in NO_LINK_DAYS and links_in_week(log, day, p) < cap for p in PLATFORMS}
-    return {"x": ok["x"], "bluesky": ok["bluesky"], "required": wd == LINK_DAY}
+    return {"x": ok["x"], "bluesky": ok["bluesky"], "required": wd == LINK_DAY, "app": app_link_on()}
+
+
+def x_link_reply(day: date, app: bool, beta: bool) -> Optional[str]:
+    """The reply under the X post: the App Store line and/or the beta line, or None."""
+    lines = ([app_line(day)] if app else []) + ([X_LINK_REPLY] if beta else [])
+    return "\n\n".join(lines) or None
 
 
 # ---------------------------------------------------------------- checks
@@ -173,11 +234,27 @@ def private_words() -> list[str]:
     return [w.strip() for w in raw.split(",") if w.strip()]
 
 
-NO_LINKS = {"x": False, "bluesky": False, "required": False}
+NO_LINKS = {"x": False, "bluesky": False, "required": False, "app": False}
+
+# Before launch day posts never say Hush is out; from launch day they never say pre-order.
+PRE_LAUNCH_WORDS = [
+    (r"\b(out|live|downloadable)\s+(now|today)\b", "says Hush is out before 9 Jan"),
+    (r"\b(is|it's|hush's)\s+(now\s+)?(out|live)\b", "says Hush is out before 9 Jan"),
+    (r"\bnow\s+(live|out|on the app store)\b", "says Hush is out before 9 Jan"),
+    (r"\bdownloadable\b|\bdownload (it|hush)?\s*(now|today)\b", "says to download Hush before 9 Jan"),
+]
+POST_LAUNCH_WORDS = [(r"\bpre-?orders?(ed|ing)?\b", "says pre-order after the 9 Jan launch")]
+
+
+def launch_wording_problems(text: str, day: date, url: Optional[str] = None) -> list[str]:
+    checked = text.replace(url, "") if url else text
+    rules = POST_LAUNCH_WORDS if launched(day) else PRE_LAUNCH_WORDS
+    return [why for pattern, why in rules if re.search(pattern, checked, re.IGNORECASE)]
 
 
 def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None) -> list[str]:
     links = links or NO_LINKS
+    app_url = app_store_url() if links.get("app") else None
     found = []
     for label, text in (("X", d.x_text), ("Bluesky", d.bluesky_text)):
         if not text.strip():
@@ -191,13 +268,16 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
         if len(re.findall(r"instagram", text, re.IGNORECASE)) > 1:
             found.append(f"{label} post names Instagram more than once")
         for url in platforms.URL_RE.findall(text):
-            if url != BETA_LINK:
+            if url not in (BETA_LINK, app_url):
                 found.append(f"{label} post has an unknown link {url}")
+        if day is not None:
+            found += [f"{label} post {why}" for why in launch_wording_problems(text, day, app_url)]
     if x_length(d.x_text) > 270:
         found.append("X post is too long")
     if len(d.bluesky_text) > 295:
         found.append("Bluesky post is too long")
-    if platforms.URL_RE.search(d.x_text) or "testflight.apple.com" in d.x_text.lower():
+    if (platforms.URL_RE.search(d.x_text) or "testflight.apple.com" in d.x_text.lower()
+            or "apps.apple.com" in d.x_text.lower()):
         found.append("X post has a link (never on X: the code adds it as a reply)")
     if len(re.findall(r"#\w", d.x_text)) > 1:
         found.append("X post has more than one hashtag")
@@ -217,6 +297,8 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
         found.append("Bluesky post should include the beta link today")
     if links.get("required") and not d.include_beta_link:
         found.append("include_beta_link must be true today")
+    if app_url and app_url not in d.bluesky_text:
+        found.append(f"Bluesky post must include the App Store link {app_url}")
     if day is not None and day.weekday() == LINK_DAY and d.image != "1-caught-up.png":
         found.append("Wednesday's demo post must attach 1-caught-up.png")
     return found
@@ -253,6 +335,15 @@ def draft(log: list[dict], day: date, links: dict,
                   "to the post with the link. Bluesky: "
                   + ("put the link in the text when include_beta_link is true." if links["bluesky"]
                      else "no link today, the weekly limit is reached."))
+    if links.get("app"):
+        verb = "download" if launched(day) else "pre-order"
+        link_note += (f"\nApp Store link, on every post today: {app_store_url()} . {app_wording(day)} "
+                      f"Bluesky: put this App Store link in the text, with a short invitation to "
+                      f"{verb} (keep the whole post under 290 characters). X: never put it in x_text; "
+                      f"the code replies to the X post with \"{app_line(day)}\". The X post itself "
+                      f"may mention {'that Hush is out' if launched(day) else 'pre-orders'} in words.")
+    else:
+        link_note += "\nNo App Store link today."
     ask = (
         f"Write the Hush post for {WEEKDAYS[day.weekday()]} {day.isoformat()}. "
         f"Theme: {theme}. {what}\n\n"
@@ -299,7 +390,9 @@ def todays_draft(data_dir: Path, log: list[dict], day: date) -> tuple[Draft, dic
     path = data_dir / "today-draft.json"
     if path.exists():
         saved = json.loads(path.read_text())
-        if saved.get("date") == day.isoformat():
+        # A draft saved before the App Store link existed is written again.
+        fresh = "app" in saved.get("links", {}) or not app_link_on()
+        if saved.get("date") == day.isoformat() and fresh:
             return Draft(**saved["draft"]), saved["links"]
     links = link_rules(log, day)
     d = make_good_draft(log, day, links)
@@ -322,16 +415,18 @@ def preview(data_dir: Path, log: list[dict], days: int, start: date, client=None
         want = links["required"] or d.include_beta_link
         x_link = want and links["x"]
         bsky_link = BETA_LINK in d.bluesky_text
+        reply = x_link_reply(day, links.get("app", False), x_link)
         planned.append({"date": day.isoformat(), "theme": d.theme, "x_text": d.x_text,
                         "bluesky_text": d.bluesky_text, "x_url": "preview", "bluesky_url": "preview",
-                        **({"x_link_url": "preview"} if x_link else {})})
+                        **({"x_link_url": "preview", "x_link_text": reply} if reply else {})})
         out.append(
             f"## {day.isoformat()} ({WEEKDAYS[day.weekday()]}): {d.theme}\n\n"
             f"**X:**\n\n{d.x_text}\n\n"
-            + (f"**X reply:** {X_LINK_REPLY}\n\n" if x_link else "")
+            + (f"**X reply:** {reply}\n\n" if reply else "")
             + f"**Bluesky:**\n\n{d.bluesky_text}\n\n"
             f"- Image: {d.image}\n"
-            f"- Link: X {'yes (as a reply)' if x_link else 'no'}, Bluesky {'yes' if bsky_link else 'no'}\n")
+            f"- Beta link: X {'yes (as a reply)' if x_link else 'no'}, Bluesky {'yes' if bsky_link else 'no'}\n"
+            f"- App Store link: {'yes, both' if links.get('app') else 'no (SOCIAL_APP_LINK=off)'}\n")
     path = data_dir / "preview.md"
     path.write_text("\n".join(out))
     return path
@@ -342,8 +437,6 @@ def preview(data_dir: Path, log: list[dict], days: int, start: date, client=None
 # A second, short post each day in the run-up to the App Store launch (9 Jan 2027).
 # Separate from the main post: its own draft file and its own log fields
 # (countdown_x_url, countdown_bluesky_url, ...) in the same day's log entry.
-DUBLIN = ZoneInfo("Europe/Dublin")
-LAUNCH_DAY = date(2027, 1, 9)
 COUNTDOWN_FIRST = date(2026, 12, 23)
 COUNTDOWN_LAST = date(2027, 1, 8)
 COUNTDOWN_X_MAX = 199  # "under 200 characters" on X
@@ -386,10 +479,6 @@ class CountdownDraft(BaseModel):
                                "Always false when no link was given.")
 
 
-def dublin_today(now: Optional[datetime] = None) -> date:
-    return (now or datetime.now(timezone.utc)).astimezone(DUBLIN).date()
-
-
 def in_countdown(day: date) -> bool:
     return COUNTDOWN_FIRST <= day <= COUNTDOWN_LAST
 
@@ -412,12 +501,12 @@ def countdown_angle(day: date) -> tuple[str, str]:
 
 
 def preorder_url() -> Optional[str]:
-    url = os.environ.get("HUSH_PREORDER_URL", "").strip()
-    return url or None
+    """The App Store link every countdown post carries, or None when SOCIAL_APP_LINK=off."""
+    return app_store_url() if app_link_on() else None
 
 
-def countdown_link_reply(url: str) -> str:
-    return f"Pre-order Hush: {url}"
+def countdown_link_reply(url: str, day: Optional[date] = None) -> str:
+    return app_line(day or dublin_today(), url)
 
 
 def says_count(text: str, day: date) -> bool:
@@ -465,6 +554,8 @@ def countdown_problems(c: CountdownDraft, day: date, url: Optional[str]) -> list
             found.append(f"Bluesky post uses #{t}; pick from " + ", ".join(sorted(BSKY_TAGS)))
     if c.include_link and not url:
         found.append("include_link is true but there is no link to share")
+    if url and not c.include_link:
+        found.append("include_link must be true: every countdown post carries the App Store link")
     if url and c.include_link and url not in c.bluesky_text:
         found.append("Bluesky post should include the link")
     if url and not c.include_link and url in c.bluesky_text:
@@ -510,17 +601,19 @@ def draft_countdown(log: list[dict], day: date, main: Optional[Draft], url: Opti
                        for e in log[-10:]) or "(none yet)"
     images = "\n".join(f"- {name}: {a['shows']}" for name, a in ASSETS.items())
     if url:
-        link_note = (f"You may share this link (and only this one): {url}. Set include_link true only "
-                     "if it fits, then put it in the Bluesky text. Never put it in x_text; the code "
-                     "replies to the X post with it.")
+        link_note = (f"Every countdown post carries the App Store link (and no other): {url} . "
+                     f"{app_wording(day)} Set include_link true and put the link in the Bluesky text "
+                     "with a short invitation to pre-order. Never put it in x_text; the code replies "
+                     f"to the X post with \"{app_line(day, url)}\".")
     else:
         link_note = "No link of any kind today (include_link false). The beta link stays with the main post."
     ask = (
         f"Write a short countdown post for Hush for {WEEKDAYS[day.weekday()]} {day.isoformat()}. "
         f"This is a second post today, separate from the main post. {when}\n"
         f"Angle: {angle}. {what}\n\n"
-        "Rules for this post: X version under 200 characters. Hush is not on the App Store yet: "
-        "never say it is out, live, available or downloadable, and no App Store link. "
+        "Rules for this post: X version under 200 characters. Hush is not out on the App Store yet: "
+        "never say it is out, live, available or downloadable. Pre-orders are open, so invite "
+        "people to pre-order. The only App Store link allowed is the one under Links. "
         "It is fine to point to the free TestFlight beta in words.\n\n"
         f"Today's main post (don't repeat its idea or wording):\n{main_note}\n\n"
         f"Recent posts (don't repeat them either):\n{recent}\n\n"
@@ -638,7 +731,7 @@ def run_countdown(data_dir: Path, log: list[dict], now: datetime, platform: str,
         except Exception as e:
             failures.append(str(e))
     if "x" in todo:
-        reply = countdown_link_reply(url) if (url and c.include_link) else None
+        reply = countdown_link_reply(url, day) if url else None
         try:
             post_x(data_dir, c.x_text, image, reply, entry, prefix="countdown_")
         except Exception as e:
@@ -703,6 +796,7 @@ def post_x(data_dir: Path, text: str, image, link_reply: Optional[str], entry: d
         # X shows posts with links to fewer people, so the link goes in a reply.
         post_id = entry[f"{prefix}x_url"].rstrip("/").rsplit("/", 1)[-1]
         entry[f"{prefix}x_link_url"] = platforms.x_post(token, link_reply, reply_to=post_id)
+        entry[f"{prefix}x_link_text"] = link_reply
         summary(f"X link reply: {entry[f'{prefix}x_link_url']}")
 
 
@@ -772,8 +866,9 @@ def main(argv=None) -> int:
     if "x" in todo:
         # Recheck the weekly count now, in case the draft was made earlier.
         with_link = (links["required"] or d.include_beta_link) and link_rules(log, day)["x"]
+        reply = x_link_reply(dublin_today(now), links.get("app", False), with_link)
         try:
-            post_x(data_dir, d.x_text, image, X_LINK_REPLY if with_link else None, entry)
+            post_x(data_dir, d.x_text, image, reply, entry)
         except Exception as e:
             failures.append(str(e))
 

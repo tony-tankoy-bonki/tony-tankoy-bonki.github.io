@@ -17,7 +17,8 @@ from engage_api import BSKY, TIMEOUT, Bsky, _check  # noqa: E402
 ROOT = Path(__file__).parent.parent
 NAME = "Hush"
 BIO = ("A calm way to keep up with friends \U0001F319 New posts from people you follow, "
-       "then you're all caught up. Free iPhone beta, made in Ireland.\n\n"
+       "then you're all caught up. Free iPhone app from Ireland. "
+       "Pre-order now, out 9 Jan.\n\n"
        "All links: tony-tankoy-bonki.github.io/Hush/links\n"
        "Posts are AI-assisted. Not affiliated with Meta.")
 BANNER = ROOT / "Hush" / "brand" / "bluesky-banner.jpg"

@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import autopost  # noqa: E402
 import shorts  # noqa: E402
 import youtube  # noqa: E402
 
@@ -92,7 +93,8 @@ def env(tmp_path, monkeypatch):
                  "YT_CLIENT_SECRET": "cs", "YT_REFRESH_TOKEN": "rt", "GITHUB_TOKEN": "gt",
                  "GITHUB_REPOSITORY": REPO, "GITHUB_RUN_ID": "999"}.items():
         monkeypatch.setenv(k, v)
-    for k in ("SOCIAL_AUTOPOST", "SOCIAL_SHORTS", "SOCIAL_BANNED_WORDS", "GITHUB_STEP_SUMMARY"):
+    for k in ("SOCIAL_AUTOPOST", "SOCIAL_SHORTS", "SOCIAL_BANNED_WORDS", "GITHUB_STEP_SUMMARY",
+              "SOCIAL_APP_LINK", "HUSH_APP_STORE_URL", "HUSH_PREORDER_URL"):
         monkeypatch.delenv(k, raising=False)
     return tmp_path
 
@@ -139,7 +141,8 @@ def test_daily_run_uploads_logs_and_hands_off(env):
     s, maker = Router(routes()), FakeMaker()
     assert run(env, s, maker) == 0
     assert maker.themes == ["build in public"]  # Monday in autopost's weekly mix
-    assert (env / "out" / "caption.txt").read_text().strip() == "A feed with an end #screentime"
+    pre = "Pre-order Hush, free on the App Store, coming 9 January: " + autopost.APP_STORE_DEFAULT
+    assert (env / "out" / "caption.txt").read_text().strip() == "A feed with an end #screentime\n\n" + pre
     log = shorts.read_log(env / "data")
     assert log[0]["youtube_url"] == "https://youtube.com/shorts/vid123"
     assert log[0]["hook"] == "Your feed never ends. Hush does."
@@ -147,7 +150,9 @@ def test_daily_run_uploads_logs_and_hands_off(env):
     (_, kw), = s.sent("POST", f"repos/{REPO}/issues")
     assert kw["json"]["title"] == "TikTok video ready 2026-12-21"
     assert "@tony-tankoy-bonki" in kw["json"]["body"]
-    assert "A feed with an end #screentime" in kw["json"]["body"]
+    assert "A feed with an end #screentime" in kw["json"]["body"] and pre in kw["json"]["body"]
+    (_, up), = s.sent("POST", "upload/youtube/v3/videos")
+    assert pre in up["json"]["snippet"]["description"]
     assert f"https://github.com/{REPO}/actions/runs/999" in kw["json"]["body"]
     assert not list((env / "data").glob("*.mp4"))  # video never lands in the data branch
 
@@ -225,3 +230,25 @@ def test_below_thresholds_no_alert(env):
 def test_real_video_maker_interface():
     vm = pytest.importorskip("video_maker")
     assert callable(vm.render) and callable(vm.draft_spec) and hasattr(vm, "VideoSpec")
+
+
+def test_app_line_goes_above_shorts_tag_and_switches_on_launch_day():
+    desc = "Friends' posts, then it stops.\n\n" + autopost.BETA_LINK + "\n\n#Shorts"
+    pre_d, pre_c = shorts.with_app_line(desc, "A feed with an end", datetime(2027, 1, 8).date())
+    assert pre_d.endswith(autopost.app_line(datetime(2027, 1, 8).date()) + "\n\n#Shorts")
+    assert "Pre-order Hush" in pre_d and autopost.APP_STORE_DEFAULT in pre_c and "Pre-order Hush" in pre_c
+    jan9 = datetime(2027, 1, 9).date()
+    post_d, post_c = shorts.with_app_line(desc, "A feed with an end", jan9)
+    assert "Hush is out now, free on the App Store: " + autopost.APP_STORE_DEFAULT in post_d
+    assert "Pre-order" not in post_d and "out now" in post_c
+    assert shorts.with_app_line("No tag here", "c", jan9)[0].endswith(autopost.app_line(jan9))
+
+
+def test_app_line_off_switch(env, monkeypatch):
+    monkeypatch.setenv("SOCIAL_APP_LINK", "off")
+    assert shorts.with_app_line("d\n#Shorts", "c", NOW.date()) == ("d\n#Shorts", "c")
+    s = Router(routes())
+    assert run(env, s, FakeMaker()) == 0
+    assert (env / "out" / "caption.txt").read_text().strip() == "A feed with an end #screentime"
+    (_, up), = s.sent("POST", "upload/youtube/v3/videos")
+    assert "apps.apple.com" not in up["json"]["snippet"]["description"]
