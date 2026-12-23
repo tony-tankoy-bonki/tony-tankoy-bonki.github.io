@@ -1,0 +1,78 @@
+name: "Social: launch countdown"
+
+# A second, short daily post on X and Bluesky ("N days until Hush is on the App Store"),
+# 23 Dec 2026 to 8 Jan 2027 (Europe/Dublin dates). Outside those dates the script does nothing.
+# The first run of the day writes the draft; the other platform's run reuses it. Each
+# platform's slot is logged (countdown_x_url, countdown_bluesky_url), so backups never double post.
+# Pause it: Settings > Secrets and variables > Actions > Variables > SOCIAL_COUNTDOWN = off.
+# Pausing the main post (SOCIAL_AUTOPOST = off) also makes this one draft only.
+# Optional link: repository variable HUSH_PREORDER_URL (X gets it as a reply).
+
+on:
+  schedule:
+    # Only December and January; the script checks the exact dates.
+    - cron: "37 9 * 12,1 *" # X, ~09:37 UTC (off the hour: GitHub drops many :00 runs)
+    - cron: "47 11 * 12,1 *" # X backup
+    - cron: "37 11 * 12,1 *" # Bluesky, ~11:37 UTC
+    - cron: "37 13 * 12,1 *" # Bluesky backup
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only draft, post nothing"
+        type: boolean
+        default: true
+      platform:
+        description: "Where to post"
+        type: choice
+        options: [both, x, bluesky]
+        default: both
+
+permissions:
+  contents: write # push the post log to the social-data branch
+
+concurrency:
+  group: social # shared with the daily post: X sign-in tokens change on every use
+  cancel-in-progress: false
+
+jobs:
+  countdown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q -r social/requirements.txt
+      - name: Get the post log
+        run: bash social/data-branch.sh checkout
+      - name: Draft and post
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
+          HUSH_READ_TOKEN: ${{ secrets.HUSH_READ_TOKEN }}
+          HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL }}
+          SOCIAL_COUNTDOWN: ${{ vars.SOCIAL_COUNTDOWN }}
+          SOCIAL_DATA_DIR: data
+          DRY: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) || vars.SOCIAL_AUTOPOST == 'off' }}
+          SCHEDULE: ${{ github.event.schedule }}
+          CHOSEN: ${{ inputs.platform }}
+        run: |
+          case "$SCHEDULE" in
+            "37 9 * 12,1 *"|"47 11 * 12,1 *") PLATFORM=x ;;
+            "37 11 * 12,1 *"|"37 13 * 12,1 *") PLATFORM=bluesky ;;
+            *) PLATFORM="${CHOSEN:-both}" ;;
+          esac
+          if [ "$DRY" = "true" ]; then
+            python social/autopost.py --countdown --dry-run --platform "$PLATFORM"
+          else
+            python social/autopost.py --countdown --platform "$PLATFORM"
+          fi
+      - name: Save the post log
+        if: always()
+        run: bash social/data-branch.sh save "Countdown log ${{ github.run_id }}"

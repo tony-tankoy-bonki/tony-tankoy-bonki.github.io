@@ -31,6 +31,12 @@ repo is private. Secrets stay secret either way (forks and pull requests never s
   writes `preview.md` (date, theme, X and Bluesky text, image, link or not) to the `social-data`
   branch. Locally: `python social/autopost.py --preview 7`.
 - **What was posted:** `log.jsonl` on the `social-data` branch, plus links in each run's summary.
+- **Launch countdown** ("Social: launch countdown", `autopost.py --countdown`): a second, short post
+  each day from 23 Dec 2026 to 8 Jan 2027 (Dublin dates), X ~09:37 UTC and Bluesky ~11:37 UTC, one
+  backup each. Logged as `countdown_x_url` / `countdown_bluesky_url` in the day's entry, so each
+  slot posts once. It writes the day's main draft early (the main runs reuse it) so the two don't
+  repeat. Only link it may carry: variable `HUSH_PREORDER_URL` (X gets it as a reply). Pause:
+  variable `SOCIAL_COUNTDOWN` = `off`. It stops by itself after 8 Jan.
 
 Safety checks before anything posts: no "Reels", no private names (from the `SOCIAL_BANNED_WORDS` secret), no tagging accounts, Instagram named at
 most once, no claims about ads or Meta, no em dashes, AI buzzwords or engagement bait, only the beta
