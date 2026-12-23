@@ -561,6 +561,12 @@ def main(argv=None, session=requests, client=None) -> int:
     section("Bluesky", lambda: run_bluesky(st, data_dir, gh, client, post, args.dry_run, auto, session))
 
     def do_x():
+        # Since Dec 2026 X's API refuses replies to posts that don't mention us
+        # (403 "You can only reply to or quote posts where you are mentioned"), so
+        # X outreach can't post anything. Off unless SOCIAL_OUTREACH_X=on.
+        if os.environ.get("SOCIAL_OUTREACH_X", "off").lower() != "on":
+            summary("X skipped: X's API no longer allows replies to strangers' posts.")
+            return
         xs = st["x"]
         counts = today_counts(xs, datetime.now(timezone.utc).date().isoformat())
         if not xs["pending"] and not x_can_search(counts):
