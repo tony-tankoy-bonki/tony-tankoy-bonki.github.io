@@ -1,16 +1,16 @@
 {
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "links": {
-    "x": true,
-    "bluesky": true,
-    "required": true,
+    "x": false,
+    "bluesky": false,
+    "required": false,
     "app": true
   },
   "draft": {
-    "theme": "demo",
-    "x_text": "Pre-orders for Hush opened today. This is the screen I'm proudest of: new posts from people you follow, then \"You're all caught up.\" That's the whole home screen. Free on iPhone, coming 9 January, and the beta is open now.",
-    "bluesky_text": "Hush is up for pre-order today. Free, coming 9 January.\nThe bit I care about most: friends' new posts, then \"You're all caught up.\" That's it.\nPre-order: https://apps.apple.com/app/id6849283144\nBeta now: https://testflight.apple.com/join/VXhvWh53\n#indiedev #DigitalMinimalism",
-    "image": "1-caught-up.png",
-    "include_beta_link": true
+    "theme": "lesson",
+    "x_text": "Christmas means videos in the group chat. A niece with presents, a dog in a jumper.\nIn early Hush builds, one could pull you into a feed of strangers' clips. Now it plays, then stops.\nLesson: what a friend sent you is the point, not a doorway.",
+    "bluesky_text": "Christmas lesson from building Hush: a video a friend sends should play, then stop. Early builds let it pull you into strangers' clips. Watch the dog in the jumper, then back to the room.\nPre-order, free, coming 9 January: https://apps.apple.com/app/id6849283144\n#indiedev",
+    "image": "none",
+    "include_beta_link": false
   }
 }
