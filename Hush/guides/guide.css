@@ -9,8 +9,8 @@ header img { display: block; width: auto; height: 32px; }
 h1 { font-size: clamp(28px, 8vw, 36px); line-height: 1.15; letter-spacing: -0.025em; margin: 28px 0 6px; }
 h2 { font-size: 22px; line-height: 1.25; letter-spacing: -0.015em; margin: 36px 0 8px; }
 h3 { font-size: 17px; margin: 22px 0 4px; }
-p, ol { margin: 0 0 12px; }
-ol { padding-left: 24px; }
+p, ol, ul { margin: 0 0 12px; }
+ol, ul { padding-left: 24px; }
 li { margin: 0 0 6px; }
 a { color: var(--accent); }
 .by { color: var(--muted); font-size: 15px; margin-bottom: 20px; }
