@@ -1,0 +1,31 @@
+:root { --accent: #5856D6; --button: #5856D6; --text: #1c1c1e; --head: #000; --muted: #6c6c70; --top: #fff; --bottom: #EEEEF3; --card: #fff; }
+@media (prefers-color-scheme: dark) { :root { --accent: #A5A3F3; --text: #f2f2f7; --head: #fff; --muted: #a1a1a6; --top: #000; --bottom: #0E0D1F; --card: #1c1c1e; } }
+* { box-sizing: border-box; }
+html { background: var(--bottom); }
+body { margin: 0; background: linear-gradient(var(--top), var(--bottom)); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; padding: 0 24px max(32px, env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
+.hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: max(32px, env(safe-area-inset-top)) 0 32px; }
+main { width: 100%; max-width: 420px; margin: 0 auto; }
+.hero { animation: rise .6s ease-out both; }
+img.moon { display: block; width: auto; height: 104px; margin: 0 auto 28px; }
+h1 { font-size: clamp(36px, 11vw, 46px); line-height: 1.08; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.03em; color: var(--head); }
+h1 em { font-style: normal; color: var(--accent); }
+p { color: var(--muted); margin: 0 auto 32px; max-width: 320px; }
+a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
+a.btn:hover, a.btn:active { opacity: .8; }
+a.btn.main { background: var(--button); color: #fff; }
+p.note { font-size: 15px; margin: 0 auto 16px; }
+section { padding: 40px 0; }
+h2 { font-size: clamp(26px, 7.5vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--head); }
+h2 em { font-style: normal; color: var(--accent); }
+section p { margin-bottom: 24px; }
+img.phone { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 32px; }
+dl { margin: 16px 0 0; text-align: left; }
+dl div { padding: 16px 0; border-top: 0.5px solid rgba(128,128,128,.35); }
+dt { font-weight: 600; margin: 0 0 4px; }
+dd { margin: 0; color: var(--muted); }
+dd a { color: var(--accent); }
+small { display: block; color: var(--muted); margin-top: 24px; font-size: 13px; }
+small a { color: var(--muted); display: inline-block; padding: 8px 4px; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
+small.langs { margin-top: 12px; }
