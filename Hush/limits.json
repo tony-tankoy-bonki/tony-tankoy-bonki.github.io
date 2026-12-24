@@ -114,12 +114,12 @@
     {
       "id": "no-alerts",
       "group": "Alerts",
-      "title": "No message alerts",
-      "text": "Hush only shows Instagram’s website and never checks your inbox on its own, so new messages show when you open Messages.",
+      "title": "Message alerts come from Instagram’s app",
+      "text": "Hush never checks your inbox on its own. Keep Instagram’s app with only message alerts on, and Message alerts in Settings shows how to have them open Hush. Hush can also send you quiet check-in reminders.",
       "instead": "instagram",
       "contextual": false,
       "confirmed": true,
-      "updated": "2026-12-20"
+      "updated": "2026-12-23"
     }
   ]
 }
