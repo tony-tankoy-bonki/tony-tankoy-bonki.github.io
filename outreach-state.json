@@ -50,7 +50,13 @@
     "at://did:plc:zui23vvod6hylmly6d5yfdgg/app.bsky.feed.post/3n5dwapabgc25",
     "at://did:plc:f3b33wvgbd5m3f5a3mtn6ohp/app.bsky.feed.post/3n5ctumjq3k2f",
     "at://did:plc:xos5rxmwedq5bqc2dkbobmys/app.bsky.feed.post/3n5d2hxivak2z",
-    "at://did:plc:qvoqbrrn4gxkskr7vqd45rdq/app.bsky.feed.post/3n5cu5htsds2q"
+    "at://did:plc:qvoqbrrn4gxkskr7vqd45rdq/app.bsky.feed.post/3n5cu5htsds2q",
+    "at://did:plc:6fnzney5yhgjcbw664awibcm/app.bsky.feed.post/3n5e7y7b2b22c",
+    "at://did:plc:unnjqmel4ud3wy3pmfi57yqn/app.bsky.feed.post/3n5dyi2xeoc2o",
+    "at://did:plc:uhpsgfpvfrtxvvhwg7mtwech/app.bsky.feed.post/3n5dstmjqxc2d",
+    "at://did:plc:7nyewotayn47nofaepw6nfai/app.bsky.feed.post/3n5ctghuyek2s",
+    "at://did:plc:zlj6sxfe4fa7k2hiljtpcyj2/app.bsky.feed.post/3n5ecexzew22c",
+    "at://did:plc:56k2nezrmazpr5m7zae62wn6/app.bsky.feed.post/3n5cpalssms2o"
   ],
   "mentions": [
     false,
@@ -187,7 +193,8 @@
         "drafts": 3,
         "likes": 3,
         "follows": 3
-      }
+      },
+      "2026-12-24": {}
     },
     "pending": {},
     "handled": [
