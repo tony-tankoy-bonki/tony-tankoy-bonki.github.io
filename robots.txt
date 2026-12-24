@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tony-tankoy-bonki.github.io/sitemap.xml
