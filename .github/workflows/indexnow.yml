@@ -1,0 +1,31 @@
+name: "Site: tell search engines"
+
+# Tells Bing and other IndexNow search engines when a page changes. Google
+# doesn't use IndexNow; it reads sitemap.xml. The key is public by design: it
+# only has to match the 1a6e00f5c8182c393124f2dfb6b4d4f9.txt file on this site.
+
+on:
+  push:
+    branches: [main]
+    paths: ["Hush/**/*.html", "Hush/*.html", "sitemap.xml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send every page in the sitemap
+        run: |
+          host=tony-tankoy-bonki.github.io
+          key=1a6e00f5c8182c393124f2dfb6b4d4f9
+          sleep 120 # let GitHub Pages publish first
+          curl -fsS "https://$host/$key.txt" | grep -qx "$key"
+          grep -o '<loc>[^<]*' sitemap.xml | cut -c6- | jq -R . | jq -s \
+            --arg h "$host" --arg k "$key" '{host: $h, key: $k, urlList: .}' > body.json
+          curl -sS --fail-with-body -w 'HTTP %{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' \
+            -d @body.json https://api.indexnow.org/indexnow

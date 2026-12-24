@@ -1,16 +1,31 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hush: Calm Social</title>
-<meta name="description" content="Hush is a calm way to keep up with friends on iPhone. Fewer features, more focus.">
+<title>Hush: Calm Social. Your friends, minus the endless scroll</title>
+<meta name="description" content="Hush is a free iPhone app that opens Instagram's website without the endless parts: no short video feed, no Explore, no suggested posts. Just people you follow.">
+<link rel="canonical" href="https://tony-tankoy-bonki.github.io/Hush/">
+<meta name="apple-itunes-app" content="app-id=6849283144">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hush: Calm Social">
+<meta property="og:title" content="Hush: Calm Social. Your friends, minus the endless scroll">
+<meta property="og:description" content="Hush is a free iPhone app that opens Instagram's website without the endless parts: no short video feed, no Explore, no suggested posts. Just people you follow.">
+<meta property="og:url" content="https://tony-tankoy-bonki.github.io/Hush/">
+<meta property="og:image" content="https://tony-tankoy-bonki.github.io/Hush/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hush: your feed has an end">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="brand/favicon.png">
 <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "Hush: Calm Social", "alternateName": "Hush", "url": "https://tony-tankoy-bonki.github.io/Hush/"}, {"@type": "MobileApplication", "name": "Hush: Calm Social", "operatingSystem": "iOS", "applicationCategory": "SocialNetworkingApplication", "url": "https://tony-tankoy-bonki.github.io/Hush/", "installUrl": "https://apps.apple.com/app/id6849283144", "image": "https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-icon-square-1024.png", "screenshot": ["https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-appstore-6.9-1.png", "https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-appstore-6.9-2.png"], "description": "Hush is a free iPhone app that opens Instagram's website without the endless parts: no short video feed, no Explore, no suggested posts. Just people you follow.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "url": "https://apps.apple.com/app/id6849283144"}, "author": {"@type": "Person", "name": "Tony"}, "sameAs": ["https://apps.apple.com/app/id6849283144", "https://x.com/HushCalmSocial", "https://bsky.app/profile/hushcalmsocial.bsky.social", "https://www.tiktok.com/@hush.calm", "https://youtube.com/@HushCalmSocial"]}]}</script>
 <style>
   :root { --accent: #5856D6; --button: #5856D6; --text: #1c1c1e; --head: #000; --muted: #6c6c70; --top: #fff; --bottom: #EEEEF3; --card: #fff; }
   @media (prefers-color-scheme: dark) { :root { --accent: #A5A3F3; --text: #f2f2f7; --head: #fff; --muted: #a1a1a6; --top: #000; --bottom: #0E0D1F; --card: #1c1c1e; } }
   * { box-sizing: border-box; }
   html { background: var(--bottom); }
-  body { margin: 0; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; background: linear-gradient(var(--top), var(--bottom)); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; padding: max(32px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom)); }
-  main { width: 100%; max-width: 420px; animation: rise .6s ease-out both; }
+  body { margin: 0; background: linear-gradient(var(--top), var(--bottom)); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; padding: 0 24px max(32px, env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
+  .hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: max(32px, env(safe-area-inset-top)) 0 32px; }
+  main { width: 100%; max-width: 420px; margin: 0 auto; }
+  .hero { animation: rise .6s ease-out both; }
   img.moon { display: block; width: auto; height: 104px; margin: 0 auto 28px; }
   h1 { font-size: clamp(36px, 11vw, 46px); line-height: 1.08; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.03em; color: var(--head); }
   h1 em { font-style: normal; color: var(--accent); }
@@ -18,16 +33,68 @@
   a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
   a.btn:hover, a.btn:active { opacity: .8; }
   a.btn.main { background: var(--button); color: #fff; }
+  p.note { font-size: 15px; margin: 0 auto 16px; }
+  section { padding: 40px 0; }
+  h2 { font-size: clamp(26px, 7.5vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--head); }
+  h2 em { font-style: normal; color: var(--accent); }
+  section p { margin-bottom: 24px; }
+  img.phone { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 32px; }
+  dl { margin: 16px 0 0; text-align: left; }
+  dl div { padding: 16px 0; border-top: 0.5px solid rgba(128,128,128,.35); }
+  dt { font-weight: 600; margin: 0 0 4px; }
+  dd { margin: 0; color: var(--muted); }
+  dd a { color: var(--accent); }
   small { display: block; color: var(--muted); margin-top: 24px; font-size: 13px; }
   small a { color: var(--muted); display: inline-block; padding: 8px 4px; }
   @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { main { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .hero { animation: none; } }
 </style></head>
 <body><main>
+<div class="hero">
   <picture><source srcset="brand/moon-dark.png" media="(prefers-color-scheme: dark)"><img class="moon" src="brand/moon.png" alt="" width="211" height="216"></picture>
   <h1>Fewer features.<br><em>More focus.</em></h1>
   <p>Hush is a calmer way to keep up with your friends on iPhone.</p>
-  <a class="btn main" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>
+  <a class="btn main" href="https://apps.apple.com/app/id6849283144" data-appstore>Pre-order on the App Store</a>
+  <a class="btn" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>
+  <p class="note" data-appstore-note>Free. Pre-order now; on the App Store 9 January 2027.</p>
+</div>
+<section>
+  <h2>Your feed has an <em>end</em></h2>
+  <p>New posts from people you follow, newest first. Then Hush tells you you're all caught up.</p>
+  <img class="phone" src="img/caught-up.webp" alt="Hush on iPhone showing the You're all caught up screen" width="640" height="1287" loading="lazy">
+</section>
+<section>
+  <h2>No short videos. No <em>Explore</em>.</h2>
+  <p>Hush opens Instagram's website and leaves out the short video feed, Explore and suggested posts. Messages, Stories and profiles still work.</p>
+  <img class="phone" src="img/what-hush-hides.webp" alt="Hush settings listing what is hidden: the short video feed, Explore and suggested posts" width="640" height="1136" loading="lazy">
+</section>
+<section>
+  <h2>Good to know</h2>
+  <dl>
+    <div><dt>Is Hush free?</dt><dd>Yes, with no subscription. Hush Supporter is one optional payment that adds a few extras.</dd></div>
+    <div><dt>Is my login safe?</dt><dd>You sign in on Instagram's own page. Hush never sees or stores your password, and it collects nothing. Read the <a href="privacy/">privacy policy</a>.</dd></div>
+    <div><dt>What's missing?</dt><dd>Things only Instagram's own app can do, like making Reels, going Live and calls. The <a href="support/">support page</a> has more. Instagram's own ads still appear.</dd></div>
+    <div><dt>Is there an Android version?</dt><dd>No. Hush is only on iPhone.</dd></div>
+  </dl>
+</section>
+<section>
+  <h2>Guides</h2>
+  <p>For less scrolling, with or without Hush.</p>
+  <a class="btn" href="guides/hide-reels-on-instagram/">How to hide Reels on Instagram</a>
+  <a class="btn" href="guides/instagram-posts-from-people-you-follow/">How to see only posts from people you follow</a>
+  <a class="btn" href="guides/stop-doomscrolling-keep-your-friends/">How to stop doomscrolling and keep your friends</a>
+</section>
   <a class="btn" href="links/">Follow Hush</a>
   <small>Made by one person in Ireland. Not affiliated with Meta or Instagram.<br><a href="support/">Support</a> <a href="privacy/">Privacy</a> <a href="press/">Press</a></small>
-</main></body></html>
+</main>
+<script>
+  // From launch day (9 January 2027, Irish time) the pre-order wording becomes download wording.
+  (function () {
+    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin' }).format(new Date());
+    if (today >= '2027-01-09') {
+      document.querySelectorAll('[data-appstore]').forEach(function (a) { a.textContent = 'Get it on the App Store'; });
+      document.querySelectorAll('[data-appstore-note]').forEach(function (p) { p.textContent = 'Free. Out now on the App Store.'; });
+    }
+  })();
+</script>
+</body></html>
