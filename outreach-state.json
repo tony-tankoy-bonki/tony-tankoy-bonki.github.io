@@ -10,7 +10,9 @@
     "did:plc:f3b33wvgbd5m3f5a3mtn6ohp": "2026-12-23T16:51:42.300892+00:00",
     "did:plc:qvoqbrrn4gxkskr7vqd45rdq": "2026-12-23T16:51:42.300892+00:00",
     "did:plc:iyee76eav46mcevpzwxtgpnc": "2026-12-24T16:50:21.521896+00:00",
-    "did:plc:gmunddngojnlslcqs56wkk7s": "2026-12-24T16:50:21.521896+00:00"
+    "did:plc:gmunddngojnlslcqs56wkk7s": "2026-12-24T16:50:21.521896+00:00",
+    "did:plc:vjgjfnlz6nyk5a4cbshsy5pv": "2026-12-25T16:50:40.623685+00:00",
+    "did:plc:idvk5rugzouwvmq5w7qgcnkx": "2026-12-25T16:50:40.623685+00:00"
   },
   "seen": [
     "at://did:plc:l2u34pyxepcombpqyxbhzgy3/app.bsky.feed.post/3n5am5z67us2a",
@@ -67,13 +69,19 @@
     "at://did:plc:u4ljpy36wk32elsqxvnp4ppa/app.bsky.feed.post/3n5gdybmp4s2a",
     "at://did:plc:piswk46uuf4lsb2ms7lu2b76/app.bsky.feed.post/3n5fh24xloc2u",
     "at://did:plc:kosjp2vbr3cwazin7aihjbbq/app.bsky.feed.post/3n5g6o7tqcs2j",
-    "at://did:plc:37san4xxity3ddtgzycf6qvi/app.bsky.feed.post/3n5g64nw56k2t"
+    "at://did:plc:37san4xxity3ddtgzycf6qvi/app.bsky.feed.post/3n5g64nw56k2t",
+    "at://did:plc:qruaxn2eewkli7hsvzxo5hwf/app.bsky.feed.post/3n5iwpj2f3c23",
+    "at://did:plc:cps34rbnd3opimdcca63fcqu/app.bsky.feed.post/3n5hdhbdwtc2j",
+    "at://did:plc:vjgjfnlz6nyk5a4cbshsy5pv/app.bsky.feed.post/3n5idwsmdqc2x",
+    "at://did:plc:idvk5rugzouwvmq5w7qgcnkx/app.bsky.feed.post/3n5ikokfbhk27"
   ],
   "mentions": [
     false,
     false,
     false,
     true,
+    false,
+    false,
     false,
     false,
     false,
@@ -235,6 +243,48 @@
       "action": "follow",
       "url": "https://bsky.app/profile/badger.dad",
       "note": ""
+    },
+    {
+      "time": "2026-12-25T16:50:40.623685+00:00",
+      "platform": "bluesky",
+      "action": "draft",
+      "url": "https://bsky.app/profile/rosyrhapsody.bsky.social/post/3n5idwsmdqc2x",
+      "note": ""
+    },
+    {
+      "time": "2026-12-25T16:50:40.623685+00:00",
+      "platform": "bluesky",
+      "action": "draft",
+      "url": "https://bsky.app/profile/lotsixteen.bsky.social/post/3n5ikokfbhk27",
+      "note": ""
+    },
+    {
+      "time": "2026-12-25T16:50:40.623685+00:00",
+      "platform": "bluesky",
+      "action": "like",
+      "url": "https://bsky.app/profile/rosyrhapsody.bsky.social/post/3n5idwsmdqc2x",
+      "note": ""
+    },
+    {
+      "time": "2026-12-25T16:50:40.623685+00:00",
+      "platform": "bluesky",
+      "action": "like",
+      "url": "https://bsky.app/profile/lotsixteen.bsky.social/post/3n5ikokfbhk27",
+      "note": ""
+    },
+    {
+      "time": "2026-12-25T16:50:40.623685+00:00",
+      "platform": "bluesky",
+      "action": "follow",
+      "url": "https://bsky.app/profile/rosyrhapsody.bsky.social",
+      "note": ""
+    },
+    {
+      "time": "2026-12-25T16:50:40.623685+00:00",
+      "platform": "bluesky",
+      "action": "follow",
+      "url": "https://bsky.app/profile/lotsixteen.bsky.social",
+      "note": ""
     }
   ],
   "bsky": {
@@ -254,7 +304,11 @@
         "likes": 2,
         "follows": 2
       },
-      "2026-12-25": {}
+      "2026-12-25": {
+        "drafts": 2,
+        "likes": 2,
+        "follows": 2
+      }
     },
     "pending": {},
     "handled": [
@@ -264,7 +318,9 @@
       "at://did:plc:f3b33wvgbd5m3f5a3mtn6ohp/app.bsky.feed.post/3n5ctumjq3k2f",
       "at://did:plc:qvoqbrrn4gxkskr7vqd45rdq/app.bsky.feed.post/3n5cu5htsds2q",
       "at://did:plc:iyee76eav46mcevpzwxtgpnc/app.bsky.feed.post/3n5etvtiwis2t",
-      "at://did:plc:gmunddngojnlslcqs56wkk7s/app.bsky.feed.post/3n5eem2b73k22"
+      "at://did:plc:gmunddngojnlslcqs56wkk7s/app.bsky.feed.post/3n5eem2b73k22",
+      "at://did:plc:vjgjfnlz6nyk5a4cbshsy5pv/app.bsky.feed.post/3n5idwsmdqc2x",
+      "at://did:plc:idvk5rugzouwvmq5w7qgcnkx/app.bsky.feed.post/3n5ikokfbhk27"
     ],
     "liked": [
       "at://did:plc:n2riza4hrgabw7ghtnn7dsep/app.bsky.feed.post/3n572khe3dc2o",
@@ -272,7 +328,9 @@
       "at://did:plc:f3b33wvgbd5m3f5a3mtn6ohp/app.bsky.feed.post/3n5ctumjq3k2f",
       "at://did:plc:qvoqbrrn4gxkskr7vqd45rdq/app.bsky.feed.post/3n5cu5htsds2q",
       "at://did:plc:iyee76eav46mcevpzwxtgpnc/app.bsky.feed.post/3n5etvtiwis2t",
-      "at://did:plc:gmunddngojnlslcqs56wkk7s/app.bsky.feed.post/3n5eem2b73k22"
+      "at://did:plc:gmunddngojnlslcqs56wkk7s/app.bsky.feed.post/3n5eem2b73k22",
+      "at://did:plc:vjgjfnlz6nyk5a4cbshsy5pv/app.bsky.feed.post/3n5idwsmdqc2x",
+      "at://did:plc:idvk5rugzouwvmq5w7qgcnkx/app.bsky.feed.post/3n5ikokfbhk27"
     ],
     "followed": [
       "did:plc:n2riza4hrgabw7ghtnn7dsep",
@@ -280,7 +338,9 @@
       "did:plc:f3b33wvgbd5m3f5a3mtn6ohp",
       "did:plc:qvoqbrrn4gxkskr7vqd45rdq",
       "did:plc:iyee76eav46mcevpzwxtgpnc",
-      "did:plc:gmunddngojnlslcqs56wkk7s"
+      "did:plc:gmunddngojnlslcqs56wkk7s",
+      "did:plc:vjgjfnlz6nyk5a4cbshsy5pv",
+      "did:plc:idvk5rugzouwvmq5w7qgcnkx"
     ],
     "issue": 26
   },
