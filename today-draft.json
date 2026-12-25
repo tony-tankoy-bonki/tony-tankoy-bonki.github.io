@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-24",
+  "date": "2026-12-25",
   "links": {
     "x": false,
     "bluesky": false,
@@ -7,9 +7,9 @@
     "app": true
   },
   "draft": {
-    "theme": "lesson",
-    "x_text": "Christmas means videos in the group chat. A niece with presents, a dog in a jumper.\nIn early Hush builds, one could pull you into a feed of strangers' clips. Now it plays, then stops.\nLesson: what a friend sent you is the point, not a doorway.",
-    "bluesky_text": "Christmas lesson from building Hush: a video a friend sends should play, then stop. Early builds let it pull you into strangers' clips. Watch the dog in the jumper, then back to the room.\nPre-order, free, coming 9 January: https://apps.apple.com/app/id6849283144\n#indiedev",
+    "theme": "question",
+    "x_text": "Christmas Day question, and I genuinely want to know. When you pick up your phone today, what are you actually looking for? A friend's photo, a reply, or just something for a quiet minute? Your answers shape what Hush keeps and what it hides.",
+    "bluesky_text": "Happy Christmas from Ireland. Real question while I finish Hush: when you reach for your phone today, what are you hoping to find? Honest answers help me decide what stays.\nPre-order, free, coming 9 January: https://apps.apple.com/app/id6849283144\n#buildinpublic",
     "image": "none",
     "include_beta_link": false
   }
