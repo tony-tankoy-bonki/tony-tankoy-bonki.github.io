@@ -22,7 +22,7 @@ permissions:
   issues: write # TikTok hand-off and engagement alerts
 
 concurrency:
-  group: shorts # no X tokens here, so it can run beside the "social" group; the save step retries
+  group: shorts # can run beside the "social" group; the save step retries
   cancel-in-progress: false
 
 jobs:

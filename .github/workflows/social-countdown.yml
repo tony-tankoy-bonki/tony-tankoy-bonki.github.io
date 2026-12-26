@@ -1,20 +1,18 @@
 name: "Social: launch countdown"
 
-# A second, short daily post on X and Bluesky ("N days until Hush is on the App Store"),
+# A second, short daily post on Bluesky ("N days until Hush is on the App Store"),
 # 23 Dec 2026 to 8 Jan 2027 (Europe/Dublin dates). Outside those dates the script does nothing.
-# The first run of the day writes the draft; the other platform's run reuses it. Each
-# platform's slot is logged (countdown_x_url, countdown_bluesky_url), so backups never double post.
+# The first run of the day writes the draft; the backup reuses it. The post is logged
+# (countdown_bluesky_url), so backups never double post. Hush dropped X in Dec 2026.
 # Pause it: Settings > Secrets and variables > Actions > Variables > SOCIAL_COUNTDOWN = off.
 # Pausing the main post (SOCIAL_AUTOPOST = off) also makes this one draft only.
-# Every countdown post carries the App Store pre-order link (X gets it as a reply). Override the
+# Every countdown post carries the App Store pre-order link. Override the
 # link with the repository variable HUSH_PREORDER_URL; set SOCIAL_APP_LINK to off to drop it.
 
 on:
   schedule:
     # Only December and January; the script checks the exact dates.
-    - cron: "37 9 * 12,1 *" # X, ~09:37 UTC (off the hour: GitHub drops many :00 runs)
-    - cron: "47 11 * 12,1 *" # X backup
-    - cron: "37 11 * 12,1 *" # Bluesky, ~11:37 UTC
+    - cron: "37 11 * 12,1 *" # Bluesky, ~11:37 UTC (off the hour: GitHub drops many :00 runs)
     - cron: "37 13 * 12,1 *" # Bluesky backup
   workflow_dispatch:
     inputs:
@@ -25,14 +23,14 @@ on:
       platform:
         description: "Where to post"
         type: choice
-        options: [both, x, bluesky]
-        default: both
+        options: [bluesky]
+        default: bluesky
 
 permissions:
   contents: write # push the post log to the social-data branch
 
 concurrency:
-  group: social # shared with the daily post: X sign-in tokens change on every use
+  group: social # one social job at a time: they all save logs to the social-data branch
   cancel-in-progress: false
 
 jobs:
@@ -52,9 +50,6 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
-          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
-          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
           HUSH_READ_TOKEN: ${{ secrets.HUSH_READ_TOKEN }}
           HUSH_PREORDER_URL: ${{ vars.HUSH_PREORDER_URL || 'https://apps.apple.com/app/id6849283144' }}
@@ -66,9 +61,8 @@ jobs:
           CHOSEN: ${{ inputs.platform }}
         run: |
           case "$SCHEDULE" in
-            "37 9 * 12,1 *"|"47 11 * 12,1 *") PLATFORM=x ;;
             "37 11 * 12,1 *"|"37 13 * 12,1 *") PLATFORM=bluesky ;;
-            *) PLATFORM="${CHOSEN:-both}" ;;
+            *) PLATFORM="${CHOSEN:-bluesky}" ;;
           esac
           if [ "$DRY" = "true" ]; then
             python social/autopost.py --countdown --dry-run --platform "$PLATFORM"

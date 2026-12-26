@@ -1,15 +1,16 @@
 """Hush social auto-poster.
 
-Once a day: ask Claude for one post (an X version and a Bluesky version), check it
-against the house rules, post it, and log it on the social-data branch.
-X and Bluesky post at different times, so the day's draft is written by whichever
-run comes first (saved as today-draft.json) and reused by the other.
+Once a day: ask Claude for one Bluesky post, check it against the house rules, post it,
+and log it on the social-data branch. The day's draft is written by the first run
+(saved as today-draft.json) and reused by the backup run.
+Hush posts only to Bluesky (and YouTube, from shorts.py); X was dropped in Dec 2026.
+The old X code (x_token, post_x) is left in place but nothing calls it.
 
-Run:  python social/autopost.py [--platform x|bluesky|both] [--dry-run]
+Run:  python social/autopost.py [--platform bluesky|both] [--dry-run]
       python social/autopost.py --preview 7     (draft the next 7 days into preview.md)
       python social/autopost.py --countdown [--platform ...] [--dry-run]
             (second, short "N days until the App Store" post, 23 Dec 2026 to 8 Jan 2027)
-Env:  ANTHROPIC_API_KEY, BSKY_HANDLE, BSKY_APP_PASSWORD, X_CLIENT_ID, X_CLIENT_SECRET,
+Env:  ANTHROPIC_API_KEY, BSKY_HANDLE, BSKY_APP_PASSWORD,
       SOCIAL_DATA_DIR (checkout of the social-data branch), HUSH_READ_TOKEN (optional,
       read-only token for the private app repo, for the weekly changelog),
       HUSH_APP_STORE_URL / HUSH_PREORDER_URL (optional overrides of the App Store link,
@@ -42,11 +43,11 @@ ASSETS = json.loads((HERE / "assets" / "assets.json").read_text())
 BETA_LINK = "https://testflight.apple.com/join/VXhvWh53"
 X_LINK_REPLY = f"Free beta on TestFlight: {BETA_LINK}"
 MODEL = "claude-opus-5-5"
-PLATFORMS = ("x", "bluesky")
+PLATFORMS = ("bluesky",)  # X was dropped in Dec 2026; "both" means every platform here
 LINKS_PER_WEEK = 3  # beta links per platform, rolling 7 days (the App Store link is extra)
 
 # The App Store page (pre-order until launch day, then download). Every daily and countdown
-# post carries it, on both platforms, unless SOCIAL_APP_LINK=off.
+# post carries it unless SOCIAL_APP_LINK=off.
 APP_STORE_DEFAULT = "https://apps.apple.com/app/id6849283144"
 DUBLIN = ZoneInfo("Europe/Dublin")
 LAUNCH_DAY = date(2027, 1, 9)  # App Store launch, Europe/Dublin date
@@ -78,7 +79,7 @@ def launched(day: date) -> bool:
 
 
 def app_line(day: date, url: Optional[str] = None) -> str:
-    """The fixed App Store line (X link reply, Short descriptions, TikTok captions)."""
+    """The fixed App Store line (Short descriptions, TikTok captions)."""
     url = url or app_store_url()
     if launched(day):
         return f"Hush is out now, free on the App Store: {url}"
@@ -125,8 +126,6 @@ BANNED = [
 
 class Draft(BaseModel):
     theme: str = Field(description="Which theme from the weekly mix this post uses")
-    x_text: str = Field(description="The X post. Under 260 characters. Never contains a link: "
-                        "if include_beta_link is true the code adds the link as a reply.")
     bluesky_text: str = Field(description="The Bluesky post, written natively for Bluesky. Under 290 "
                               "characters including links. Contains the App Store link whenever the "
                               "code says so (normally every day), and the beta link only when "
@@ -206,13 +205,13 @@ def link_rules(log: list[dict], day: date) -> dict:
     """Whether each platform may carry the beta link on `day`, and whether it must.
 
     Wednesday always gets one; other days leave room for it (at most 3 a week in all).
-    "app" is the App Store link, which goes on every post (both platforms) unless
-    SOCIAL_APP_LINK=off; it doesn't count towards the beta link's weekly cap.
+    "app" is the App Store link, which goes on every post unless SOCIAL_APP_LINK=off;
+    it doesn't count towards the beta link's weekly cap.
     """
     wd = day.weekday()
     cap = LINKS_PER_WEEK if wd == LINK_DAY else LINKS_PER_WEEK - 1
     ok = {p: wd not in NO_LINK_DAYS and links_in_week(log, day, p) < cap for p in PLATFORMS}
-    return {"x": ok["x"], "bluesky": ok["bluesky"], "required": wd == LINK_DAY, "app": app_link_on()}
+    return {**ok, "required": wd == LINK_DAY, "app": app_link_on()}
 
 
 def x_link_reply(day: date, app: bool, beta: bool) -> Optional[str]:
@@ -234,7 +233,7 @@ def private_words() -> list[str]:
     return [w.strip() for w in raw.split(",") if w.strip()]
 
 
-NO_LINKS = {"x": False, "bluesky": False, "required": False, "app": False}
+NO_LINKS = {"bluesky": False, "required": False, "app": False}
 
 # Before launch day posts never say Hush is out; from launch day they never say pre-order.
 PRE_LAUNCH_WORDS = [
@@ -256,7 +255,7 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
     links = links or NO_LINKS
     app_url = app_store_url() if links.get("app") else None
     found = []
-    for label, text in (("X", d.x_text), ("Bluesky", d.bluesky_text)):
+    for label, text in (("Bluesky", d.bluesky_text),):
         if not text.strip():
             found.append(f"{label} post is empty")
         for pattern, why in BANNED:
@@ -272,15 +271,8 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
                 found.append(f"{label} post has an unknown link {url}")
         if day is not None:
             found += [f"{label} post {why}" for why in launch_wording_problems(text, day, app_url)]
-    if x_length(d.x_text) > 270:
-        found.append("X post is too long")
     if len(d.bluesky_text) > 295:
         found.append("Bluesky post is too long")
-    if (platforms.URL_RE.search(d.x_text) or "testflight.apple.com" in d.x_text.lower()
-            or "apps.apple.com" in d.x_text.lower()):
-        found.append("X post has a link (never on X: the code adds it as a reply)")
-    if len(re.findall(r"#\w", d.x_text)) > 1:
-        found.append("X post has more than one hashtag")
     tags = [t[1:] for t in platforms.TAG_RE.findall(d.bluesky_text)]
     if len(tags) > 2:
         found.append("Bluesky post has more than two hashtags")
@@ -288,7 +280,7 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
         if t.lower() not in BSKY_TAGS:
             found.append(f"Bluesky post uses #{t}; pick from " + ", ".join(sorted(BSKY_TAGS)))
     want = links.get("required") or d.include_beta_link
-    if want and not (links["x"] or links["bluesky"]):
+    if want and not links["bluesky"]:
         found.append("include_beta_link is true but no link is allowed today")
     has_bsky_link = BETA_LINK in d.bluesky_text
     if has_bsky_link and not (want and links["bluesky"]):
@@ -327,21 +319,18 @@ def draft(log: list[dict], day: date, links: dict,
     images = "\n".join(f"- {name}: {a['shows']}" for name, a in ASSETS.items())
     if links["required"]:
         link_note = "Today's post must carry the beta link (include_beta_link true)."
-    elif links["x"] or links["bluesky"]:
+    elif links["bluesky"]:
         link_note = "The beta link is optional today; set include_beta_link only if it truly fits."
     else:
         link_note = "No link today (include_beta_link false)."
-    link_note += (" X: never put a link in x_text; if include_beta_link is true the code replies "
-                  "to the post with the link. Bluesky: "
+    link_note += (" Bluesky: "
                   + ("put the link in the text when include_beta_link is true." if links["bluesky"]
                      else "no link today, the weekly limit is reached."))
     if links.get("app"):
         verb = "download" if launched(day) else "pre-order"
         link_note += (f"\nApp Store link, on every post today: {app_store_url()} . {app_wording(day)} "
                       f"Bluesky: put this App Store link in the text, with a short invitation to "
-                      f"{verb} (keep the whole post under 290 characters). X: never put it in x_text; "
-                      f"the code replies to the X post with \"{app_line(day)}\". The X post itself "
-                      f"may mention {'that Hush is out' if launched(day) else 'pre-orders'} in words.")
+                      f"{verb} (keep the whole post under 290 characters).")
     else:
         link_note += "\nNo App Store link today."
     ask = (
@@ -352,8 +341,7 @@ def draft(log: list[dict], day: date, links: dict,
         f"in plain user words, and skip anything that names Instagram features):\n{changes}\n\n"
         f"Screenshots you may attach (or 'none'):\n{images}\n\n"
         f"Links: {link_note}\n"
-        "Write one X version and one Bluesky version. Write the Bluesky one natively for "
-        "Bluesky, not a copy of the X one."
+        "Write one Bluesky post, written natively for Bluesky."
     )
     if feedback:
         ask += f"\n\nYour last draft broke these rules, fix them: {feedback}"
@@ -386,7 +374,7 @@ def make_good_draft(log, day: date, links: dict, client=None, tries: int = 3) ->
 
 
 def todays_draft(data_dir: Path, log: list[dict], day: date) -> tuple[Draft, dict]:
-    """The day's draft, written once by whichever platform's run comes first."""
+    """The day's draft, written once by the first run of the day."""
     path = data_dir / "today-draft.json"
     if path.exists():
         saved = json.loads(path.read_text())
@@ -412,21 +400,15 @@ def preview(data_dir: Path, log: list[dict], days: int, start: date, client=None
         day = start + timedelta(days=i)
         links = link_rules(planned, day)
         d = make_good_draft(planned, day, links, client=client)
-        want = links["required"] or d.include_beta_link
-        x_link = want and links["x"]
         bsky_link = BETA_LINK in d.bluesky_text
-        reply = x_link_reply(day, links.get("app", False), x_link)
-        planned.append({"date": day.isoformat(), "theme": d.theme, "x_text": d.x_text,
-                        "bluesky_text": d.bluesky_text, "x_url": "preview", "bluesky_url": "preview",
-                        **({"x_link_url": "preview", "x_link_text": reply} if reply else {})})
+        planned.append({"date": day.isoformat(), "theme": d.theme,
+                        "bluesky_text": d.bluesky_text, "bluesky_url": "preview"})
         out.append(
             f"## {day.isoformat()} ({WEEKDAYS[day.weekday()]}): {d.theme}\n\n"
-            f"**X:**\n\n{d.x_text}\n\n"
-            + (f"**X reply:** {reply}\n\n" if reply else "")
-            + f"**Bluesky:**\n\n{d.bluesky_text}\n\n"
+            f"**Bluesky:**\n\n{d.bluesky_text}\n\n"
             f"- Image: {d.image}\n"
-            f"- Beta link: X {'yes (as a reply)' if x_link else 'no'}, Bluesky {'yes' if bsky_link else 'no'}\n"
-            f"- App Store link: {'yes, both' if links.get('app') else 'no (SOCIAL_APP_LINK=off)'}\n")
+            f"- Beta link: {'yes' if bsky_link else 'no'}\n"
+            f"- App Store link: {'yes' if links.get('app') else 'no (SOCIAL_APP_LINK=off)'}\n")
     path = data_dir / "preview.md"
     path.write_text("\n".join(out))
     return path
@@ -436,10 +418,9 @@ def preview(data_dir: Path, log: list[dict], days: int, start: date, client=None
 
 # A second, short post each day in the run-up to the App Store launch (9 Jan 2027).
 # Separate from the main post: its own draft file and its own log fields
-# (countdown_x_url, countdown_bluesky_url, ...) in the same day's log entry.
+# (countdown_bluesky_url, ...) in the same day's log entry.
 COUNTDOWN_FIRST = date(2026, 12, 23)
 COUNTDOWN_LAST = date(2027, 1, 8)
-COUNTDOWN_X_MAX = 199  # "under 200 characters" on X
 COUNTDOWN_ANGLES = [
     ("approval story", "How Apple approved Hush on 22 Dec after two rejections, told in one honest beat."),
     ("a feature", "One thing Hush does (from 'What Hush is'), shown as a small concrete moment."),
@@ -470,8 +451,6 @@ PRELAUNCH = [
 
 class CountdownDraft(BaseModel):
     angle: str = Field(description="The angle this countdown post uses")
-    x_text: str = Field(description="The X post. Under 200 characters. Never contains a link: if "
-                        "include_link is true the code adds the link as a reply.")
     bluesky_text: str = Field(description="The Bluesky post. Under 290 characters including the "
                               "link. Contains the link only when include_link is true.")
     image: Literal["none", "1-caught-up.png", "2-what-hush-hides.png", "4-settings.png"]
@@ -520,7 +499,7 @@ def says_count(text: str, day: date) -> bool:
 def countdown_problems(c: CountdownDraft, day: date, url: Optional[str]) -> list[str]:
     """The same house rules as the main post, plus the pre-launch ones."""
     found = []
-    for label, text in (("X", c.x_text), ("Bluesky", c.bluesky_text)):
+    for label, text in (("Bluesky", c.bluesky_text),):
         if not text.strip():
             found.append(f"{label} post is empty")
         for pattern, why in BANNED + PRELAUNCH:
@@ -538,14 +517,8 @@ def countdown_problems(c: CountdownDraft, day: date, url: Optional[str]) -> list
                 found.append(f"{label} post has a link that isn't allowed: {u}")
         if not says_count(text, day):
             found.append(f"{label} post must say {countdown_phrase(day)!r} until the App Store launch")
-    if x_length(c.x_text) > COUNTDOWN_X_MAX:
-        found.append("X post is too long (must be under 200 characters)")
     if len(c.bluesky_text) > 295:
         found.append("Bluesky post is too long")
-    if platforms.URL_RE.search(c.x_text):
-        found.append("X post has a link (never on X: the code adds it as a reply)")
-    if len(re.findall(r"#\w", c.x_text)) > 1:
-        found.append("X post has more than one hashtag")
     tags = [t[1:] for t in platforms.TAG_RE.findall(c.bluesky_text)]
     if len(tags) > 2:
         found.append("Bluesky post has more than two hashtags")
@@ -568,7 +541,7 @@ def _words(text: str) -> set[str]:
 
 
 def countdown_too_similar(c: CountdownDraft, earlier: list[str]) -> bool:
-    words = _words(c.bluesky_text) | _words(c.x_text)
+    words = _words(c.bluesky_text)
     for old in earlier:
         o = _words(old)
         if words and o and len(words & o) / len(words | o) > 0.5:
@@ -578,7 +551,7 @@ def countdown_too_similar(c: CountdownDraft, earlier: list[str]) -> bool:
 
 def countdown_context(log: list[dict], main: Optional[Draft]) -> list[str]:
     """Texts the countdown post must not repeat: today's main post and recent posts."""
-    out = [main.x_text, main.bluesky_text] if main else []
+    out = [main.bluesky_text] if main else []
     for e in log[-10:]:
         out += [e[k] for k in ("bluesky_text", "countdown_bluesky_text", "countdown_x_text") if e.get(k)]
     return out
@@ -594,7 +567,7 @@ def draft_countdown(log: list[dict], day: date, main: Optional[Draft], url: Opti
     n = days_to_launch(day)
     when = ("Hush comes to the App Store tomorrow, Saturday 9 January. Say 'tomorrow'." if n == 1
             else f"It is {n} days until Hush is on the App Store (Saturday 9 January). Say '{n} days'.")
-    main_note = (f"X: {main.x_text}\nBluesky: {main.bluesky_text}" if main
+    main_note = (f"Bluesky: {main.bluesky_text}" if main
                  else "(not written yet)")
     recent = "\n".join(f"- [{e.get('date')}] {e.get('bluesky_text', '')}"
                        + (f"\n  countdown: {e['countdown_bluesky_text']}" if e.get("countdown_bluesky_text") else "")
@@ -603,15 +576,14 @@ def draft_countdown(log: list[dict], day: date, main: Optional[Draft], url: Opti
     if url:
         link_note = (f"Every countdown post carries the App Store link (and no other): {url} . "
                      f"{app_wording(day)} Set include_link true and put the link in the Bluesky text "
-                     "with a short invitation to pre-order. Never put it in x_text; the code replies "
-                     f"to the X post with \"{app_line(day, url)}\".")
+                     "with a short invitation to pre-order.")
     else:
         link_note = "No link of any kind today (include_link false). The beta link stays with the main post."
     ask = (
         f"Write a short countdown post for Hush for {WEEKDAYS[day.weekday()]} {day.isoformat()}. "
         f"This is a second post today, separate from the main post. {when}\n"
         f"Angle: {angle}. {what}\n\n"
-        "Rules for this post: X version under 200 characters. Hush is not out on the App Store yet: "
+        "Rules for this post: Hush is not out on the App Store yet: "
         "never say it is out, live, available or downloadable. Pre-orders are open, so invite "
         "people to pre-order. The only App Store link allowed is the one under Links. "
         "It is fine to point to the free TestFlight beta in words.\n\n"
@@ -619,8 +591,7 @@ def draft_countdown(log: list[dict], day: date, main: Optional[Draft], url: Opti
         f"Recent posts (don't repeat them either):\n{recent}\n\n"
         f"Screenshots you may attach (usually 'none'):\n{images}\n\n"
         f"Links: {link_note}\n"
-        "Write one X version and one Bluesky version (Bluesky may be a bit warmer, with at most "
-        "one or two hashtags from the brief at the end)."
+        "Write one Bluesky post (warm, with at most one or two hashtags from the brief at the end)."
     )
     if feedback:
         ask += f"\n\nYour last draft broke these rules, fix them: {feedback}"
@@ -665,7 +636,7 @@ def saved_main_draft(data_dir: Path, day: date) -> Optional[Draft]:
 
 def todays_countdown(data_dir: Path, log: list[dict], day: date, main: Optional[Draft],
                      url: Optional[str]) -> CountdownDraft:
-    """The day's countdown draft, written once by whichever platform's run comes first."""
+    """The day's countdown draft, written once by the first run of the day."""
     path = data_dir / "countdown-draft.json"
     if path.exists():
         saved = json.loads(path.read_text())
@@ -690,7 +661,7 @@ def run_countdown(data_dir: Path, log: list[dict], now: datetime, platform: str,
 
     if dry_run:
         c = make_good_countdown(log, day, saved_main_draft(data_dir, day), url)
-        summary(f"### Countdown draft ({c.angle}, {countdown_phrase(day)})\n\n**X:**\n\n{c.x_text}\n\n"
+        summary(f"### Countdown draft ({c.angle}, {countdown_phrase(day)})\n\n"
                 f"**Bluesky:**\n\n{c.bluesky_text}\n\nImage: {c.image}\nLink: {c.include_link}\n")
         summary("Dry run: nothing posted.")
         return 0
@@ -711,9 +682,9 @@ def run_countdown(data_dir: Path, log: list[dict], now: datetime, platform: str,
         except Exception as e:
             summary(f"Main draft not available ({e}); writing the countdown without it.")
     c = todays_countdown(data_dir, log, day, main, url)
-    summary(f"### Countdown ({c.angle}, {countdown_phrase(day)})\n\n**X:**\n\n{c.x_text}\n\n"
+    summary(f"### Countdown ({c.angle}, {countdown_phrase(day)})\n\n"
             f"**Bluesky:**\n\n{c.bluesky_text}\n\nImage: {c.image}\n")
-    entry.update({"countdown_angle": c.angle, "countdown_x_text": c.x_text,
+    entry.update({"countdown_angle": c.angle,
                   "countdown_bluesky_text": c.bluesky_text, "countdown_image": c.image})
 
     image = alt = aspect = None
@@ -728,12 +699,6 @@ def run_countdown(data_dir: Path, log: list[dict], now: datetime, platform: str,
             u = post_bluesky(c.bluesky_text, image, alt, aspect)
             if u:
                 entry["countdown_bluesky_url"] = u
-        except Exception as e:
-            failures.append(str(e))
-    if "x" in todo:
-        reply = countdown_link_reply(url, day) if url else None
-        try:
-            post_x(data_dir, c.x_text, image, reply, entry, prefix="countdown_")
         except Exception as e:
             failures.append(str(e))
 
@@ -768,7 +733,8 @@ def post_bluesky(text: str, image, alt, aspect) -> Optional[str]:
 
 
 def x_token(data_dir: Path) -> Optional[str]:
-    """A fresh X access token, or None if X isn't connected yet."""
+    """A fresh X access token, or None if X isn't connected. Unused since X was dropped;
+    a missing token is a quiet skip, never a failure."""
     cid, csecret = os.environ.get("X_CLIENT_ID"), os.environ.get("X_CLIENT_SECRET")
     x_state = state.load(data_dir, csecret) if csecret else {}
     # First run: start from the refresh token made in the X developer console (secret
@@ -803,7 +769,7 @@ def post_x(data_dir: Path, text: str, image, link_reply: Optional[str], entry: d
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Draft and check, but post nothing")
-    ap.add_argument("--platform", choices=["x", "bluesky", "both"], default="both")
+    ap.add_argument("--platform", choices=[*PLATFORMS, "both"], default="both")
     ap.add_argument("--preview", type=int, metavar="DAYS",
                     help="Draft the next DAYS days into preview.md and post nothing")
     ap.add_argument("--countdown", action="store_true",
@@ -828,7 +794,7 @@ def main(argv=None) -> int:
     if args.dry_run:
         links = link_rules(log, day)
         d = make_good_draft(log, day, links)
-        summary(f"### Draft ({d.theme})\n\n**X:**\n\n{d.x_text}\n\n**Bluesky:**\n\n{d.bluesky_text}\n\n"
+        summary(f"### Draft ({d.theme})\n\n**Bluesky:**\n\n{d.bluesky_text}\n\n"
                 f"Image: {d.image}\nBeta link: {d.include_beta_link or links['required']}\n")
         # Kept on the social-data branch so drafts can be reviewed without opening Actions.
         (data_dir / "last-draft.json").write_text(json.dumps(
@@ -844,9 +810,9 @@ def main(argv=None) -> int:
         return 0
 
     d, links = todays_draft(data_dir, log, day)
-    summary(f"### Today's post ({d.theme})\n\n**X:**\n\n{d.x_text}\n\n**Bluesky:**\n\n"
+    summary(f"### Today's post ({d.theme})\n\n**Bluesky:**\n\n"
             f"{d.bluesky_text}\n\nImage: {d.image}\n")
-    entry.update({"date": today, "theme": d.theme, "x_text": d.x_text,
+    entry.update({"date": today, "theme": d.theme,
                   "bluesky_text": d.bluesky_text, "image": d.image})
 
     image = alt = aspect = None
@@ -861,14 +827,6 @@ def main(argv=None) -> int:
             url = post_bluesky(d.bluesky_text, image, alt, aspect)
             if url:
                 entry["bluesky_url"] = url
-        except Exception as e:  # keep going so X still posts
-            failures.append(str(e))
-    if "x" in todo:
-        # Recheck the weekly count now, in case the draft was made earlier.
-        with_link = (links["required"] or d.include_beta_link) and link_rules(log, day)["x"]
-        reply = x_link_reply(dublin_today(now), links.get("app", False), with_link)
-        try:
-            post_x(data_dir, d.x_text, image, reply, entry)
         except Exception as e:
             failures.append(str(e))
 

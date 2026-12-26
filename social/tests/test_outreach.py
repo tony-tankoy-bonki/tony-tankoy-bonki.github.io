@@ -80,7 +80,6 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setenv("BSKY_HANDLE", "hush.bsky.social")
     monkeypatch.setenv("BSKY_APP_PASSWORD", "pw")
     monkeypatch.setenv("SOCIAL_OUTREACH_AUTO_REPLY", "off")  # tests opt in to auto replies
-    monkeypatch.setenv("SOCIAL_OUTREACH_X", "on")  # X tests run the X section
     monkeypatch.setenv("SOCIAL_DATA_DIR", str(tmp_path))
     return tmp_path
 
@@ -384,8 +383,9 @@ def test_outreach_replies_stay_link_free_with_preorders_open(platform):
                    for i in outreach.outreach_problems(text, platform, allow_mention=True))
 
 
-def test_x_outreach_off_by_default(env, monkeypatch):
-    monkeypatch.delenv("SOCIAL_OUTREACH_X", raising=False)
+def test_x_outreach_never_runs(env, monkeypatch):
+    # Hush dropped X: no X section, even with the old SOCIAL_OUTREACH_X switch on.
+    monkeypatch.setenv("SOCIAL_OUTREACH_X", "on")
     called = []
     monkeypatch.setattr(outreach, "run_x", lambda *a, **k: called.append(1))
     monkeypatch.setattr(outreach, "run_bluesky", lambda *a, **k: None)
