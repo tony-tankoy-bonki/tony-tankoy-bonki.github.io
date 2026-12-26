@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-25",
+  "date": "2026-12-26",
   "links": {
     "x": false,
     "bluesky": false,
@@ -7,10 +7,10 @@
     "app": true
   },
   "draft": {
-    "theme": "question",
-    "x_text": "Christmas Day question, and I genuinely want to know. When you pick up your phone today, what are you actually looking for? A friend's photo, a reply, or just something for a quiet minute? Your answers shape what Hush keeps and what it hides.",
-    "bluesky_text": "Happy Christmas from Ireland. Real question while I finish Hush: when you reach for your phone today, what are you hoping to find? Honest answers help me decide what stays.\nPre-order, free, coming 9 January: https://apps.apple.com/app/id6849283144\n#buildinpublic",
-    "image": "none",
+    "theme": "behind the scenes",
+    "x_text": "Apple rejected Hush twice before approving it. Each time I read the note, fixed what they asked, and sent it back. One person in Ireland, Claude writing the code, me testing every build on my own phone. Free to pre-order, coming 9 January.",
+    "bluesky_text": "Behind Hush: one person in Ireland, Claude writing the code, and my own phone as the test lab every day. Apple said no twice before yes, and each no made it better.\nPre-order, free, coming 9 January: https://apps.apple.com/app/id6849283144\n#buildinpublic #iosdev",
+    "image": "4-settings.png",
     "include_beta_link": false
   }
 }
