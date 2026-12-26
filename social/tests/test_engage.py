@@ -201,19 +201,21 @@ def test_x_token_saved_before_use(env, monkeypatch):
     engage.x_access_token(env)  # saved token wins over the seed secret
     assert state.load(env, "sec")["refresh_token"] == "next-next-seed"
 
-    # In a full run the token is on disk before the first X API call.
-    seen = []
 
-    def me(kw):
-        seen.append(state.load(env, "sec")["refresh_token"])
-        return Resp({"e": 1}, 500)
-    sess = Router({("POST", "createSession"): Resp({}, 401), ("GET", "users/me"): me,
-                   ("GET", "/tweets"): {"data": []}})
-    monkeypatch.delenv("BSKY_HANDLE")
-    monkeypatch.setenv("GITHUB_TOKEN", "t")
-    monkeypatch.setenv("GITHUB_REPOSITORY", "o/r")
-    assert engage.main([], session=sess, client=FakeClient([])) == 1
-    assert seen == ["next-next-next-seed"]
+
+def test_full_run_never_touches_x(env, monkeypatch):
+    # Hush dropped X: even with old X secrets set, a full run never refreshes the X token
+    # or calls the X API, and the Bluesky and alert sections still run.
+    monkeypatch.setenv("X_CLIENT_ID", "cid")
+    monkeypatch.setenv("X_CLIENT_SECRET", "sec")
+    monkeypatch.setenv("X_REFRESH_TOKEN", "seed")
+    monkeypatch.setattr(platforms, "x_refresh", lambda *a, **k: pytest.fail("X token refreshed"))
+    monkeypatch.setattr(engage, "run_x", lambda *a, **k: pytest.fail("X section ran"))
+    calls = []
+    monkeypatch.setattr(engage, "run_bluesky", lambda *a, **k: calls.append("bluesky"))
+    monkeypatch.setattr(engage, "run_alerts", lambda st, d, gh, x_token, *a, **k: calls.append(("alerts", x_token)))
+    assert engage.main([], session=Router({}), client=FakeClient([])) == 0
+    assert calls == ["bluesky", ("alerts", None)]
 
 
 def gh_routes():

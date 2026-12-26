@@ -1,9 +1,10 @@
-"""Post one video with a caption to X and Bluesky, by hand (a one-off, not on a schedule).
+"""Post one video with a caption to Bluesky, by hand (a one-off, not on a schedule).
 
 Run:  python social/post_video.py --video social/media/launch-video.mp4 \\
-          --x-text "..." --bluesky-text "..." [--x-reply "..."] \\
-          [--platform both|x|bluesky] [--dry-run]
+          --bluesky-text "..." [--platform both|bluesky] [--dry-run]
 
+Hush dropped X in Dec 2026: PLATFORMS below is Bluesky only, so the X code is never
+reached (it is kept, unused, in case X ever comes back; --x-text and --x-reply are ignored).
 X:        v2 chunked media upload (initialize, append, finalize, then poll STATUS until
           it succeeds), alt text, the post, then an optional reply (for the link: X shows
           posts with links to fewer people). The X sign-in is the same rotating refresh
@@ -12,10 +13,10 @@ Bluesky:  the video service (video.bsky.app uploadVideo with a service auth toke
           poll getJobStatus), then a post with an app.bsky.embed.video embed. If the video
           service fails, it falls back to uploadBlob on the PDS.
 
-The post URLs go into today's log.jsonl entry as video_x_url / video_bluesky_url, and a
-platform that already has one is skipped, so running it again never posts twice.
-Env: the same as autopost.py (BSKY_HANDLE, BSKY_APP_PASSWORD, X_CLIENT_ID, X_CLIENT_SECRET,
-X_REFRESH_TOKEN, SOCIAL_BANNED_WORDS, SOCIAL_DATA_DIR, HUSH_PREORDER_URL).
+The post URL goes into today's log.jsonl entry as video_bluesky_url, and a platform that
+already has one is skipped, so running it again never posts twice.
+Env: the same as autopost.py (BSKY_HANDLE, BSKY_APP_PASSWORD, SOCIAL_BANNED_WORDS,
+SOCIAL_DATA_DIR, HUSH_PREORDER_URL).
 """
 
 from __future__ import annotations
@@ -48,7 +49,7 @@ X_CHUNK = 4 * 1024 * 1024  # multipart segments may be up to 8 MB
 VIDEO_SERVICE = "https://video.bsky.app/xrpc"
 UPLOAD_TIMEOUT = 300
 MAX_WAIT = 600  # seconds to wait for X or Bluesky to process the video
-PLATFORMS = ("x", "bluesky")
+PLATFORMS = ("bluesky",)  # X was dropped in Dec 2026; "both" means every platform here
 
 Sleep = Callable[[float], None]
 
@@ -234,12 +235,12 @@ def save_video_fields(data_dir: Path, today: str, entry: dict) -> None:
 
 
 def main(argv=None, session=requests, sleep: Sleep = time.sleep) -> int:
-    ap = argparse.ArgumentParser(description="Post one video to X and Bluesky")
+    ap = argparse.ArgumentParser(description="Post one video to Bluesky")
     ap.add_argument("--video", default=str(DEFAULT_VIDEO), help="Path to the mp4")
-    ap.add_argument("--x-text", default="", help="The X post's text (no links)")
+    ap.add_argument("--x-text", default="", help="Ignored: Hush no longer posts to X")
     ap.add_argument("--bluesky-text", default="", help="The Bluesky post's text")
-    ap.add_argument("--x-reply", default="", help="Optional reply under the X post (for a link)")
-    ap.add_argument("--platform", choices=["both", "x", "bluesky"], default="both")
+    ap.add_argument("--x-reply", default="", help="Ignored: Hush no longer posts to X")
+    ap.add_argument("--platform", choices=["both", *PLATFORMS], default="both")
     ap.add_argument("--dry-run", action="store_true", help="Check everything, post nothing")
     args = ap.parse_args(argv)
 
@@ -289,7 +290,7 @@ def main(argv=None, session=requests, sleep: Sleep = time.sleep) -> int:
                     handle, pw, args.bluesky_text, data, video.name, session=session, sleep=sleep)
                 entry["video_bluesky_text"] = args.bluesky_text
                 summary(f"Bluesky: {entry['video_bluesky_url']}")
-            except Exception as e:  # keep going so X still posts
+            except Exception as e:
                 failures.append(f"Bluesky: {e}")
             save_video_fields(data_dir, today, entry)
     if "x" in todo:

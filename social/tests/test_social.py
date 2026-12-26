@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from datetime import date
 from pathlib import Path
@@ -15,7 +16,7 @@ import x_connect  # noqa: E402
 LINK = autopost.BETA_LINK
 APP = autopost.APP_STORE_DEFAULT
 MON, TUE, WED, THU = date(2026, 12, 21), date(2026, 12, 22), date(2026, 12, 23), date(2026, 12, 24)
-ALL_LINKS = {"x": True, "bluesky": True, "required": False}
+ALL_LINKS = {"bluesky": True, "required": False}
 
 
 class FakeResp:
@@ -37,8 +38,8 @@ class FakeSession:
         return FakeResp(*self.replies.pop(0)) if isinstance(self.replies[0], tuple) else FakeResp(self.replies.pop(0))
 
 
-def d(x="A calm post.", b="A calm post for Bluesky.", image="none", link=False):
-    return autopost.Draft(theme="one feature", x_text=x, bluesky_text=b, image=image, include_beta_link=link)
+def d(b="A calm post for Bluesky.", image="none", link=False):
+    return autopost.Draft(theme="one feature", bluesky_text=b, image=image, include_beta_link=link)
 
 
 # --- facets
@@ -69,26 +70,29 @@ def test_link_trailing_full_stop_not_in_link():
     ("See https://example.com", "unknown link"),
 ])
 def test_rule_breakers_are_caught(text, why):
-    issues = autopost.problems(d(x=text, b=text), ALL_LINKS)
+    issues = autopost.problems(d(b=text), ALL_LINKS)
     assert any(why.lower() in i.lower() for i in issues), issues
 
 
 def test_private_words_from_secret(monkeypatch):
     monkeypatch.setenv("SOCIAL_BANNED_WORDS", "secretname, other")
-    issues = autopost.problems(d(x="hi SecretName"))
+    issues = autopost.problems(d(b="hi SecretName"))
     assert any("private name" in i for i in issues)
 
 
 def test_clean_post_passes():
-    assert autopost.problems(d(x="Your feed can have an end.",
-                               b="Your feed can have an end. " + LINK + " #NoSurf", link=True),
+    assert autopost.problems(d(b="Your feed can have an end. " + LINK + " #NoSurf", link=True),
                              ALL_LINKS) == []
-    assert autopost.problems(d(x="Your feed can have an end.", b="Your feed can end. #NoSurf")) == []
+    assert autopost.problems(d(b="Your feed can end. #NoSurf")) == []
 
 
-def test_x_never_has_a_link():
-    issues = autopost.problems(d(x="Try it " + LINK, link=True), ALL_LINKS)
-    assert any("never on X" in i for i in issues)
+def test_drafts_carry_no_x_post():
+    # Hush dropped X: Claude is never asked for an X version, and an old saved draft
+    # that still has one loads without it.
+    assert autopost.PLATFORMS == ("bluesky",)
+    assert "x_text" not in autopost.Draft.model_json_schema()["properties"]
+    old = autopost.Draft(**{**d().model_dump(), "x_text": "Old X post."})
+    assert not hasattr(old, "x_text") and old.bluesky_text == "A calm post for Bluesky."
 
 
 def test_bluesky_link_rules():
@@ -100,7 +104,6 @@ def test_bluesky_link_rules():
 
 
 def test_hashtag_rules():
-    assert any("more than one hashtag" in i for i in autopost.problems(d(x="Calm #a #b")))
     assert any("more than two" in i for i in autopost.problems(d(b="Calm #NoSurf #indiedev #iosdev")))
     assert any("#random" in i for i in autopost.problems(d(b="Calm #random")))
 
@@ -112,22 +115,21 @@ def no_link_env(monkeypatch):
 
 
 def test_link_rules_rolling_week():
-    assert autopost.link_rules([], TUE) == {"x": False, "bluesky": False, "required": False, "app": True}
+    assert autopost.link_rules([], TUE) == {"bluesky": False, "required": False, "app": True}
     assert autopost.link_rules([], WED)["required"] is True
     two = [{"date": "2026-12-18", "x_link_url": "u", "bluesky_url": "u", "bluesky_text": LINK},
            {"date": "2026-12-20", "x_link_url": "u", "bluesky_url": "u", "bluesky_text": LINK}]
-    assert autopost.links_in_week(two, MON, "x") == 2
-    assert autopost.link_rules(two, MON) == {"x": False, "bluesky": False, "required": False, "app": True}
-    assert autopost.link_rules(two, WED)["x"] is True  # Wednesday keeps its slot
-    assert autopost.link_rules(two, date(2026, 12, 25))["x"] is True  # 18th left the window
-    old = [{"date": "2026-12-10", "x_link_url": "u"}] * 5
-    assert autopost.link_rules(old, THU)["x"] is True
+    assert autopost.links_in_week(two, MON, "bluesky") == 2
+    assert autopost.link_rules(two, MON) == {"bluesky": False, "required": False, "app": True}
+    assert autopost.link_rules(two, WED)["bluesky"] is True  # Wednesday keeps its slot
+    assert autopost.link_rules(two, date(2026, 12, 25))["bluesky"] is True  # 18th left the window
+    old = [{"date": "2026-12-10", "bluesky_url": "u", "bluesky_text": LINK}] * 5
+    assert autopost.link_rules(old, THU)["bluesky"] is True
     # Daily App Store replies and links don't use up the beta link's weekly cap.
     app_only = [{"date": f"2026-12-{n}", "x_link_url": "u", "x_link_text": autopost.app_line(MON),
                  "bluesky_url": "u", "bluesky_text": "Pre-order " + APP} for n in (18, 19, 20)]
-    assert autopost.links_in_week(app_only, MON, "x") == 0
     assert autopost.links_in_week(app_only, MON, "bluesky") == 0
-    assert autopost.link_rules(app_only, MON)["x"] is True
+    assert autopost.link_rules(app_only, MON)["bluesky"] is True
 
 
 def test_app_store_url_env_and_off_switch(monkeypatch):
@@ -144,27 +146,25 @@ def test_app_store_url_env_and_off_switch(monkeypatch):
 
 
 def test_app_link_required_on_every_bluesky_post():
-    on = {"x": False, "bluesky": False, "required": False, "app": True}
+    on = {"bluesky": False, "required": False, "app": True}
     assert any("App Store link" in i for i in autopost.problems(d(), on, THU))
     assert autopost.problems(d(b="Pre-order it, free, coming 9 January: " + APP), on, THU) == []
     # Tuesday has no beta link but still carries the App Store link.
     assert autopost.problems(d(b="Feeds should end. Pre-order: " + APP), on, TUE) == []
-    # Never on X itself, and not allowed at all when the switch is off.
-    assert any("never on X" in i for i in autopost.problems(d(x="Pre-order " + APP, b="x " + APP), on, THU))
-    assert any("never on X" in i for i in autopost.problems(d(x="Pre-order at apps.apple.com", b="x " + APP), on, THU))
+    # Not allowed at all when the switch is off.
     assert any("unknown link" in i for i in autopost.problems(d(b="Pre-order " + APP), autopost.NO_LINKS, THU))
 
 
 def test_launch_day_wording_switch():
-    on = {"x": False, "bluesky": False, "required": False, "app": True}
+    on = {"bluesky": False, "required": False, "app": True}
     jan8, jan9 = date(2027, 1, 8), date(2027, 1, 9)
     assert not autopost.launched(jan8) and autopost.launched(jan9)
     assert autopost.app_line(jan8) == ("Pre-order Hush, free on the App Store, coming 9 January: " + APP)
     assert autopost.app_line(jan9) == "Hush is out now, free on the App Store: " + APP
     assert "pre-order" in autopost.app_wording(jan8).lower() and "download" in autopost.app_wording(jan9)
-    out_now = d(x="Hush is out now.", b="Hush is out now, free: " + APP)
-    pre = d(x="Pre-orders are open.", b="Pre-order it, coming 9 January: " + APP)
-    download = d(x="Download it now.", b="Free. " + APP)
+    out_now = d(b="Hush is out now, free: " + APP)
+    pre = d(b="Pre-order it, coming 9 January: " + APP)
+    download = d(b="Free. Download it now. " + APP)
     assert any("out before 9 Jan" in i for i in autopost.problems(out_now, on, jan8))
     assert any("download" in i for i in autopost.problems(download, on, jan8))
     assert autopost.problems(pre, on, jan8) == []
@@ -191,13 +191,14 @@ def test_draft_prompt_asks_for_preorder_link_then_download(monkeypatch):
             return type("R", (), {"stop_reason": "end_turn", "parsed_output": d()})()
     c = C()
     c.messages = c
-    on = {"x": False, "bluesky": False, "required": False, "app": True}
+    on = {"bluesky": False, "required": False, "app": True}
     autopost.draft([], THU, on, client=c)
     autopost.draft([], date(2027, 1, 9), on, client=c)
     autopost.draft([], THU, autopost.NO_LINKS, client=c)
     assert APP in asks[0] and "pre-order" in asks[0] and "coming 9 January" in asks[0]
     assert APP in asks[1] and "out now" in asks[1] and "download" in asks[1]
     assert APP not in asks[2] and "No App Store link" in asks[2]
+    assert not any("x_text" in a or "X version" in a for a in asks)
 
 
 def test_wednesday_needs_caught_up_screen():
@@ -313,77 +314,66 @@ def test_main_posts_once_per_day_and_logs(run_env, monkeypatch):
     monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: posted.append(a) or "https://bsky.app/x")
     assert autopost.main([]) == 0
     assert len(posted) == 1 and posted[0][3]  # image bytes passed
-    assert autopost.main([]) == 0  # second run same day only retries X, which isn't connected
+    assert autopost.main([]) == 0  # the backup run finds today's post already up
     assert len(posted) == 1
     log = autopost.read_log(tmp_path)
     assert len(log) == 1
     assert log[0]["bluesky_url"] == "https://bsky.app/x" and "x_url" not in log[0]
 
 
-def test_platforms_post_separately_from_one_draft(run_env, monkeypatch):
+def test_backup_run_reuses_the_draft_and_never_touches_x(run_env, monkeypatch):
     tmp_path = run_env
     FixedDate.day = WED
     monkeypatch.setenv("BSKY_HANDLE", "h")
     monkeypatch.setenv("BSKY_APP_PASSWORD", "p")
-    monkeypatch.setenv("X_CLIENT_ID", "cid")
-    monkeypatch.setenv("X_CLIENT_SECRET", "sec")
-    monkeypatch.setenv("X_REFRESH_TOKEN", "seed")
     drafts = []
 
     def fake_draft(log, day, links, client=None):
         drafts.append(links)
         return d(b=f"See it {LINK} Pre-order: {APP}", link=True, image="1-caught-up.png")
     monkeypatch.setattr(autopost, "make_good_draft", fake_draft)
-    monkeypatch.setattr(platforms, "x_refresh", lambda *a: {"access_token": "a", "refresh_token": "n"})
-    x_calls, bsky_calls = [], []
-    monkeypatch.setattr(platforms, "x_post", lambda tok, text, img=None, reply_to=None:
-                        x_calls.append((text, reply_to)) or f"https://x.com/HushCalmSocial/status/{len(x_calls)}")
+    monkeypatch.setattr(platforms, "x_refresh", lambda *a, **k: pytest.fail("X token refreshed"))
+    monkeypatch.setattr(platforms, "x_post", lambda *a, **k: pytest.fail("posted on X"))
+    bsky_calls = []
     monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: bsky_calls.append(a) or "https://bsky.app/b")
 
-    assert autopost.main(["--platform", "x"]) == 0
-    assert x_calls == [("A calm post.", None), (autopost.x_link_reply(WED, True, True), "1")]
-    assert drafts[0]["app"] is True
-    assert bsky_calls == [] and json.loads((tmp_path / "today-draft.json").read_text())["date"] == WED.isoformat()
-    assert autopost.main(["--platform", "x"]) == 0  # already posted on X today
-    assert len(x_calls) == 2
     assert autopost.main(["--platform", "bluesky"]) == 0
-    assert len(bsky_calls) == 1 and len(drafts) == 1  # reused the morning's draft
+    assert drafts[0]["app"] is True and "x" not in drafts[0]
+    assert json.loads((tmp_path / "today-draft.json").read_text())["date"] == WED.isoformat()
+    assert autopost.main(["--platform", "bluesky"]) == 0  # backup: already posted today
+    assert autopost.main([]) == 0  # "both" means every platform, which is just Bluesky
+    assert len(bsky_calls) == 1 and len(drafts) == 1
     log = autopost.read_log(tmp_path)
     assert len(log) == 1
     e = log[0]
-    assert e["x_url"].endswith("/1") and e["x_link_url"].endswith("/2") and e["bluesky_url"]
-    assert autopost.links_in_week(log, WED, "x") == 1 and autopost.links_in_week(log, WED, "bluesky") == 1
+    assert e["bluesky_url"] and not any(k.startswith("x_") for k in e)
+    assert autopost.links_in_week(log, WED, "bluesky") == 1
 
 
-def test_app_store_reply_on_a_day_without_the_beta_link(run_env, monkeypatch):
-    FixedDate.day = THU
-    for k, v in {"X_CLIENT_ID": "cid", "X_CLIENT_SECRET": "sec", "X_REFRESH_TOKEN": "seed"}.items():
-        monkeypatch.setenv(k, v)
-    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(b="Pre-order " + APP))
-    monkeypatch.setattr(platforms, "x_refresh", lambda *a: {"access_token": "a", "refresh_token": "n"})
-    x_calls = []
-    monkeypatch.setattr(platforms, "x_post", lambda tok, text, img=None, reply_to=None:
-                        x_calls.append((text, reply_to)) or f"https://x.com/HushCalmSocial/status/{len(x_calls)}")
-    assert autopost.main(["--platform", "x"]) == 0
-    assert x_calls == [("A calm post.", None), (autopost.app_line(THU), "1")]
-    log = autopost.read_log(run_env)
-    assert log[0]["x_link_text"] == autopost.app_line(THU)
-    assert autopost.links_in_week(log, THU, "x") == 0  # the beta cap is untouched
-
-
-def test_off_switch_drops_the_app_store_reply(run_env, monkeypatch):
+def test_off_switch_drops_the_app_store_link(run_env, monkeypatch):
     FixedDate.day = THU
     monkeypatch.setenv("SOCIAL_APP_LINK", "off")
-    for k, v in {"X_CLIENT_ID": "cid", "X_CLIENT_SECRET": "sec", "X_REFRESH_TOKEN": "seed"}.items():
-        monkeypatch.setenv(k, v)
+    monkeypatch.setenv("BSKY_HANDLE", "h")
+    monkeypatch.setenv("BSKY_APP_PASSWORD", "p")
     seen = []
     monkeypatch.setattr(autopost, "make_good_draft", lambda log, day, links, client=None: seen.append(links) or d())
-    monkeypatch.setattr(platforms, "x_refresh", lambda *a: {"access_token": "a", "refresh_token": "n"})
-    x_calls = []
-    monkeypatch.setattr(platforms, "x_post", lambda tok, text, img=None, reply_to=None:
-                        x_calls.append((text, reply_to)) or "https://x.com/HushCalmSocial/status/1")
-    assert autopost.main(["--platform", "x"]) == 0
-    assert x_calls == [("A calm post.", None)] and seen[0]["app"] is False
+    posted = []
+    monkeypatch.setattr(platforms, "bsky_post", lambda h, p, text, *a, **k: posted.append(text) or "https://bsky.app/b")
+    assert autopost.main([]) == 0
+    assert posted == ["A calm post for Bluesky."] and seen[0]["app"] is False
+
+
+def test_missing_x_secrets_are_a_quiet_skip(run_env, monkeypatch):
+    # The X secrets are gone: the Bluesky post still goes out and the run passes.
+    FixedDate.day = THU
+    monkeypatch.setenv("BSKY_HANDLE", "h")
+    monkeypatch.setenv("BSKY_APP_PASSWORD", "p")
+    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(b="Pre-order " + APP))
+    monkeypatch.setattr(platforms, "x_refresh", lambda *a, **k: pytest.fail("X token refreshed"))
+    monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: "https://bsky.app/b")
+    assert autopost.main([]) == 0
+    assert autopost.read_log(run_env)[0]["bluesky_url"] == "https://bsky.app/b"
+    assert autopost.x_token(run_env) is None
 
 
 def test_old_saved_draft_without_app_link_is_redrafted(run_env, monkeypatch):
@@ -401,7 +391,8 @@ def test_main_dry_run_posts_nothing(run_env, monkeypatch):
     monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: pytest.fail("posted"))
     assert autopost.main(["--dry-run"]) == 0
     assert autopost.read_log(run_env) == []
-    assert json.loads((run_env / "last-draft.json").read_text())["x_text"] == "A calm post."
+    saved = json.loads((run_env / "last-draft.json").read_text())
+    assert saved["bluesky_text"] == "A calm post for Bluesky." and "x_text" not in saved
 
 
 class FakeClient:
@@ -420,7 +411,7 @@ class FakeClient:
         link = "must carry the beta link" in self.asks[-1]
         app = "App Store link, on every post" in self.asks[-1]
         text = texts[self.n - 1]
-        out = autopost.Draft(theme="x", x_text=text, bluesky_text=text + (" " + LINK if link else "")
+        out = autopost.Draft(theme="x", bluesky_text=text + (" " + LINK if link else "")
                              + (" Pre-order: " + APP if app else "") + " #NoSurf",
                              image="1-caught-up.png" if link else "none", include_beta_link=link)
 
@@ -441,20 +432,19 @@ def test_preview_writes_week(run_env, monkeypatch):
     md = (run_env / "preview.md").read_text()
     assert md.count("## 2026-12-") == 7
     assert "(Monday): build in public" in md and "(Sunday): story" in md
-    assert md.count("X reply:") == 7  # the App Store line goes under every post
-    assert md.count(autopost.X_LINK_REPLY) == 1  # the beta link only on Wednesday
-    assert md.count("Beta link: X yes (as a reply), Bluesky yes") == 1
-    assert md.count("App Store link: yes, both") == 7 and md.count(APP) == 14
+    assert "X:" not in md and "X reply" not in md
+    assert md.count("Beta link: yes") == 1  # the beta link only on Wednesday
+    assert md.count("App Store link: yes") == 7 and md.count(APP) == 7
     assert autopost.read_log(run_env) == [] and not (run_env / "today-draft.json").exists()
     assert "Opened the app for one message." in client.asks[-1]  # later days see earlier previews
 
 
 def test_make_good_draft_retries_with_feedback(monkeypatch):
-    drafts = [d(x="Reels gone"), d(x="Calm and quiet.")]
+    drafts = [d(b="Reels gone"), d(b="Calm and quiet.")]
     seen = []
     monkeypatch.setattr(autopost, "draft", lambda log, day, links, fb, c: seen.append(fb) or drafts.pop(0))
     out = autopost.make_good_draft([], THU, autopost.NO_LINKS)
-    assert out.x_text == "Calm and quiet." and out.theme == "lesson" and seen[1] and "Reels" in seen[1]
+    assert out.bluesky_text == "Calm and quiet." and out.theme == "lesson" and seen[1] and "Reels" in seen[1]
 
 
 def test_assets_exist_and_match_schema():
@@ -479,11 +469,9 @@ def test_seed_refresh_token_from_secret(run_env, monkeypatch):
     monkeypatch.setenv("X_CLIENT_ID", "cid")
     monkeypatch.setenv("X_CLIENT_SECRET", "sec")
     monkeypatch.setenv("X_REFRESH_TOKEN", "seed ")
-    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d())
     seen = []
     monkeypatch.setattr(platforms, "x_refresh", lambda c, s_, rt: seen.append(rt) or {"access_token": "a", "refresh_token": "next"})
-    monkeypatch.setattr(platforms, "x_post", lambda *a, **k: "https://x.com/HushCalmSocial/status/1")
-    assert autopost.main(["--platform", "x"]) == 0
+    assert autopost.x_token(run_env) == "a"  # the unused X helper still works if X comes back
     assert seen == ["seed"] and state.load(run_env, "sec")["refresh_token"] == "next"
 
 
@@ -511,3 +499,22 @@ def test_x_post_falls_back_to_text_when_image_upload_is_forbidden():
     s = S()
     url = platforms.x_post("tok", "hello", b"png", session=s)
     assert url.endswith("/42") and s.bodies == [{"text": "hello"}]
+
+
+def test_no_workflow_can_reach_x():
+    # Hush dropped X (Dec 2026): no X secrets, no X cron slots, no X dispatch choice.
+    wf_dir = autopost.HERE.parent / ".github" / "workflows"
+    assert not (wf_dir / "social-x-connect.yml").exists()
+    for wf in sorted(wf_dir.glob("social-*.yml")):
+        text = wf.read_text()
+        for bad in ("X_CLIENT_ID", "X_CLIENT_SECRET", "X_REFRESH_TOKEN", "PLATFORM=x", "x_connect",
+                    "SOCIAL_OUTREACH_X"):
+            assert bad not in text, (wf.name, bad)
+        assert not re.search(r"options: \[[^\]]*\bx\b", text), wf.name
+    post = (wf_dir / "social-post.yml").read_text()
+    crons = re.findall(r'cron: "([^"]+)"', post)
+    assert len(crons) == 4
+    for cron in crons:
+        assert post.count(f'"{cron}"') == 2, cron  # listed once and mapped to Bluesky once
+    assert "options: [bluesky]" in post and "default: bluesky" in post
+    assert 'PLATFORM="${CHOSEN:-bluesky}"' in post

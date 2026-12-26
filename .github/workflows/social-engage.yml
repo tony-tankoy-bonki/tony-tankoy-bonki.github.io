@@ -1,8 +1,8 @@
 name: "Social: replies and alerts"
 
-# Every 2 hours: answers Bluesky replies and mentions, drafts X replies into the
-# "X replies to approve" issue (react 👍 to post one), and opens an issue when a post
-# takes off. Pause posting: Settings > Secrets and variables > Actions > Variables >
+# Every 2 hours: answers Bluesky replies and mentions, and opens an issue when a post
+# takes off (Bluesky only: Hush dropped X in Dec 2026).
+# Pause posting: Settings > Secrets and variables > Actions > Variables >
 # SOCIAL_AUTOPOST = off or SOCIAL_REPLIES = off (it then only drafts and alerts).
 
 on:
@@ -15,7 +15,7 @@ permissions:
   issues: write # approval issue and alerts
 
 concurrency:
-  group: social # same group as the daily post: X sign-in tokens change on every use
+  group: social # one social job at a time: they all save logs to the social-data branch
   cancel-in-progress: false
 
 jobs:
@@ -35,9 +35,6 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
           BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
-          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
-          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
-          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
           SOCIAL_BANNED_WORDS: ${{ secrets.SOCIAL_BANNED_WORDS }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SOCIAL_DATA_DIR: data

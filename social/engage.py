@@ -2,14 +2,14 @@
 
 Every 2 hours:
 1. Bluesky: answer people who replied to or mentioned Hush (one reply each, max 20 a day).
-2. X: draft answers to mentions and put them in a GitHub issue; post only the ones the
-   owner approves with a thumbs-up reaction (X requires approval for AI reply bots).
-3. Alerts: open a GitHub issue when a recent post takes off or a big account replies,
+2. Alerts: open a GitHub issue when a recent post takes off or a big account replies,
    and a weekly summary on Sundays.
 
+Hush dropped X in Dec 2026, so main() runs no X section. The X helpers (run_x,
+x_access_token) are kept, unused, in case X ever comes back.
+
 Run:  python social/engage.py [--dry-run]
-Env:  ANTHROPIC_API_KEY, BSKY_HANDLE, BSKY_APP_PASSWORD, X_CLIENT_ID, X_CLIENT_SECRET,
-      X_REFRESH_TOKEN, SOCIAL_BANNED_WORDS, GITHUB_TOKEN, GITHUB_REPOSITORY,
+Env:  ANTHROPIC_API_KEY, BSKY_HANDLE, BSKY_APP_PASSWORD, SOCIAL_BANNED_WORDS, GITHUB_TOKEN, GITHUB_REPOSITORY,
       SOCIAL_DATA_DIR, SOCIAL_AUTOPOST / SOCIAL_REPLIES ("off" = draft and alert only).
 """
 
@@ -556,7 +556,7 @@ def main(argv=None, session=requests, client=None) -> int:
     gh = api.GitHub(token, repo, session) if token and repo else None
     notable: list = []
     failures: list[str] = []
-    x_token = None
+    x_token = None  # X was dropped: alerts only read Bluesky
 
     def section(name, fn):
         try:
@@ -568,16 +568,6 @@ def main(argv=None, session=requests, client=None) -> int:
             save_state(data_dir, st)
 
     section("Bluesky", lambda: run_bluesky(st, client, post, notable, session))
-
-    def do_x():
-        nonlocal x_token
-        x_token = x_access_token(data_dir)
-        if not x_token:
-            summary("X skipped: not connected yet (add the X_REFRESH_TOKEN secret).")
-            return
-        run_x(st, x_token, gh, client, post, notable, session)
-
-    section("X", do_x)
     section("Alerts", lambda: run_alerts(st, data_dir, gh, x_token, notable, session))
 
     for f in failures:
