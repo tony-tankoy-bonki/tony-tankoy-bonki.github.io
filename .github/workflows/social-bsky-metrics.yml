@@ -1,0 +1,27 @@
+name: "Social: Bluesky metrics"
+
+# Run by hand: prints likes, reposts, replies and quotes for every Hush Bluesky post,
+# averages by kind, media, hashtags, hour and length, and the follower count, to the
+# job summary. Reads public data only; posts nothing, needs no secrets.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: Get the post log
+        run: bash social/data-branch.sh checkout
+      - name: Print the metrics
+        run: python social/bsky_metrics.py
+        env:
+          SOCIAL_DATA_DIR: data

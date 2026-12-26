@@ -34,6 +34,7 @@ import requests
 from pydantic import BaseModel, Field
 
 sys.path.insert(0, str(Path(__file__).parent))
+import hush_updates  # noqa: E402
 import platforms  # noqa: E402
 import state  # noqa: E402
 
@@ -107,6 +108,16 @@ WEEKLY_MIX = [
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 NO_LINK_DAYS = {1}  # Tuesday
 LINK_DAY = 2  # Wednesday always carries the beta link
+# How to write the Bluesky version (brand.md "Bluesky playbook" has the reasons).
+BSKY_CRAFT = (
+    "Bluesky checklist: the first line is a hook under 90 characters that makes sense alone "
+    "(custom feeds and the Discover feed show posts to strangers without context). Then one or "
+    "two short lines. Put the App Store link on its own line with a short invitation "
+    "(\"Pre-order, free, coming 9 January:\"), and the hashtags last. One hashtag is usually best; two only if both match the post. Name a concrete thing "
+    "you can see in Hush (the \"You're all caught up\" screen, friends' posts, the short video "
+    "feed hidden) rather than abstract calm. Leave room: aim for 200 to 260 characters in all. "
+    "Never repeat the opening words of a recent post."
+)
 BSKY_TAGS = {"buildinpublic", "indiedev", "iosdev", "digitalminimalism", "screentime", "nosurf"}
 
 BANNED = [
@@ -117,10 +128,13 @@ BANNED = [
     (r"fast-paced world", "AI-sounding phrase"),
     (r"let'?s dive in", "AI-sounding phrase"),
     (r"\b(official|approved by (meta|instagram)|partnered with)\b", "implies a Meta link"),
-    (r"\b(block|remove|hide)s? (all )?ads\b", "claims to remove ads"),
+    (r"\b(block|remove|hide|strip|skip)s?( all| the)? ads\b|\bad-?free\b|\bno ads\b", "claims to remove ads"),
     (r"\bgiveaway\b|\bfollow (us|me)\b|\bDM (us|me)\b", "engagement bait"),
     (r"\b(like|repost|retweet|rt) if\b|\bsmash\b|\bdrop a\b", "engagement bait"),
 ]
+# Hush has no notifications. Not in BANNED, which also checks replies to strangers (who may
+# talk about their own phone's notifications); every post Hush writes is checked for it.
+NO_ALERTS = (r"\bnotif|\balerts?\b|\bbadges?\b|messages reach you", "claims notifications (Hush has none)")
 
 
 class Draft(BaseModel):
@@ -159,28 +173,17 @@ def save_entry(data_dir: Path, entry: dict) -> None:
         "".join(json.dumps(e, ensure_ascii=False) + "\n" for e in log))
 
 
-def recent_changelog(days: int = 7) -> list[str]:
-    """Titles of Hush pull requests merged in the last week (build-in-public material)."""
-    # The app repo is private, so this needs a read-only token for it (optional).
-    token, repo = os.environ.get("HUSH_READ_TOKEN"), os.environ.get("HUSH_REPO", "tony-tankoy-bonki/Hush")
-    if not token or not repo:
-        return []
+def recent_changelog() -> list[str]:
+    """What's new in Hush for the drafter: versions and what may be claimed about each, the
+    next version's App Store notes, and recently merged app changes (see hush_updates.py).
+    Read from the private app repo with HUSH_READ_TOKEN every run; the last good list is kept
+    on the social-data branch, so a failed read never leaves the drafter without it."""
     try:
-        r = requests.get(f"https://api.github.com/repos/{repo}/pulls",
-                         params={"state": "closed", "per_page": 30, "sort": "updated",
-                                 "direction": "desc"},
-                         headers={"Authorization": f"Bearer {token}"}, timeout=20)
-        r.raise_for_status()
-    except requests.RequestException:
+        block = hush_updates.prompt_block(dublin_today(), extra=tuple(BANNED) + (NO_ALERTS,))
+    except Exception as e:  # never stop a post over this
+        print(f"Hush updates not read: {e}")
         return []
-    since = datetime.now(timezone.utc) - timedelta(days=days)
-    out = []
-    for pr in r.json():
-        merged = pr.get("merged_at")
-        if merged and datetime.fromisoformat(merged.replace("Z", "+00:00")) > since:
-            if not pr["head"]["ref"].startswith("social"):
-                out.append(pr["title"])
-    return out
+    return [] if block.startswith("(none") else block.splitlines()
 
 
 def theme_for(day: date) -> tuple[str, str]:
@@ -259,7 +262,7 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
     for label, text in (("X", d.x_text), ("Bluesky", d.bluesky_text)):
         if not text.strip():
             found.append(f"{label} post is empty")
-        for pattern, why in BANNED:
+        for pattern, why in BANNED + [NO_ALERTS]:
             if re.search(pattern, text, re.IGNORECASE):
                 found.append(f"{label} post {why}")
         for word in private_words():
@@ -304,6 +307,22 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
     return found
 
 
+def opening(text: str, n: int = 3) -> str:
+    return " ".join(re.findall(r"[a-z']+", text.lower())[:n])
+
+
+def repeats_opening(text: str, log: list[dict], days: int = 7) -> bool:
+    """True if the Bluesky post starts with the same three words as a recent post."""
+    first = opening(text)
+    if not first:
+        return False
+    for e in log[-days:]:
+        for k in ("bluesky_text", "countdown_bluesky_text"):
+            if e.get(k) and opening(e[k]) == first:
+                return True
+    return False
+
+
 def too_similar(d: Draft, log: list[dict]) -> bool:
     words = set(re.findall(r"[a-z']+", d.bluesky_text.lower()))
     for e in log[-20:]:
@@ -323,7 +342,7 @@ def draft(log: list[dict], day: date, links: dict,
     brief = (HERE / "brand.md").read_text()
     theme, what = theme_for(day)
     recent = "\n".join(f"- [{e.get('date')}] {e.get('bluesky_text', '')}" for e in log[-15:]) or "(none yet)"
-    changes = "\n".join(f"- {t}" for t in recent_changelog()) or "(none fetched; use Recent updates in the brief)"
+    changes = "\n".join(recent_changelog()) or "(none fetched; use Recent updates in the brief)"
     images = "\n".join(f"- {name}: {a['shows']}" for name, a in ASSETS.items())
     if links["required"]:
         link_note = "Today's post must carry the beta link (include_beta_link true)."
@@ -348,12 +367,13 @@ def draft(log: list[dict], day: date, links: dict,
         f"Write the Hush post for {WEEKDAYS[day.weekday()]} {day.isoformat()}. "
         f"Theme: {theme}. {what}\n\n"
         f"Posts already published or planned (don't repeat their idea or wording):\n{recent}\n\n"
-        f"Hush pull requests merged this week (internal titles; only use for 'build in public', "
-        f"in plain user words, and skip anything that names Instagram features):\n{changes}\n\n"
+        f"What's new in Hush (real changes, from the app's code and App Store notes; follow each "
+        f"claim label exactly, in plain user words). On build-in-public days lead with the newest "
+        f"change; on other days mention one only if it fits the theme:\n{changes}\n\n"
         f"Screenshots you may attach (or 'none'):\n{images}\n\n"
         f"Links: {link_note}\n"
         "Write one X version and one Bluesky version. Write the Bluesky one natively for "
-        "Bluesky, not a copy of the X one."
+        "Bluesky, not a copy of the X one.\n\n" + BSKY_CRAFT
     )
     if feedback:
         ask += f"\n\nYour last draft broke these rules, fix them: {feedback}"
@@ -377,6 +397,8 @@ def make_good_draft(log, day: date, links: dict, client=None, tries: int = 3) ->
         issues = problems(d, links, day)
         if too_similar(d, log):
             issues.append("too similar to an earlier post, pick a different angle")
+        if repeats_opening(d.bluesky_text, log):
+            issues.append("the Bluesky post opens with the same words as a recent post; open differently")
         if not issues:
             d.theme = theme_for(day)[0]
             return d
@@ -464,7 +486,7 @@ PRELAUNCH = [
     (r"\bnow\s+(live|out|available|on the app store)\b", "says Hush is out before 9 Jan"),
     (r"\bdownloadable\b|\bdownload (it|hush) (now|today)\b", "says Hush can be downloaded before 9 Jan"),
     (r"apps\.apple\.com|itunes\.apple\.com", "gives an App Store link before 9 Jan"),
-    (r"\bnotif|\balerts?\b|\bbadges?\b|messages reach you", "claims notifications (Hush has none)"),
+    NO_ALERTS,
 ]
 
 
@@ -600,6 +622,7 @@ def draft_countdown(log: list[dict], day: date, main: Optional[Draft], url: Opti
                        + (f"\n  countdown: {e['countdown_bluesky_text']}" if e.get("countdown_bluesky_text") else "")
                        for e in log[-10:]) or "(none yet)"
     images = "\n".join(f"- {name}: {a['shows']}" for name, a in ASSETS.items())
+    changes = "\n".join(recent_changelog()) or "(nothing new fetched)"
     if url:
         link_note = (f"Every countdown post carries the App Store link (and no other): {url} . "
                      f"{app_wording(day)} Set include_link true and put the link in the Bluesky text "
@@ -617,10 +640,12 @@ def draft_countdown(log: list[dict], day: date, main: Optional[Draft], url: Opti
         "It is fine to point to the free TestFlight beta in words.\n\n"
         f"Today's main post (don't repeat its idea or wording):\n{main_note}\n\n"
         f"Recent posts (don't repeat them either):\n{recent}\n\n"
+        f"What's new in Hush (use only on the 'a feature' or 'maker note' angle, and follow each "
+        f"claim label exactly):\n{changes}\n\n"
         f"Screenshots you may attach (usually 'none'):\n{images}\n\n"
         f"Links: {link_note}\n"
         "Write one X version and one Bluesky version (Bluesky may be a bit warmer, with at most "
-        "one or two hashtags from the brief at the end)."
+        "one or two hashtags from the brief at the end).\n\n" + BSKY_CRAFT
     )
     if feedback:
         ask += f"\n\nYour last draft broke these rules, fix them: {feedback}"

@@ -37,6 +37,14 @@ repo is private. Secrets stay secret either way (forks and pull requests never s
   writes `preview.md` (date, theme, X and Bluesky text, image, link or not) to the `social-data`
   branch. Locally: `python social/autopost.py --preview 7`.
 - **What was posted:** `log.jsonl` on the `social-data` branch, plus links in each run's summary.
+- **How Bluesky posts are doing:** Actions > "Social: Bluesky metrics" > Run workflow. It prints
+  likes, reposts, replies and quotes for every post and reply, averages by kind, media, hashtag,
+  hour and length, and the follower count, to the run summary (`social/bsky_metrics.py`).
+- **Hush updates reach the posts:** every drafting run reads the private app repo with
+  `HUSH_READ_TOKEN` (merged pull requests and the App Store "What's New" text), keeps a short
+  filtered list in `hush-updates.json` on `social-data` (reused if the repo can't be read), and
+  gives it to the drafter (`social/hush_updates.py`). What a post may claim about a version comes
+  only from "Versions" in `brand.md`: update that list when Apple approves or releases a version.
 - **Launch countdown** ("Social: launch countdown", `autopost.py --countdown`): a second, short post
   each day from 23 Dec 2026 to 8 Jan 2027 (Dublin dates), X ~09:37 UTC and Bluesky ~11:37 UTC, one
   backup each. Logged as `countdown_x_url` / `countdown_bluesky_url` in the day's entry, so each
