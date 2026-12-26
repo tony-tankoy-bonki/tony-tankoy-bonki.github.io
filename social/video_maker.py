@@ -31,7 +31,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 sys.path.insert(0, str(Path(__file__).parent))
 import autopost  # noqa: E402
-from autopost import BANNED, BETA_LINK, MODEL, private_words  # noqa: E402
+from autopost import BANNED, BETA_LINK, MODEL, POST_RULES, private_words  # noqa: E402
 
 HERE = Path(__file__).parent
 TEMPLATE = HERE / "video" / "template.html"
@@ -39,7 +39,7 @@ FPS = 30
 W, H = 1080, 1920
 FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium"
 
-Screenshot = Literal["1-caught-up.png", "2-what-hush-hides.png", "4-settings.png"]
+Screenshot = Literal["2-what-hush-hides.png", "4-settings.png"]
 
 
 class Scene(BaseModel):
@@ -87,11 +87,10 @@ class VideoSpecDraft(BaseModel):
 
 
 SAMPLE = VideoSpec(
-    hook="Your feed was built to *never end.*",
+    hook="Your friends, without the *short video feed.*",
     scenes=[
         Scene(screenshot="2-what-hush-hides.png", caption="Hush hides the short video feed and Explore."),
-        Scene(screenshot="1-caught-up.png", caption="Posts from people you follow. *Then you're done.*"),
-        Scene(screenshot="4-settings.png", caption="Free. *No ads, no tracking.*"),
+        Scene(screenshot="4-settings.png", caption="Free. *No tracking.*"),
     ],
     end_line="Keep your friends. Lose the scroll.",
     duration_s=18,
@@ -102,8 +101,9 @@ SAMPLE = VideoSpec(
 
 def text_problems(label: str, text: str) -> list[str]:
     found = []
-    for pattern, why in BANNED:
-        if re.search(pattern, text, re.IGNORECASE):
+    plain = text.replace("*", "")  # *emphasis* marks would hide words from the patterns
+    for pattern, why in BANNED + POST_RULES:
+        if re.search(pattern, plain, re.IGNORECASE):
             found.append(f"{label} {why}")
     for word in private_words():
         if word.lower() in text.lower():
@@ -185,7 +185,7 @@ def _ask(theme: str, recent_hooks: list[str], feedback: Optional[str], on_app_st
         "in the first 1.5 seconds. Calm, a little dry, never shouty, no question opener. "
         "Captions are what the viewer reads while looking at the screenshot, so each one must "
         "match its screenshot. Only claim what the brief says Hush does.\n\n"
-        f"Screenshots you can use (each at most once):\n{shots}\n\n"
+        f"Screenshots you can use (each at most once, so plan as many scenes as there are screenshots, at least 2):\n{shots}\n\n"
         f"Hooks of recent videos (don't repeat their idea or wording):\n{recent}\n\n"
         "Also write: youtube_title (90 characters at most, specific, no clickbait, no all caps), "
         "youtube_description (2-4 short lines, then the beta link "

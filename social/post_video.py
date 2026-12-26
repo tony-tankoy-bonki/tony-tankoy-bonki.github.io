@@ -75,7 +75,7 @@ def text_problems(x_text: str, bluesky_text: str, x_reply: Optional[str], wanted
         if not (text or "").strip():
             found.append(f"{label} is empty")
             continue
-        for pattern, why in autopost.BANNED:
+        for pattern, why in autopost.BANNED + autopost.POST_RULES:
             if re.search(pattern, text, re.IGNORECASE):
                 found.append(f"{label} {why}")
         for word in autopost.private_words():

@@ -63,11 +63,11 @@ class FakeMaker:
 
     def draft_spec(self, log, theme, client):
         self.themes.append(theme)
-        hook = "Your feed never ends. Hush does."
+        hook = "Your friends, minus the short videos."
         return SimpleNamespace(hook=hook, spec=lambda on_app_store=False: SimpleNamespace(hook=hook),
-                               youtube_title="The feed that ends #Shorts",
-                               youtube_description="Hush shows friends' posts, then stops.",
-                               tiktok_caption="A feed with an end #screentime")
+                               youtube_title="Friends first, no short videos #Shorts",
+                               youtube_description="Hush shows friends' posts, newest first.",
+                               tiktok_caption="Friends first, calmly #screentime")
 
     def render(self, spec, out_path, music_seed=None):
         self.rendered.append(out_path)
@@ -142,15 +142,15 @@ def test_daily_run_uploads_logs_and_hands_off(env):
     assert run(env, s, maker) == 0
     assert maker.themes == ["build in public"]  # Monday in autopost's weekly mix
     pre = "Pre-order Hush, free on the App Store, coming 9 January: " + autopost.APP_STORE_DEFAULT
-    assert (env / "out" / "caption.txt").read_text().strip() == "A feed with an end #screentime\n\n" + pre
+    assert (env / "out" / "caption.txt").read_text().strip() == "Friends first, calmly #screentime\n\n" + pre
     log = shorts.read_log(env / "data")
     assert log[0]["youtube_url"] == "https://youtube.com/shorts/vid123"
-    assert log[0]["hook"] == "Your feed never ends. Hush does."
+    assert log[0]["hook"] == "Your friends, minus the short videos."
     assert set(log[0]) >= {"date", "hook", "title", "youtube_url", "tiktok_caption"}
     (_, kw), = s.sent("POST", f"repos/{REPO}/issues")
     assert kw["json"]["title"] == "TikTok video ready 2026-12-21"
     assert "@tony-tankoy-bonki" in kw["json"]["body"]
-    assert "A feed with an end #screentime" in kw["json"]["body"] and pre in kw["json"]["body"]
+    assert "Friends first, calmly #screentime" in kw["json"]["body"] and pre in kw["json"]["body"]
     (_, up), = s.sent("POST", "upload/youtube/v3/videos")
     assert pre in up["json"]["snippet"]["description"]
     assert f"https://github.com/{REPO}/actions/runs/999" in kw["json"]["body"]
@@ -194,7 +194,7 @@ def test_switch_off_uploads_nothing(env, monkeypatch, var):
 
 
 def test_private_name_is_rejected(env, monkeypatch):
-    monkeypatch.setenv("SOCIAL_BANNED_WORDS", "Feed")
+    monkeypatch.setenv("SOCIAL_BANNED_WORDS", "Friends")
     with pytest.raises(RuntimeError, match="private name"):
         run(env, Router(routes()), FakeMaker())
 
@@ -233,12 +233,12 @@ def test_real_video_maker_interface():
 
 
 def test_app_line_goes_above_shorts_tag_and_switches_on_launch_day():
-    desc = "Friends' posts, then it stops.\n\n" + autopost.BETA_LINK + "\n\n#Shorts"
-    pre_d, pre_c = shorts.with_app_line(desc, "A feed with an end", datetime(2027, 1, 8).date())
+    desc = "Friends' posts, newest first.\n\n" + autopost.BETA_LINK + "\n\n#Shorts"
+    pre_d, pre_c = shorts.with_app_line(desc, "Friends first, calmly", datetime(2027, 1, 8).date())
     assert pre_d.endswith(autopost.app_line(datetime(2027, 1, 8).date()) + "\n\n#Shorts")
     assert "Pre-order Hush" in pre_d and autopost.APP_STORE_DEFAULT in pre_c and "Pre-order Hush" in pre_c
     jan9 = datetime(2027, 1, 9).date()
-    post_d, post_c = shorts.with_app_line(desc, "A feed with an end", jan9)
+    post_d, post_c = shorts.with_app_line(desc, "Friends first, calmly", jan9)
     assert "Hush is out now, free on the App Store: " + autopost.APP_STORE_DEFAULT in post_d
     assert "Pre-order" not in post_d and "out now" in post_c
     assert shorts.with_app_line("No tag here", "c", jan9)[0].endswith(autopost.app_line(jan9))
@@ -249,6 +249,6 @@ def test_app_line_off_switch(env, monkeypatch):
     assert shorts.with_app_line("d\n#Shorts", "c", NOW.date()) == ("d\n#Shorts", "c")
     s = Router(routes())
     assert run(env, s, FakeMaker()) == 0
-    assert (env / "out" / "caption.txt").read_text().strip() == "A feed with an end #screentime"
+    assert (env / "out" / "caption.txt").read_text().strip() == "Friends first, calmly #screentime"
     (_, up), = s.sent("POST", "upload/youtube/v3/videos")
     assert "apps.apple.com" not in up["json"]["snippet"]["description"]

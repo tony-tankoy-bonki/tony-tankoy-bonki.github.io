@@ -289,7 +289,7 @@ def test_approval_waits_when_off_and_expires(env):
 
 def test_threshold_fires_once(env):
     (env / "log.jsonl").write_text(json.dumps({
-        "date": "2026-12-20", "bluesky_text": "Your feed can end.", "x_text": "Feed ends.",
+        "date": "2026-12-20", "bluesky_text": "Friends first, no Explore.", "x_text": "Friends first.",
         "bluesky_url": "https://bsky.app/profile/hush.bsky.social/post/abc",
         "x_url": "https://x.com/HushCalmSocial/status/77"}) + "\n")
     likes = {"n": 4}
@@ -310,7 +310,7 @@ def test_threshold_fires_once(env):
     engage.run_alerts(st, env, gh, "tok", [], sess, NOW)
     issues = sess.sent("POST", "issues")
     assert len(issues) == 1
-    assert issues[0]["json"]["title"].startswith("Engagement: Your feed can end.")
+    assert issues[0]["json"]["title"].startswith("Engagement: Friends first, no Explore.")
     assert "@tony-tankoy-bonki" not in issues[0]["json"]["body"] and "12 likes" in issues[0]["json"]["body"]
 
 

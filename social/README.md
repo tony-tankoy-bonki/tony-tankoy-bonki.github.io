@@ -6,14 +6,15 @@ there, and the old X code (`x_connect.py`, `x_token`, `run_x`) is kept unused in
 The X secrets (`X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN`) can be deleted.
 
 GitHub Actions asks Claude for one Bluesky post a day, checks it against the rules in `brand.md`,
-and posts it at 19:00 UTC Monday to Friday, 17:00 UTC Saturday and Sunday (each with a backup run
-about 90 minutes later).
+and posts it every day at ~14:07 UTC, with a backup run at ~15:37 UTC. GitHub usually starts
+scheduled runs 4-6 hours late, so posts tend to land around 18:30-20:00 UTC: afternoon in the US,
+evening in Ireland and the UK, and always before midnight UTC (the post's date).
 
 The day's draft is written by the first run and saved as `today-draft.json` on the `social-data`
 branch; the backup run reuses it. Each day has one line in `log.jsonl`. TikTok and Reddit stay manual.
 
 **What it writes each weekday (UTC):** Mon build in public, Tue an opinion on attention (no beta link),
-Wed a demo of the "You're all caught up" screen with the beta link, Thu a decision or mistake and
+Wed a demo of what Hush hides and what stays, with the beta link, Thu a decision or mistake and
 the lesson, Fri a real question to the audience, Sat behind the scenes, Sun a small honest story.
 
 **Links:** every daily and countdown post carries the App Store link
@@ -37,6 +38,14 @@ repo is private. Secrets stay secret either way (forks and pull requests never s
   writes `preview.md` (date, theme, Bluesky text, image, link or not) to the `social-data`
   branch. Locally: `python social/autopost.py --preview 7`.
 - **What was posted:** `log.jsonl` on the `social-data` branch, plus links in each run's summary.
+- **How Bluesky posts are doing:** Actions > "Social: Bluesky metrics" > Run workflow. It prints
+  likes, reposts, replies and quotes for every post and reply, averages by kind, media, hashtag,
+  hour and length, and the follower count, to the run summary (`social/bsky_metrics.py`).
+- **Hush updates reach the posts:** every drafting run reads the private app repo with
+  `HUSH_READ_TOKEN` (merged pull requests and the App Store "What's New" text), keeps a short
+  filtered list in `hush-updates.json` on `social-data` (reused if the repo can't be read), and
+  gives it to the drafter (`social/hush_updates.py`). What a post may claim about a version comes
+  only from "Versions" in `brand.md`: update that list when Apple approves or releases a version.
 - **Launch countdown** ("Social: launch countdown", `autopost.py --countdown`): a second, short post
   on Bluesky each day from 23 Dec 2026 to 8 Jan 2027 (Dublin dates), ~11:37 UTC with a backup at
   ~13:37 UTC. Logged as `countdown_bluesky_url` in the day's entry, so it posts once. It writes the day's main draft early (the main runs reuse it) so the two don't

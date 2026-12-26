@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import engage_api as api  # noqa: E402
 import platforms  # noqa: E402
 import state  # noqa: E402
-from autopost import BANNED, BETA_LINK, MODEL, private_words, read_log  # noqa: E402
+from autopost import BANNED, BETA_LINK, MODEL, NO_END, private_words, read_log  # noqa: E402
 
 HERE = Path(__file__).parent
 STATE_FILE = "engage-state.json"
@@ -107,6 +107,9 @@ def reply_problems(text: str, platform: str) -> list[str]:
     for pattern, why in BANNED:
         if re.search(pattern, text, re.IGNORECASE):
             found.append(f"reply {why}")
+    # Hush's feed doesn't end; strangers' own feeds may, so only when the reply names Hush.
+    if re.search(r"\bhush\b", text, re.IGNORECASE) and re.search(NO_END[0], text, re.IGNORECASE):
+        found.append(f"reply {NO_END[1]}")
     for word in private_words():
         if word.lower() in text.lower():
             found.append("reply mentions a private name")
