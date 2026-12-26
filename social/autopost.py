@@ -40,11 +40,16 @@ import platforms  # noqa: E402
 import state  # noqa: E402
 
 HERE = Path(__file__).parent
-# Hush's home no longer ends on a "You're all caught up" screen (removed 19 Dec), so that
-# screenshot is never attached or offered, even while it is still in assets/.
+# Hush's home no longer ends on a "You're all caught up" screen (removed 19 Dec), so a saved
+# draft that still names that screenshot is never posted.
 RETIRED_IMAGES = {"1-caught-up.png"}
 ASSETS = {name: a for name, a in json.loads((HERE / "assets" / "assets.json").read_text()).items()
           if name not in RETIRED_IMAGES}
+# Every picture in assets/ a post may carry (keep in step with assets.json).
+PostImage = Literal[
+    "none", "feed.png", "friends.png", "profile.png", "chat.png", "inbox.png", "story.png",
+    "comments.png", "followers.png", "words.png", "2-what-hush-hides.png", "4-settings.png",
+]
 BETA_LINK = "https://testflight.apple.com/join/VXhvWh53"
 X_LINK_REPLY = f"Free beta on TestFlight: {BETA_LINK}"
 MODEL = "claude-opus-5-5"
@@ -104,7 +109,7 @@ def app_wording(day: date) -> str:
 WEEKLY_MIX = [
     ("build in public", "What changed in Hush this week, in plain user words, with a screenshot."),
     ("opinion", "A short, slightly opinionated take on doomscrolling or attention. No beta link."),
-    ("demo", "Show what Hush hides (the short video feed, Explore, suggested posts) and what stays (new posts from people you follow, messages, stories). Attach 2-what-hush-hides.png or no image, and invite people to the beta."),
+    ("demo", "Show what Hush hides (the short video feed, Explore, suggested posts) and what stays (new posts from people you follow, messages, stories). Attach feed.png or 2-what-hush-hides.png, and invite people to the beta."),
     ("lesson", "A decision or a mistake made building Hush, and what was learned."),
     ("question", "A genuine question to the audience that helps shape Hush (for example, what makes you scroll too long)."),
     ("behind the scenes", "Being a solo maker in Ireland building an iPhone app with AI, App Review."),
@@ -157,7 +162,7 @@ class Draft(BaseModel):
                               "characters including links. Contains the App Store link whenever the "
                               "code says so (normally every day), and the beta link only when "
                               "include_beta_link is true and Bluesky beta links are allowed today.")
-    image: Literal["none", "2-what-hush-hides.png", "4-settings.png"]
+    image: PostImage
     include_beta_link: bool = Field(description="True if this post should carry the beta link "
                                     "(always true on Wednesday, never on Tuesday)")
 
@@ -490,7 +495,7 @@ class CountdownDraft(BaseModel):
     angle: str = Field(description="The angle this countdown post uses")
     bluesky_text: str = Field(description="The Bluesky post. Under 290 characters including the "
                               "link. Contains the link only when include_link is true.")
-    image: Literal["none", "2-what-hush-hides.png", "4-settings.png"]
+    image: PostImage
     include_link: bool = Field(description="True if this post carries the link it was given. "
                                "Always false when no link was given.")
 

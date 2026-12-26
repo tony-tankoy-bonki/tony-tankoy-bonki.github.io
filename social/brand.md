@@ -50,7 +50,8 @@ What our posts showed (21-26 Dec): the one post that travelled (6 likes, 3 repos
 - Name something you can see: friends' posts, newest first; the short video feed, Explore and suggested posts gone; messages and stories still there; swiping back. Not abstract calm.
 - 200 to 260 characters in all. Short lines. The App Store invitation goes on its own line ("Pre-order, free, coming 9 January:" then the link); hashtags last.
 - One hashtag is usually best; two only when both fit. Hashtags are how keyword feeds find us, so pick the feed the post belongs in, not the biggest tag.
-- Attach a screenshot on build-in-public and demo days; posts with an image get seen in media feeds too. The code adds the alt text.
+- The people in our screenshots (Theo, Priya, Nora and so on) are invented, with AI-made photos. Never present them as real users, name them in a post, or quote them.
+- Attach a screenshot on build-in-public and demo days, the one that shows what the post is about; posts with an image get seen in media feeds too. The code adds the alt text.
 - Bluesky has no known reach penalty for links (the Following feed is in time order), so the link stays in the post.
 - The seasonal limit (never more than 2 seasonal posts in a row) counts the daily post and the countdown post together.
 - Don't let two posts on the same day open the same way or make the same point. Don't open with "Happy ..." twice in a week.
@@ -63,7 +64,7 @@ What our posts showed (21-26 Dec): the one post that travelled (6 likes, 3 repos
 ## Weekly content mix (by UTC weekday; the code picks the day's theme)
 - Monday, build in public: what changed in Hush this week, from the changelog, in plain words a user cares about, with a screenshot.
 - Tuesday, opinion: a short take on doomscrolling or attention. No beta link (the App Store link still goes on).
-- Wednesday, demo: what Hush hides (the short video feed, Explore, suggested posts) and what stays (posts from people you follow, messages, stories). Attach 2-what-hush-hides.png or no image. With the beta link.
+- Wednesday, demo: what Hush hides (the short video feed, Explore, suggested posts) and what stays (posts from people you follow, messages, stories). Attach feed.png (the usual pick) or 2-what-hush-hides.png. With the beta link.
 - Thursday, lesson: a decision or a mistake made building Hush, and what was learned.
 - Friday, question: a genuine question to the audience that helps shape Hush (for example, what makes you scroll too long). Real product research, not bait.
 - Saturday, behind the scenes: being a solo maker in Ireland, building an iPhone app with AI, App Review.
