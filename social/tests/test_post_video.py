@@ -211,18 +211,19 @@ def test_bsky_job_failed_falls_back():
 
 
 # --- the whole run
-def test_main_posts_both_logs_and_saves_rotated_token(env, video):
+def test_main_posts_to_bluesky_only_and_never_touches_x(env, video, monkeypatch):
+    # Hush dropped X: even with X text and old X secrets around, only Bluesky is posted.
+    monkeypatch.setattr(platforms, "x_refresh", lambda *a, **k: pytest.fail("X token refreshed"))
     sess = Router({**x_routes(), **bsky_routes()})
     assert post_video.main(args(video, "--x-reply", REPLY), session=sess, sleep=lambda s: None) == 0
-    tweets = [kw["json"] for m, u, kw in sess.calls if u.endswith("/tweets")]
-    assert tweets[0] == {"text": X_TEXT, "media": {"media_ids": ["77"]}}
-    assert tweets[1] == {"text": REPLY, "reply": {"in_reply_to_tweet_id": "100"}}
+    assert not any("api.x.com" in u for u in sess.urls())
     entry = autopost.read_log(env)[-1]
-    assert entry["video_x_url"].endswith("/status/100")
-    assert entry["video_x_reply_url"].endswith("/status/101")
-    assert entry["video_bluesky_url"].endswith("/post/3kvid")
+    assert entry["video_bluesky_url"].endswith("/post/3kvid") and "video_x_url" not in entry
     assert entry["date"] == autopost.dublin_today().isoformat()
-    assert state.load(env, "csecret")["refresh_token"] == "r1"
+    assert not (env / state.FILE).exists()
+    assert post_video.PLATFORMS == ("bluesky",)
+    with pytest.raises(SystemExit):
+        post_video.main(args(video, "--platform", "x"), session=sess)
 
 
 def test_main_keeps_other_fields_of_todays_entry(env, video):
@@ -259,11 +260,11 @@ def test_dry_run_posts_nothing_and_keeps_the_token(env, video, monkeypatch):
     assert not (env / "log.jsonl").exists() and not (env / state.FILE).exists()
 
 
-def test_bluesky_failure_still_posts_x(env, video):
-    sess = Router({**x_routes(), **bsky_routes({("POST", "createRecord"): Resp({"e": 1}, 500)})})
+def test_bluesky_failure_fails_the_run(env, video):
+    sess = Router(bsky_routes({("POST", "createRecord"): Resp({"e": 1}, 500)}))
     assert post_video.main(args(video), session=sess, sleep=lambda s: None) == 1
     entry = autopost.read_log(env)[-1]
-    assert entry["video_x_url"] and "video_bluesky_url" not in entry
+    assert "video_bluesky_url" not in entry and "video_x_url" not in entry
 
 
 # --- checks
@@ -289,7 +290,7 @@ def test_text_checks_only_cover_chosen_platform():
 def test_private_words_block_the_run(env, video, monkeypatch):
     monkeypatch.setenv("SOCIAL_BANNED_WORDS", "secretname")
     sess = Router({})
-    rc = post_video.main(["--video", str(video), "--x-text", "hi SecretName", "--bluesky-text", B_TEXT],
+    rc = post_video.main(["--video", str(video), "--bluesky-text", "hi SecretName " + B_TEXT],
                          session=sess)
     assert rc == 1 and sess.calls == []
 
@@ -314,3 +315,5 @@ def test_workflow_uses_social_concurrency_and_dispatch_only():
     assert triggers == ["workflow_dispatch"]
     assert re.search(r"dry_run:(?:\n\s{8,}.*)*?\n\s+default:\s*true", text)
     assert re.search(r"video:(?:\n\s{8,}.*)*?\n\s+default:\s*\"?social/media/launch-video\.mp4\"?", text)
+    assert "X_CLIENT" not in text and "X_REFRESH_TOKEN" not in text and "x_text" not in text
+    assert "options: [bluesky]" in text

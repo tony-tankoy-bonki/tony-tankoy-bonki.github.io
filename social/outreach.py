@@ -1,17 +1,20 @@
 """Hush outreach: get the new accounts seen by joining conversations that already have an audience.
 
 A few times a day:
-1. Find recent top posts (last 24 hours) on Bluesky and X about screen time, doomscrolling,
+1. Find recent top posts (last 24 hours) on Bluesky about screen time, doomscrolling,
    digital minimalism, phone habits, social media breaks and new year phone resolutions.
 2. Skip anything risky (politics, grief, health crises, kids, Meta/Instagram), our own posts,
    opted-out people and authors we drafted a reply to in the last 14 days.
 3. Ask Claude for a short, useful reply to the best few. Drafts go into the GitHub issues
-   "X replies to approve" and "Bluesky replies to approve". NOTHING is posted until the owner
-   reacts 👍 on the draft (unsolicited automated replies are spam on both platforms).
+   "Bluesky replies to approve". NOTHING is posted until the owner reacts 👍 on the draft
+   (unsolicited automated replies are spam).
 4. Bluesky only, no AI text, and only when SOCIAL_OUTREACH_AUTO_ENGAGE=on: like a few top posts
    and follow a few real people posting on the topic. Off by default: Bluesky's developer
    guidelines count automated likes and follows as spam. While off, the run summary lists what it
-   would have liked or followed, to do by hand. Never on X (its automation rules forbid it).
+   would have liked or followed, to do by hand.
+
+Hush dropped X in Dec 2026, so main() runs no X section. The X helpers (run_x and friends)
+are kept, unused, in case X ever comes back.
 
 Run:  python social/outreach.py [--dry-run]
 Env:  as engage.py, plus SOCIAL_OUTREACH ("off" pauses everything) and
@@ -559,26 +562,6 @@ def main(argv=None, session=requests, client=None) -> int:
             save_state(data_dir, st)
 
     section("Bluesky", lambda: run_bluesky(st, data_dir, gh, client, post, args.dry_run, auto, session))
-
-    def do_x():
-        # Since Dec 2026 X's API refuses replies to posts that don't mention us
-        # (403 "You can only reply to or quote posts where you are mentioned"), so
-        # X outreach can't post anything. Off unless SOCIAL_OUTREACH_X=on.
-        if os.environ.get("SOCIAL_OUTREACH_X", "off").lower() != "on":
-            summary("X skipped: X's API no longer allows replies to strangers' posts.")
-            return
-        xs = st["x"]
-        counts = today_counts(xs, datetime.now(timezone.utc).date().isoformat())
-        if not xs["pending"] and not x_can_search(counts):
-            summary("X: nothing to do (no drafts waiting, search budget used).")
-            return
-        x_token = engage.x_access_token(data_dir)
-        if not x_token:
-            summary("X skipped: not connected yet (add the X_REFRESH_TOKEN secret).")
-            return
-        run_x(st, data_dir, x_token, gh, client, post, args.dry_run, session)
-
-    section("X", do_x)
     for f in failures:
         summary(f"FAILED: {f}")
     return 1 if failures else 0

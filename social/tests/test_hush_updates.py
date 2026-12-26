@@ -216,12 +216,12 @@ def test_drafter_and_countdown_get_whats_new_and_bluesky_checklist(tmp_path, mon
     monkeypatch.setattr(hu, "refresh", lambda d, s=None, now=None, extra=(): {
         "items": [{"id": "pr-1", "date": "2026-12-25", "text": "Lists: tap the whole row"}],
         "whats_new": {"version": "1.1.1", "text": "Swipe right to go back."}})
-    d = autopost.Draft(theme="t", x_text="a", bluesky_text="b", image="none", include_beta_link=False)
+    d = autopost.Draft(theme="t", bluesky_text="b", image="none", include_beta_link=False)
     c = Capture(d)
     autopost.draft([], date(2026, 12, 28), autopost.NO_LINKS, client=c)
     assert "Lists: tap the whole row" in c.asks[0] and "Next version 1.1.1, NOT live" in c.asks[0]
     assert autopost.BSKY_CRAFT in c.asks[0]
-    cd = autopost.CountdownDraft(angle="a", x_text="a", bluesky_text="b", image="none", include_link=False)
+    cd = autopost.CountdownDraft(angle="a", bluesky_text="b", image="none", include_link=False)
     c2 = Capture(cd)
     autopost.draft_countdown([], date(2026, 12, 28), None, None, client=c2)
     assert "Swipe right to go back." in c2.asks[0] and autopost.BSKY_CRAFT in c2.asks[0]
@@ -238,7 +238,7 @@ def test_changelog_failure_never_stops_a_post(monkeypatch):
 def test_main_post_never_mentions_notifications_or_ad_removal():
     for b in ("Hush keeps your message alerts.", "Notifications stay quiet.", "Ad-free and calm.",
               "No ads, just friends."):
-        d = autopost.Draft(theme="t", x_text="Calm.", bluesky_text=b, image="none", include_beta_link=False)
+        d = autopost.Draft(theme="t", bluesky_text=b, image="none", include_beta_link=False)
         assert autopost.problems(d), b
 
 
