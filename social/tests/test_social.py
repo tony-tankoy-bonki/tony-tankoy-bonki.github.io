@@ -203,15 +203,24 @@ def test_draft_prompt_asks_for_preorder_link_then_download(monkeypatch):
 
 def test_wednesday_demo_needs_no_caught_up_screen():
     # The caught-up screen was removed from Hush (19 Dec): Wednesday may use
-    # 2-what-hush-hides.png or no image, and the old screenshot is never offered.
+    # feed.png, 2-what-hush-hides.png or no image, and the old screenshot is never offered.
     links = autopost.link_rules([], WED)
     b = f"See it {LINK} Pre-order: {APP}"
     assert autopost.problems(d(b=b, link=True), links, WED) == []
     assert autopost.problems(d(b=b, link=True, image="2-what-hush-hides.png"), links, WED) == []
+    assert autopost.problems(d(b=b, link=True, image="feed.png"), links, WED) == []
     assert "1-caught-up.png" not in autopost.ASSETS
     with pytest.raises(Exception):
         d(image="1-caught-up.png")
     assert "caught up" not in autopost.WEEKLY_MIX[2][1].lower()
+
+
+def test_every_post_picture_is_there_and_fits_bluesky():
+    names = set(autopost.PostImage.__args__) - {"none"}
+    assert names == set(autopost.ASSETS)
+    for name, a in autopost.ASSETS.items():
+        assert (autopost.HERE / "assets" / name).stat().st_size < 1_000_000, name
+        assert a["shows"] and a["alt"]
 
 
 @pytest.mark.parametrize("text", [

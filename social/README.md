@@ -29,7 +29,7 @@ It lives in this public website repo because public repos run GitHub Actions for
 repo is private. Secrets stay secret either way (forks and pull requests never see them).
 
 - **Change what it writes:** edit `brand.md` (voice, facts it may claim, banned words, themes).
-- **Screenshots it may attach:** `assets/` + `assets.json` (all cleaned: no real account names, no Instagram logo).
+- **Screenshots it may attach:** `assets/` + `assets.json` (all cleaned: no real account names, no Instagram logo). The people and photos are invented, made with AI. A new picture also needs its name in `PostImage` in `autopost.py`.
 - **Pause it:** repo Settings > Secrets and variables > Actions > Variables > add `SOCIAL_AUTOPOST` = `off`.
   It keeps drafting (see the run summary) but posts nothing. Delete the variable to restart.
 - **Test it:** Actions > "Social: daily post" > Run workflow (the "Only draft" box is ticked by default;

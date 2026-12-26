@@ -58,14 +58,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial
 // ---------------------------------------------------------------- spec
 const SAMPLE={hook:"Your friends, without the *short video feed.*",
   scenes:[{screenshot:"2-what-hush-hides.png",caption:"Hush hides the short video feed and Explore."},
-          {screenshot:"4-settings.png",caption:"Free. *No tracking.*"}],
+          {screenshot:"feed.png",caption:"Just the people you *follow.*"}],
   end_line:"Keep your friends. Lose the scroll.",duration_s:18,on_app_store:false};
 const S=window.SPEC||SAMPLE;
 // screenshot asset name -> phone screen image + status bar colour
 const SCREENS={
-  "1-caught-up.png":{src:"assets/screen-1-caught-up.png",bg:"#000",fg:"#fff"},
-  "2-what-hush-hides.png":{src:"assets/screen-2-what-hush-hides.png",bg:"#000",fg:"#fff"},
-  "4-settings.png":{src:"assets/screen-4-settings.png",bg:"#000",fg:"#fff"}};
+  "feed.png":{src:"assets/screen-feed.png",bg:"#fff",fg:"#000"},
+  "profile.png":{src:"assets/screen-profile.png",bg:"#EFEEFC",fg:"#000"},
+  "chat.png":{src:"assets/screen-chat.png",bg:"#fff",fg:"#000"},
+  "inbox.png":{src:"assets/screen-inbox.png",bg:"#fff",fg:"#000"},
+  "story.png":{src:"assets/screen-story.png",bg:"#000",fg:"#fff"},
+  "comments.png":{src:"assets/screen-comments.png",bg:"#fff",fg:"#000"},
+  "2-what-hush-hides.png":{src:"assets/screen-2-what-hush-hides.png",bg:"#F2F2F7",fg:"#000"}};
 
 const $=id=>document.getElementById(id);
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));

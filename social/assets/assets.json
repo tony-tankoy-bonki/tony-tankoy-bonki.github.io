@@ -1,14 +1,46 @@
 {
-  "1-caught-up.png": {
-    "shows": "Hush home screen saying 'You're all caught up' after new posts from people you follow. Headline: Your feed has an end.",
-    "alt": "Hush on an iPhone showing a moon and the words 'You're all caught up. You've seen the latest posts from people you follow.' Headline: Your feed has an end."
+  "feed.png": {
+    "shows": "Hush's home on an iPhone: stories along the top, then a post from a friend, sea at sunrise. Headline: Just the people you follow. Suggested posts are hidden. The people and photos in it are invented demo content, not real users.",
+    "alt": "Hush on an iPhone showing friends' stories and a post of three people looking at the sea at sunrise. Headline: Just the people you follow. Demo people and photos, made with AI."
+  },
+  "friends.png": {
+    "shows": "Three Hush screens side by side: a chat, the home feed and a friend's profile. Headline: Keep your friends. Lose the scroll. Best for general posts about what Hush is. The people and photos in it are invented demo content, not real users.",
+    "alt": "Three iPhones showing Hush: a chat about a walk, the home feed with a sea photo, and a friend's profile. Headline: Keep your friends. Lose the scroll. Demo people and photos, made with AI."
+  },
+  "profile.png": {
+    "shows": "A friend's profile in Hush: photo and words centred on a pale indigo page, photo grid below. Headline: Look up a friend. The people and photos in it are invented demo content, not real users.",
+    "alt": "A friend's profile in Hush, with a centred photo, short bio and a grid of sea photos on a pale indigo page. Headline: Look up a friend. Demo person and photos, made with AI."
+  },
+  "chat.png": {
+    "shows": "A chat in Hush planning a Sunday walk, in quiet indigo bubbles. Headline: Talk to friends. Skip the feed. The people and photos in it are invented demo content, not real users.",
+    "alt": "A chat in Hush planning a Sunday walk, with one photo of two walkers at dusk. Headline: Talk to friends. Skip the feed. Demo people and photos, made with AI."
+  },
+  "inbox.png": {
+    "shows": "The Messages tab in Hush: a plain list of chats with friends. Headline: Straight to your people. The people and photos in it are invented demo content, not real users.",
+    "alt": "The Messages tab in Hush, a plain list of chats with friends. Headline: Straight to your people. Demo people, made with AI."
+  },
+  "story.png": {
+    "shows": "A friend's story in Hush: a dog on a beach at golden hour, in a quiet rounded frame. Headline: Stories from friends. One person at a time. The people and photos in it are invented demo content, not real users.",
+    "alt": "A friend's story in Hush, a small dog on a beach at golden hour. Headline: Stories from friends. One person at a time. Demo person and photo, made with AI."
+  },
+  "comments.png": {
+    "shows": "The comments page in Hush: friends' kind comments, plain and roomy. Headline: Room for a kind word. The people and photos in it are invented demo content, not real users.",
+    "alt": "The comments page in Hush, with friends' comments on a sea photo. Headline: Room for a kind word. Demo people, made with AI."
+  },
+  "followers.png": {
+    "shows": "The Followers list in Hush on one pale indigo page. Headline: Followers, tidied up. The people and photos in it are invented demo content, not real users.",
+    "alt": "The Followers list in Hush, eight people on one pale indigo page. Headline: Followers, tidied up. Demo people, made with AI."
+  },
+  "words.png": {
+    "shows": "Hush's own story maker: white words on black, no photo. Headline: A story with just words.",
+    "alt": "Hush's story maker with the words 'Phone down. Off for a walk.' in white on black. Headline: A story with just words."
   },
   "2-what-hush-hides.png": {
-    "shows": "Settings list 'What Hush does for you': short video feed hidden, Explore hidden, suggested posts hidden, home shows people you follow. Headline: No short videos. No Explore.",
-    "alt": "Hush settings listing what it does: short video feed hidden, Explore hidden, suggested posts hidden, home shows people you follow, messages and stories work as usual."
+    "shows": "The 'What Hush does' page: short video feed hidden, Explore hidden, suggested posts hidden; home shows people you follow; messages, Stories and profiles work as usual. Headline: No short videos. No Explore.",
+    "alt": "The What Hush does page on an iPhone: short video feed, Explore and suggested posts hidden; messages, Stories and profiles work as usual. Headline: No short videos. No Explore."
   },
   "4-settings.png": {
-    "shows": "Settings with Why I made Hush and Become a Hush Supporter. Headline: Free. No ads. No tracking. Made by one person, Supporter is optional.",
-    "alt": "Hush settings on an iPhone with 'Why I made Hush' and 'Become a Hush Supporter'. Headline: Free. No ads. No tracking."
+    "shows": "The card at the top of Hush's settings, with a small chart of time spent this week, kept only on the iPhone (the numbers are a sample). Headline: Free. No tracking. No subscription. Made by one person.",
+    "alt": "A card from Hush's settings with a small chart of time spent this week, kept only on this iPhone. Headline: Free. No tracking. No subscription."
   }
 }

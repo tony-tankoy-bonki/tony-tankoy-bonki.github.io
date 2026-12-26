@@ -25,7 +25,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Literal, Optional
+from typing import Literal, Optional, get_args
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -39,7 +39,9 @@ FPS = 30
 W, H = 1080, 1920
 FALLBACK_CHROMIUM = "/opt/pw-browsers/chromium"
 
-Screenshot = Literal["2-what-hush-hides.png", "4-settings.png"]
+# Pictures with a bare screen for the phone in video/assets/ (screen-<name>).
+Screenshot = Literal["feed.png", "profile.png", "chat.png", "inbox.png", "story.png",
+                     "comments.png", "2-what-hush-hides.png"]
 
 
 class Scene(BaseModel):
@@ -90,7 +92,7 @@ SAMPLE = VideoSpec(
     hook="Your friends, without the *short video feed.*",
     scenes=[
         Scene(screenshot="2-what-hush-hides.png", caption="Hush hides the short video feed and Explore."),
-        Scene(screenshot="4-settings.png", caption="Free. *No tracking.*"),
+        Scene(screenshot="feed.png", caption="Just the people you *follow.*"),
     ],
     end_line="Keep your friends. Lose the scroll.",
     duration_s=18,
@@ -172,7 +174,8 @@ def draft_problems(d: VideoSpecDraft, recent_hooks: Optional[list[str]] = None) 
 # ---------------------------------------------------------------- drafting
 
 def _ask(theme: str, recent_hooks: list[str], feedback: Optional[str], on_app_store: bool) -> str:
-    shots = "\n".join(f"- {name}: {a['shows']}" for name, a in autopost.ASSETS.items())
+    shots = "\n".join(f"- {name}: {a['shows']}" for name, a in autopost.ASSETS.items()
+                      if name in get_args(Screenshot))
     recent = "\n".join(f"- {h}" for h in recent_hooks[-20:]) or "(none yet)"
     end = "On the App Store" if on_app_store else "Free beta on TestFlight"
     ask = (

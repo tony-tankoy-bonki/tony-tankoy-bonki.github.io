@@ -18,7 +18,7 @@ def good_draft(**kw):
     data = dict(
         hook="Your friends, without the *short video feed.*",
         scenes=[{"screenshot": "2-what-hush-hides.png", "caption": "The short video feed is hidden."},
-                {"screenshot": "4-settings.png", "caption": "Free, made by one person."}],
+                {"screenshot": "feed.png", "caption": "Free, made by one person."}],
         end_line="Keep your friends. Lose the scroll.",
         duration_s=16,
         youtube_title="An iPhone app that keeps your friends and hides the short videos",
@@ -55,9 +55,9 @@ def test_assets_exist_for_every_screenshot():
     for name in vm.Scene.model_fields["screenshot"].annotation.__args__:
         assert name in html
         assert (vm.HERE / "assets" / name).exists()
-    for f in ["icon.png", "screen-1-caught-up.png", "screen-2-what-hush-hides.png",
-              "screen-4-settings.png"]:
-        assert (vm.TEMPLATE.parent / "assets" / f).exists()
+        assert (vm.TEMPLATE.parent / "assets" / f"screen-{name}").exists()
+        assert name in vm.autopost.ASSETS
+    assert (vm.TEMPLATE.parent / "assets" / "icon.png").exists()
 
 
 # ---------------------------------------------------------------- rules
