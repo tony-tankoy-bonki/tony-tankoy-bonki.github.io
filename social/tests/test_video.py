@@ -16,13 +16,13 @@ LINK = vm.BETA_LINK
 
 def good_draft(**kw):
     data = dict(
-        hook="Your feed was built to *never end.*",
+        hook="Your friends, without the *short video feed.*",
         scenes=[{"screenshot": "2-what-hush-hides.png", "caption": "The short video feed is hidden."},
-                {"screenshot": "1-caught-up.png", "caption": "Then you're done."}],
+                {"screenshot": "4-settings.png", "caption": "Free, made by one person."}],
         end_line="Keep your friends. Lose the scroll.",
         duration_s=16,
-        youtube_title="An iPhone app that gives your feed an end",
-        youtube_description=f"Hush shows posts from people you follow.\nThen it stops.\n{LINK}\n#Shorts",
+        youtube_title="An iPhone app that keeps your friends and hides the short videos",
+        youtube_description=f"Hush shows posts from people you follow.\nNo short video feed, no Explore.\n{LINK}\n#Shorts",
         tiktok_caption="A calmer way to check in on friends. Free beta, link in bio. #DigitalMinimalism",
     )
     data.update(kw)
@@ -38,9 +38,10 @@ def test_sample_spec_is_valid():
 
 @pytest.mark.parametrize("change", [
     {"duration_s": 10}, {"duration_s": 31},
-    {"scenes": [{"screenshot": "1-caught-up.png", "caption": "One scene only"}]},
-    {"scenes": [{"screenshot": "1-caught-up.png", "caption": "x" * 61}] * 2},
+    {"scenes": [{"screenshot": "2-what-hush-hides.png", "caption": "One scene only"}]},
+    {"scenes": [{"screenshot": "2-what-hush-hides.png", "caption": "x" * 61}] * 2},
     {"scenes": [{"screenshot": "nope.png", "caption": "Unknown screenshot"}] * 2},
+    {"scenes": [{"screenshot": "1-caught-up.png", "caption": "Retired screenshot"}] * 2},
 ])
 def test_spec_rejects_bad_values(change):
     base = vm.SAMPLE.model_dump()
@@ -72,7 +73,9 @@ def test_assets_exist_for_every_screenshot():
     ({"tiktok_caption": f"Get it {LINK}"}, "link"),
     ({"tiktok_caption": "Instagram but calm. Instagram without the feed."}, "Instagram"),
     ({"end_line": "Follow us for more"}, "engagement bait"),
-    ({"scenes": [{"screenshot": "1-caught-up.png", "caption": "Done #calm"}] * 2}, "hashtags"),
+    ({"scenes": [{"screenshot": "2-what-hush-hides.png", "caption": "Done #calm"}] * 2}, "hashtags"),
+    ({"hook": "Your feed has an *end.*"}, "feed ends"),
+    ({"youtube_description": f"Friends' posts.\nThen you're all caught up.\n{LINK}\n#Shorts"}, "feed ends"),
 ])
 def test_draft_problems_catch_rule_breaks(change, why):
     issues = vm.draft_problems(good_draft(**change))
@@ -88,7 +91,7 @@ def test_private_words(monkeypatch):
 def test_hook_repeats():
     assert vm.hook_repeats("Your feed was built to never end", ["your feed was built to *never end.*"])
     assert not vm.hook_repeats("Free, no ads, no tracking", ["Your feed was built to never end"])
-    issues = vm.draft_problems(good_draft(), ["Your feed was built to never end."])
+    issues = vm.draft_problems(good_draft(), ["Your friends, without the short video feed."])
     assert any("hook" in i for i in issues)
 
 
@@ -129,9 +132,9 @@ def test_draft_spec_gives_up():
 
 
 def test_draft_spec_rejects_repeated_hook():
-    client = SimpleNamespace(messages=FakeMessages([good_draft(), good_draft(hook="Then you're *done.*")]))
-    d = vm.draft_spec([{"hook": "Your feed was built to never end"}], "demo", client)
-    assert d.hook == "Then you're *done.*"
+    client = SimpleNamespace(messages=FakeMessages([good_draft(), good_draft(hook="Then the phone goes *down.*")]))
+    d = vm.draft_spec([{"hook": "Your friends, without the short video feed"}], "demo", client)
+    assert d.hook == "Then the phone goes *down.*"
 
 
 # ---------------------------------------------------------------- real render (slow)

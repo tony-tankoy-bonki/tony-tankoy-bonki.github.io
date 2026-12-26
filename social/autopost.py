@@ -40,7 +40,11 @@ import platforms  # noqa: E402
 import state  # noqa: E402
 
 HERE = Path(__file__).parent
-ASSETS = json.loads((HERE / "assets" / "assets.json").read_text())
+# Hush's home no longer ends on a "You're all caught up" screen (removed 19 Dec), so that
+# screenshot is never attached or offered, even while it is still in assets/.
+RETIRED_IMAGES = {"1-caught-up.png"}
+ASSETS = {name: a for name, a in json.loads((HERE / "assets" / "assets.json").read_text()).items()
+          if name not in RETIRED_IMAGES}
 BETA_LINK = "https://testflight.apple.com/join/VXhvWh53"
 X_LINK_REPLY = f"Free beta on TestFlight: {BETA_LINK}"
 MODEL = "claude-opus-5-5"
@@ -100,7 +104,7 @@ def app_wording(day: date) -> str:
 WEEKLY_MIX = [
     ("build in public", "What changed in Hush this week, in plain user words, with a screenshot."),
     ("opinion", "A short, slightly opinionated take on doomscrolling or attention. No beta link."),
-    ("demo", "Show the \"You're all caught up\" screen (attach 1-caught-up.png) and invite people to the beta."),
+    ("demo", "Show what Hush hides (the short video feed, Explore, suggested posts) and what stays (new posts from people you follow, messages, stories). Attach 2-what-hush-hides.png or no image, and invite people to the beta."),
     ("lesson", "A decision or a mistake made building Hush, and what was learned."),
     ("question", "A genuine question to the audience that helps shape Hush (for example, what makes you scroll too long)."),
     ("behind the scenes", "Being a solo maker in Ireland building an iPhone app with AI, App Review."),
@@ -115,8 +119,8 @@ BSKY_CRAFT = (
     "(custom feeds and the Discover feed show posts to strangers without context). Then one or "
     "two short lines. Put the App Store link on its own line with a short invitation "
     "(\"Pre-order, free, coming 9 January:\"), and the hashtags last. One hashtag is usually best; two only if both match the post. Name a concrete thing "
-    "you can see in Hush (the \"You're all caught up\" screen, friends' posts, the short video "
-    "feed hidden) rather than abstract calm. Leave room: aim for 200 to 260 characters in all. "
+    "you can see in Hush (friends' posts, newest first; the short video feed and Explore hidden; "
+    "swiping back) rather than abstract calm. Never say the feed ends or shows a caught-up screen. Leave room: aim for 200 to 260 characters in all. "
     "Never repeat the opening words of a recent post."
 )
 BSKY_TAGS = {"buildinpublic", "indiedev", "iosdev", "digitalminimalism", "screentime", "nosurf"}
@@ -136,6 +140,15 @@ BANNED = [
 # Hush has no notifications. Not in BANNED, which also checks replies to strangers (who may
 # talk about their own phone's notifications); every post Hush writes is checked for it.
 NO_ALERTS = (r"\bnotif|\balerts?\b|\bbadges?\b|messages reach you", "claims notifications (Hush has none)")
+# Hush's home is the normal feed of people you follow; it has no end and no caught-up screen.
+NO_END = (r"caught[ -]?up|all done for today|\bfeed (that )?(ends|stops)\b|"
+          r"\b(feed|scroll|it) (has|with|gets|can have|now has) an end\b|an end to (your|the) (feed|scroll)|"
+          r"\b(give|gives|giving) (your|the) (feed|scroll) an end|\bthen (it |hush )?stops\b|\bit stops\b|"
+          r"\bthen you'?re done\b|\bruns? out of posts\b|\bbottom of (your|the) feed\b|\bfinite feed\b|"
+          r"\bfeed (that )?runs out\b|\bthe feed ends\b|\bapps? (that )?ran out\b",
+          "claims the feed ends or shows a caught-up screen (Hush has neither)")
+# Rules every post Hush writes is checked against, on top of BANNED.
+POST_RULES = [NO_ALERTS, NO_END]
 
 
 class Draft(BaseModel):
@@ -144,8 +157,7 @@ class Draft(BaseModel):
                               "characters including links. Contains the App Store link whenever the "
                               "code says so (normally every day), and the beta link only when "
                               "include_beta_link is true and Bluesky beta links are allowed today.")
-    image: Literal["none", "1-caught-up.png", "2-what-hush-hides.png",
-                   "4-settings.png"]
+    image: Literal["none", "2-what-hush-hides.png", "4-settings.png"]
     include_beta_link: bool = Field(description="True if this post should carry the beta link "
                                     "(always true on Wednesday, never on Tuesday)")
 
@@ -178,7 +190,7 @@ def recent_changelog() -> list[str]:
     Read from the private app repo with HUSH_READ_TOKEN every run; the last good list is kept
     on the social-data branch, so a failed read never leaves the drafter without it."""
     try:
-        block = hush_updates.prompt_block(dublin_today(), extra=tuple(BANNED) + (NO_ALERTS,))
+        block = hush_updates.prompt_block(dublin_today(), extra=tuple(BANNED + POST_RULES))
     except Exception as e:  # never stop a post over this
         print(f"Hush updates not read: {e}")
         return []
@@ -261,7 +273,7 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
     for label, text in (("Bluesky", d.bluesky_text),):
         if not text.strip():
             found.append(f"{label} post is empty")
-        for pattern, why in BANNED + [NO_ALERTS]:
+        for pattern, why in BANNED + POST_RULES:
             if re.search(pattern, text, re.IGNORECASE):
                 found.append(f"{label} post {why}")
         for word in private_words():
@@ -294,8 +306,6 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
         found.append("include_beta_link must be true today")
     if app_url and app_url not in d.bluesky_text:
         found.append(f"Bluesky post must include the App Store link {app_url}")
-    if day is not None and day.weekday() == LINK_DAY and d.image != "1-caught-up.png":
-        found.append("Wednesday's demo post must attach 1-caught-up.png")
     return found
 
 
@@ -395,6 +405,11 @@ def make_good_draft(log, day: date, links: dict, client=None, tries: int = 3) ->
     raise RuntimeError(f"No draft passed the checks after {tries} tries: {feedback}")
 
 
+def usable_saved(saved: dict) -> bool:
+    """False for a saved draft that attaches a retired screenshot (it is written again)."""
+    return (saved.get("draft") or {}).get("image") not in RETIRED_IMAGES
+
+
 def todays_draft(data_dir: Path, log: list[dict], day: date) -> tuple[Draft, dict]:
     """The day's draft, written once by the first run of the day."""
     path = data_dir / "today-draft.json"
@@ -402,7 +417,7 @@ def todays_draft(data_dir: Path, log: list[dict], day: date) -> tuple[Draft, dic
         saved = json.loads(path.read_text())
         # A draft saved before the App Store link existed is written again.
         fresh = "app" in saved.get("links", {}) or not app_link_on()
-        if saved.get("date") == day.isoformat() and fresh:
+        if saved.get("date") == day.isoformat() and fresh and usable_saved(saved):
             return Draft(**saved["draft"]), saved["links"]
     links = link_rules(log, day)
     d = make_good_draft(log, day, links)
@@ -475,7 +490,7 @@ class CountdownDraft(BaseModel):
     angle: str = Field(description="The angle this countdown post uses")
     bluesky_text: str = Field(description="The Bluesky post. Under 290 characters including the "
                               "link. Contains the link only when include_link is true.")
-    image: Literal["none", "1-caught-up.png", "2-what-hush-hides.png", "4-settings.png"]
+    image: Literal["none", "2-what-hush-hides.png", "4-settings.png"]
     include_link: bool = Field(description="True if this post carries the link it was given. "
                                "Always false when no link was given.")
 
@@ -524,7 +539,7 @@ def countdown_problems(c: CountdownDraft, day: date, url: Optional[str]) -> list
     for label, text in (("Bluesky", c.bluesky_text),):
         if not text.strip():
             found.append(f"{label} post is empty")
-        for pattern, why in BANNED + PRELAUNCH:
+        for pattern, why in BANNED + [NO_END] + PRELAUNCH:
             # The pre-order link itself is allowed even if it is an App Store address.
             checked = text.replace(url, "") if url else text
             if re.search(pattern, checked, re.IGNORECASE):
@@ -655,7 +670,7 @@ def saved_main_draft(data_dir: Path, day: date) -> Optional[Draft]:
     path = data_dir / "today-draft.json"
     if path.exists():
         saved = json.loads(path.read_text())
-        if saved.get("date") == day.isoformat():
+        if saved.get("date") == day.isoformat() and usable_saved(saved):
             return Draft(**saved["draft"])
     return None
 
@@ -666,7 +681,7 @@ def todays_countdown(data_dir: Path, log: list[dict], day: date, main: Optional[
     path = data_dir / "countdown-draft.json"
     if path.exists():
         saved = json.loads(path.read_text())
-        if saved.get("date") == day.isoformat():
+        if saved.get("date") == day.isoformat() and usable_saved(saved):
             return CountdownDraft(**saved["draft"])
     c = make_good_countdown(log, day, main, url)
     path.write_text(json.dumps({"date": day.isoformat(), "draft": c.model_dump()},

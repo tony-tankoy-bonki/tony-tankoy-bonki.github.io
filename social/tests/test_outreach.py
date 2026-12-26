@@ -261,7 +261,10 @@ def test_outreach_checks(env, monkeypatch):
     assert P("hi privatename", "x", False)
     assert P("Approved by Meta", "x", True)
     assert not P("Turning off non-human notifications helped me most.", "x", False)
-    assert not P("I built Hush so the feed ends. Messages still work.", "x", True)
+    assert P("I built Hush so the feed ends. Messages still work.", "x", True)  # it doesn't end
+    assert P("Hush shows friends' posts, then you're all caught up.", "bluesky", True)
+    assert not P("I built Hush to hide the short videos. Messages still work.", "x", True)
+    assert not P("The feed ends when I put the phone in a drawer.", "bluesky", False)
 
 
 # --- automatic likes and follows (Bluesky only, behind a switch)

@@ -20,7 +20,7 @@ def c(b="17 days until Hush is on the App Store. #NoSurf", image="none", link=Fa
 
 
 def main_draft():
-    return autopost.Draft(theme="demo", bluesky_text="Your feed can have an end. #NoSurf", image="none",
+    return autopost.Draft(theme="demo", bluesky_text="Friends first, short videos gone. #NoSurf", image="none",
                           include_beta_link=False)
 
 
@@ -105,7 +105,7 @@ def test_preorder_link_may_be_an_app_store_address():
 
 
 def test_similar_to_main_post_is_caught():
-    assert autopost.countdown_too_similar(c(b="Your feed can have an end. #NoSurf"),
+    assert autopost.countdown_too_similar(c(b="Friends first, short videos gone. #NoSurf"),
                                           autopost.countdown_context([], main_draft()))
     assert not autopost.countdown_too_similar(c(), autopost.countdown_context([], main_draft()))
 
@@ -159,7 +159,7 @@ def test_per_slot_guard_and_shared_draft(env, monkeypatch):
     assert autopost.main(["--countdown", "--platform", "bluesky"]) == 0  # Bluesky backup
     assert len(calls["bsky"]) == 1 and len(calls["countdown"]) == 1
     # The countdown saw today's main draft (written early, and kept for the main runs).
-    assert calls["countdown"][0][1].bluesky_text.startswith("Your feed can have an end.")
+    assert calls["countdown"][0][1].bluesky_text.startswith("Friends first, short videos gone.")
     assert len(calls["main"]) == 1
     log = autopost.read_log(tmp)
     assert len(log) == 1
@@ -183,7 +183,7 @@ def test_main_post_still_posts_after_countdown(env, monkeypatch):
     assert autopost.main(["--countdown"]) == 0
     Clock.hour = 19
     assert autopost.main(["--platform", "bluesky"]) == 0
-    assert calls["bsky"] == ["16 days.", "Your feed can have an end. #NoSurf"]
+    assert calls["bsky"] == ["16 days.", "Friends first, short videos gone. #NoSurf"]
     assert len(calls["main"]) == 1 and calls["x"] == []
     e = autopost.read_log(tmp)[0]
     assert e["bluesky_url"] and e["countdown_bluesky_url"] and "x_url" not in e
@@ -284,7 +284,7 @@ def test_drafting_retries_with_feedback_and_says_tomorrow():
     out = autopost.make_good_countdown([], JAN8, main_draft(), None, client=client)
     assert out.bluesky_text == "Tomorrow, calmly."
     first, second = (k["messages"][0]["content"] for k in client.kw)
-    assert "tomorrow" in first.lower() and "Your feed can have an end." in first
+    assert "tomorrow" in first.lower() and "Friends first, short videos gone." in first
     assert "No link of any kind" in first and "out before 9 Jan" in second
     assert client.kw[0]["model"] == autopost.MODEL and client.kw[0]["output_format"] is autopost.CountdownDraft
 

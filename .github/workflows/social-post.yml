@@ -9,10 +9,10 @@ on:
   schedule:
     # Off the hour (GitHub drops many :00 runs). Backups because GitHub often runs schedules
     # hours late or not at all; a run that finds today's post already up does nothing.
-    - cron: "7 19 * * 1-5" # Bluesky, Mon-Fri ~19:07 UTC
-    - cron: "37 20 * * 1-5" # Bluesky backup, Mon-Fri
-    - cron: "7 17 * * 0,6" # Bluesky, Sat-Sun ~17:07 UTC
-    - cron: "37 18 * * 0,6" # Bluesky backup, Sat-Sun
+    # GitHub usually starts these 4-6 hours late, so posts land ~18:30-20:00 UTC (US afternoon,
+    # Irish and UK evening) and before midnight UTC, the date the post is logged under.
+    - cron: "7 14 * * *" # Bluesky, every day ~14:07 UTC
+    - cron: "37 15 * * *" # Bluesky backup
   workflow_dispatch:
     inputs:
       dry_run:
@@ -65,7 +65,7 @@ jobs:
         run: |
           if [ "$PREVIEW" = "true" ]; then exec python social/autopost.py --preview 7; fi
           case "$SCHEDULE" in
-            "7 19 * * 1-5"|"37 20 * * 1-5"|"7 17 * * 0,6"|"37 18 * * 0,6") PLATFORM=bluesky ;;
+            "7 14 * * *"|"37 15 * * *") PLATFORM=bluesky ;;
             *) PLATFORM="${CHOSEN:-bluesky}" ;;
           esac
           if [ "$DRY" = "true" ]; then

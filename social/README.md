@@ -6,14 +6,15 @@ there, and the old X code (`x_connect.py`, `x_token`, `run_x`) is kept unused in
 The X secrets (`X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN`) can be deleted.
 
 GitHub Actions asks Claude for one Bluesky post a day, checks it against the rules in `brand.md`,
-and posts it at 19:00 UTC Monday to Friday, 17:00 UTC Saturday and Sunday (each with a backup run
-about 90 minutes later).
+and posts it every day at ~14:07 UTC, with a backup run at ~15:37 UTC. GitHub usually starts
+scheduled runs 4-6 hours late, so posts tend to land around 18:30-20:00 UTC: afternoon in the US,
+evening in Ireland and the UK, and always before midnight UTC (the post's date).
 
 The day's draft is written by the first run and saved as `today-draft.json` on the `social-data`
 branch; the backup run reuses it. Each day has one line in `log.jsonl`. TikTok and Reddit stay manual.
 
 **What it writes each weekday (UTC):** Mon build in public, Tue an opinion on attention (no beta link),
-Wed a demo of the "You're all caught up" screen with the beta link, Thu a decision or mistake and
+Wed a demo of what Hush hides and what stays, with the beta link, Thu a decision or mistake and
 the lesson, Fri a real question to the audience, Sat behind the scenes, Sun a small honest story.
 
 **Links:** every daily and countdown post carries the App Store link

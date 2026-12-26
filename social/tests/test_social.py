@@ -81,9 +81,9 @@ def test_private_words_from_secret(monkeypatch):
 
 
 def test_clean_post_passes():
-    assert autopost.problems(d(b="Your feed can have an end. " + LINK + " #NoSurf", link=True),
+    assert autopost.problems(d(b="Friends first, short videos gone. " + LINK + " #NoSurf", link=True),
                              ALL_LINKS) == []
-    assert autopost.problems(d(b="Your feed can end. #NoSurf")) == []
+    assert autopost.problems(d(b="Friends first, no Explore. #NoSurf")) == []
 
 
 def test_drafts_carry_no_x_post():
@@ -201,12 +201,35 @@ def test_draft_prompt_asks_for_preorder_link_then_download(monkeypatch):
     assert not any("x_text" in a or "X version" in a for a in asks)
 
 
-def test_wednesday_needs_caught_up_screen():
+def test_wednesday_demo_needs_no_caught_up_screen():
+    # The caught-up screen was removed from Hush (19 Dec): Wednesday may use
+    # 2-what-hush-hides.png or no image, and the old screenshot is never offered.
     links = autopost.link_rules([], WED)
     b = f"See it {LINK} Pre-order: {APP}"
-    issues = autopost.problems(d(b=b, link=True), links, WED)
-    assert any("1-caught-up.png" in i for i in issues)
-    assert autopost.problems(d(b=b, link=True, image="1-caught-up.png"), links, WED) == []
+    assert autopost.problems(d(b=b, link=True), links, WED) == []
+    assert autopost.problems(d(b=b, link=True, image="2-what-hush-hides.png"), links, WED) == []
+    assert "1-caught-up.png" not in autopost.ASSETS
+    with pytest.raises(Exception):
+        d(image="1-caught-up.png")
+    assert "caught up" not in autopost.WEEKLY_MIX[2][1].lower()
+
+
+@pytest.mark.parametrize("text", [
+    "Then you're all caught up.", "Your feed has an end.", "Friends' posts, then it stops.",
+    "Give your feed an end.", "Two minutes and you're caught up.", "Then you're done.",
+    "A feed that ends.", "The feed runs out of posts."])
+def test_feed_end_claims_are_caught(text):
+    assert any("feed ends" in i for i in autopost.problems(d(b=text)))
+
+
+def test_saved_draft_with_retired_image_is_written_again(tmp_path, monkeypatch):
+    saved = {"date": WED.isoformat(), "links": {"app": True, "bluesky": True, "required": True},
+             "draft": {"theme": "demo", "bluesky_text": "old", "image": "1-caught-up.png",
+                       "include_beta_link": True}}
+    (tmp_path / "today-draft.json").write_text(json.dumps(saved))
+    assert autopost.saved_main_draft(tmp_path, WED) is None
+    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(b="new"))
+    assert autopost.todays_draft(tmp_path, [], WED)[0].bluesky_text == "new"
 
 
 def test_x_length_counts_links_as_23():
@@ -214,9 +237,9 @@ def test_x_length_counts_links_as_23():
 
 
 def test_similarity():
-    log = [{"bluesky_text": "Your feed can have an end now", "theme": "one feature"}]
-    assert autopost.too_similar(d(b="Your feed can have an end now!"), log)
-    assert not autopost.too_similar(d(b="Your feed has an end, quietly."), log)
+    log = [{"bluesky_text": "Friends first, short videos gone now", "theme": "one feature"}]
+    assert autopost.too_similar(d(b="Friends first, short videos gone now!"), log)
+    assert not autopost.too_similar(d(b="Hush hides Explore, quietly."), log)
 
 
 def test_theme_by_weekday_and_in_brief():
@@ -309,7 +332,7 @@ def test_main_posts_once_per_day_and_logs(run_env, monkeypatch):
     FixedDate.day = THU
     monkeypatch.setenv("BSKY_HANDLE", "h")
     monkeypatch.setenv("BSKY_APP_PASSWORD", "p")
-    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(image="1-caught-up.png"))
+    monkeypatch.setattr(autopost, "make_good_draft", lambda *a, **k: d(image="2-what-hush-hides.png"))
     posted = []
     monkeypatch.setattr(platforms, "bsky_post", lambda *a, **k: posted.append(a) or "https://bsky.app/x")
     assert autopost.main([]) == 0
@@ -330,7 +353,7 @@ def test_backup_run_reuses_the_draft_and_never_touches_x(run_env, monkeypatch):
 
     def fake_draft(log, day, links, client=None):
         drafts.append(links)
-        return d(b=f"See it {LINK} Pre-order: {APP}", link=True, image="1-caught-up.png")
+        return d(b=f"See it {LINK} Pre-order: {APP}", link=True, image="2-what-hush-hides.png")
     monkeypatch.setattr(autopost, "make_good_draft", fake_draft)
     monkeypatch.setattr(platforms, "x_refresh", lambda *a, **k: pytest.fail("X token refreshed"))
     monkeypatch.setattr(platforms, "x_post", lambda *a, **k: pytest.fail("posted on X"))
@@ -404,16 +427,16 @@ class FakeClient:
     def parse(self, **kw):
         self.asks.append(kw["messages"][0]["content"])
         self.n += 1
-        texts = ["Opened the app for one message.", "Feeds should have an ending.",
+        texts = ["Opened the app for one message.", "Friends first, then the kettle.",
                  "Apple said no twice.", "Shipped bigger text this week.",
                  "What keeps you scrolling at night?", "Solo, in Ireland, with a kettle.",
-                 "My friend asked why it stops.", "Spare draft one.", "Spare draft two."]
+                 "My friend asked where Explore went.", "Spare draft one.", "Spare draft two."]
         link = "must carry the beta link" in self.asks[-1]
         app = "App Store link, on every post" in self.asks[-1]
         text = texts[self.n - 1]
         out = autopost.Draft(theme="x", bluesky_text=text + (" " + LINK if link else "")
                              + (" Pre-order: " + APP if app else "") + " #NoSurf",
-                             image="1-caught-up.png" if link else "none", include_beta_link=link)
+                             image="2-what-hush-hides.png" if link else "none", include_beta_link=link)
 
         class R:
             stop_reason, parsed_output = "end_turn", out
@@ -513,7 +536,7 @@ def test_no_workflow_can_reach_x():
         assert not re.search(r"options: \[[^\]]*\bx\b", text), wf.name
     post = (wf_dir / "social-post.yml").read_text()
     crons = re.findall(r'cron: "([^"]+)"', post)
-    assert len(crons) == 4
+    assert crons == ["7 14 * * *", "37 15 * * *"]  # Bluesky daily ~14:07 UTC and its backup
     for cron in crons:
         assert post.count(f'"{cron}"') == 2, cron  # listed once and mapped to Bluesky once
     assert "options: [bluesky]" in post and "default: bluesky" in post
