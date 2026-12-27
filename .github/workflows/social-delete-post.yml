@@ -1,0 +1,29 @@
+name: "Social: delete a Bluesky post"
+
+# Run by hand: deletes one of Hush's own Bluesky posts. This can't be undone.
+on:
+  workflow_dispatch:
+    inputs:
+      post_url:
+        description: "Full link to the Hush post to delete (can't be undone)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python social/delete_bsky_post.py
+        env:
+          POST_URL: ${{ inputs.post_url }}
+          BSKY_HANDLE: ${{ secrets.BSKY_HANDLE }}
+          BSKY_APP_PASSWORD: ${{ secrets.BSKY_APP_PASSWORD }}
