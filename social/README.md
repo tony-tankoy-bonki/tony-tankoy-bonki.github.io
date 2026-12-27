@@ -41,6 +41,8 @@ repo is private. Secrets stay secret either way (forks and pull requests never s
 - **How Bluesky posts are doing:** Actions > "Social: Bluesky metrics" > Run workflow. It prints
   likes, reposts, replies and quotes for every post and reply, averages by kind, media, hashtag,
   hour and length, and the follower count, to the run summary (`social/bsky_metrics.py`).
+- **Delete a Bluesky post:** Actions > "Social: delete a Bluesky post" > Run workflow, with the full
+  link to the post. It only works on Hush's own posts and can't be undone (`social/delete_bsky_post.py`).
 - **Hush updates reach the posts:** every drafting run reads the private app repo with
   `HUSH_READ_TOKEN` (merged pull requests and the App Store "What's New" text), keeps a short
   filtered list in `hush-updates.json` on `social-data` (reused if the repo can't be read), and
