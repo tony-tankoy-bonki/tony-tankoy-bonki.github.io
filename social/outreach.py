@@ -6,7 +6,8 @@ A few times a day:
 2. Skip anything risky (politics, grief, health crises, kids, Meta/Instagram), our own posts,
    opted-out people and authors we drafted a reply to in the last 14 days.
 3. Ask Claude for a short, useful reply to the best few. Drafts go into the GitHub issues
-   "Bluesky replies to approve". NOTHING is posted until the owner reacts 👍 on the draft
+   "Bluesky replies to approve" and post on the same run (the owner's choice, 22 Dec 2026);
+   with SOCIAL_OUTREACH_AUTO_REPLY=off nothing is posted until the owner reacts 👍 on the draft
    (unsolicited automated replies are spam).
 4. Bluesky only, no AI text, and only when SOCIAL_OUTREACH_AUTO_ENGAGE=on: like a few top posts
    and follow a few real people posting on the topic. Off by default: Bluesky's developer

@@ -31,6 +31,9 @@ import requests
 
 HERE = Path(__file__).parent
 STORE = "hush-updates.json"
+# A copy kept in this repo and refreshed by hand (or by the daily check), used when there is no
+# HUSH_READ_TOKEN or the saved list is older.
+SEED = HERE / "hush-updates.json"
 KEEP = 12  # items kept in the store
 SHOW = 6  # items shown to the drafter
 MAX_AGE_DAYS = 30
@@ -43,7 +46,7 @@ INTERNAL = re.compile(
     r"\b(ci|tests?|unit tests?|workflows?|github|build( files)?|builds|storage|testflight|"
     r"app store|listing|screenshots?|review notes|reviewer|release|submit|what's new|docs?|"
     r"readme|refactor|dependenc(y|ies)|lint|press kit|privacy page|version|"
-    r"crash report|analytics|script|bump|merge|revert|wip|draft)\b",
+    r"crash report|leftover|analytics|script|bump|merge|revert|wip|draft)\b",
     re.IGNORECASE)
 # Never in a post, whatever the app repo says (brand.md "Hard rules").
 UNSAFE = [
@@ -157,13 +160,16 @@ def fetch_whats_new(token: str, repo: str, session=requests, extra: tuple = ()) 
 # ---------------------------------------------------------------- store
 
 def load(data_dir: Path) -> dict:
-    path = Path(data_dir) / STORE
-    if path.exists():
+    """The newer of the saved list (social-data branch) and the copy in this repo."""
+    best = {"items": [], "whats_new": None, "updated": None}
+    for path in (Path(data_dir) / STORE, SEED):
         try:
-            return json.loads(path.read_text())
-        except ValueError:
-            pass
-    return {"items": [], "whats_new": None, "updated": None}
+            store = json.loads(path.read_text())
+        except (OSError, ValueError):
+            continue
+        if (store.get("updated") or "") > (best.get("updated") or "") or not best["items"]:
+            best = store
+    return best
 
 
 def merge(store: dict, items: list[dict], now: datetime) -> list[dict]:
