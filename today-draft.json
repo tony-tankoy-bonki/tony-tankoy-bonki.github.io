@@ -1,16 +1,14 @@
 {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "links": {
-    "x": false,
     "bluesky": false,
     "required": false,
     "app": true
   },
   "draft": {
-    "theme": "behind the scenes",
-    "x_text": "Apple rejected Hush twice before approving it. Each time I read the note, fixed what they asked, and sent it back. One person in Ireland, Claude writing the code, me testing every build on my own phone. Free to pre-order, coming 9 January.",
-    "bluesky_text": "Behind Hush: one person in Ireland, Claude writing the code, and my own phone as the test lab every day. Apple said no twice before yes, and each no made it better.\nPre-order, free, coming 9 January: https://apps.apple.com/app/id6849283144\n#buildinpublic #iosdev",
-    "image": "4-settings.png",
+    "theme": "story",
+    "bluesky_text": "The quiet week after Christmas is when my thumb wanders most.\nToday I opened Hush, saw a friend's beach walk, replied.\nNothing else was pulling, so I put the kettle on.\nPre-order, free, coming 9 January:\nhttps://apps.apple.com/app/id6849283144\n#DigitalMinimalism",
+    "image": "none",
     "include_beta_link": false
   }
 }
