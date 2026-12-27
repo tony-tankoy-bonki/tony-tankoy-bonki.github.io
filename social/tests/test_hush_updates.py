@@ -37,6 +37,13 @@ Refreshing a page is softer, with no more flashes.
 EXTRA = tuple(autopost.BANNED) + (autopost.NO_ALERTS,)
 
 
+@pytest.fixture(autouse=True)
+def no_repo_copy(request, tmp_path, monkeypatch):
+    """Tests start from an empty list, not the copy kept in this repo."""
+    if "repo_copy" not in request.node.name:
+        monkeypatch.setattr(hu, "SEED", tmp_path / "no-seed.json")
+
+
 def pr(n, title, body="", merged="2026-12-25T12:00:00Z", ref="claude/x"):
     return {"number": n, "title": title, "body": body, "merged_at": merged, "head": {"ref": ref}}
 
@@ -247,3 +254,32 @@ def test_repeated_opening_is_caught():
     assert autopost.repeats_opening("Happy Christmas from a quiet kitchen", log)
     assert not autopost.repeats_opening("Swipe right to go back is coming", log)
     assert not autopost.repeats_opening("", log)
+
+
+# --- the copy kept in this repo, for when the private app repo can't be read
+def test_repo_copy_is_used_until_a_newer_list_is_saved(tmp_path, monkeypatch):
+    seed = tmp_path / "seed.json"
+    seed.write_text(json.dumps({"items": [{"id": "a", "date": "2026-12-26", "text": "Seed"}],
+                                "whats_new": None, "updated": "2026-12-26T10:00:00+00:00"}))
+    monkeypatch.setattr(hu, "SEED", seed)
+    data = tmp_path / "data"
+    data.mkdir()
+    assert hu.load(data)["items"][0]["text"] == "Seed"
+    for when, text in (("2026-12-25", "Seed"), ("2026-12-27", "Saved")):
+        (data / hu.STORE).write_text(json.dumps(
+            {"items": [{"id": "b", "date": when, "text": "Saved"}], "updated": f"{when}T10:00:00+00:00"}))
+        assert hu.load(data)["items"][0]["text"] == text
+
+
+def test_repo_copy_follows_the_house_rules():
+    store = json.loads(hu.SEED.read_text())
+    assert store["items"] and store["updated"]
+    for text in [i["text"] for i in store["items"]] + [store["whats_new"]["text"]]:
+        assert hu.unsafe_reason(text, tuple(autopost.BANNED + autopost.POST_RULES)) is None, text
+
+
+def test_weekend_and_maker_posts_need_a_screenshot():
+    d = autopost.Draft(theme="story", bluesky_text="One true thing.", image="none", include_beta_link=False)
+    why = "needs a screenshot"
+    assert any(why in p for p in autopost.problems(d, day=date(2026, 12, 27)))
+    assert not any(why in p for p in autopost.problems(d, day=date(2026, 12, 29)))

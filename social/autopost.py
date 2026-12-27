@@ -112,12 +112,13 @@ WEEKLY_MIX = [
     ("demo", "Show what Hush hides (the short video feed, Explore, suggested posts) and what stays (new posts from people you follow, messages, stories). Attach feed.png or 2-what-hush-hides.png, and invite people to the beta."),
     ("lesson", "A decision or a mistake made building Hush, and what was learned."),
     ("question", "A genuine question to the audience that helps shape Hush (for example, what makes you scroll too long)."),
-    ("behind the scenes", "Being a solo maker in Ireland building an iPhone app with AI, App Review."),
-    ("story", "A small story with an honest insight. No invented numbers."),
+    ("behind the scenes", "Being a solo maker in Ireland building an iPhone app with AI, App Review. Attach a screenshot."),
+    ("story", "A true story from making Hush, taken only from the brief or What's new (something removed, a rejection, a bug, a choice), and what it taught. Never a made-up moment about the maker, a friend or a tester. Attach a screenshot."),
 ]
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 NO_LINK_DAYS = {1}  # Tuesday
 LINK_DAY = 2  # Wednesday always carries the beta link
+IMAGE_DAYS = {0, 2, 5, 6}  # build in public, demo, behind the scenes, story: always a screenshot
 # How to write the Bluesky version (brand.md "Bluesky playbook" has the reasons).
 BSKY_CRAFT = (
     "Bluesky checklist: the first line is a hook under 90 characters that makes sense alone "
@@ -291,6 +292,8 @@ def problems(d: Draft, links: Optional[dict] = None, day: Optional[date] = None)
                 found.append(f"{label} post has an unknown link {url}")
         if day is not None:
             found += [f"{label} post {why}" for why in launch_wording_problems(text, day, app_url)]
+    if day is not None and day.weekday() in IMAGE_DAYS and d.image == "none":
+        found.append(f"{WEEKDAYS[day.weekday()]}'s post needs a screenshot: pick the one that fits")
     if len(d.bluesky_text) > 295:
         found.append("Bluesky post is too long")
     tags = [t[1:] for t in platforms.TAG_RE.findall(d.bluesky_text)]
@@ -467,7 +470,7 @@ COUNTDOWN_ANGLES = [
     ("approval story", "How Apple approved Hush on 22 Dec after two rejections, told in one honest beat."),
     ("a feature", "One thing Hush does (from 'What Hush is'), shown as a small concrete moment."),
     ("calm January tip", "One small, practical tip for a calmer January with your phone. No health claims."),
-    ("tester moment", "A small moment of the kind a beta tester has with Hush. No quotes, no invented people or numbers."),
+    ("tester moment", "What there is to try in the free TestFlight beta, said to the reader. Never describe a tester or something a tester did or said."),
     ("maker note", "A line from the solo maker in Ireland getting ready for launch day."),
 ]
 SEASONAL = {

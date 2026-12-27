@@ -18,7 +18,7 @@ section { padding: 40px 0; }
 h2 { font-size: clamp(26px, 7.5vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--head); }
 h2 em { font-style: normal; color: var(--accent); }
 section p { margin-bottom: 24px; }
-img.phone { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 32px; }
+img.phone { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 32px; box-shadow: 0 0 0 0.5px rgba(128,128,128,.35); }
 dl { margin: 16px 0 0; text-align: left; }
 dl div { padding: 16px 0; border-top: 0.5px solid rgba(128,128,128,.35); }
 dt { font-weight: 600; margin: 0 0 4px; }

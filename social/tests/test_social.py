@@ -162,9 +162,9 @@ def test_launch_day_wording_switch():
     assert autopost.app_line(jan8) == ("Pre-order Hush, free on the App Store, coming 9 January: " + APP)
     assert autopost.app_line(jan9) == "Hush is out now, free on the App Store: " + APP
     assert "pre-order" in autopost.app_wording(jan8).lower() and "download" in autopost.app_wording(jan9)
-    out_now = d(b="Hush is out now, free: " + APP)
-    pre = d(b="Pre-order it, coming 9 January: " + APP)
-    download = d(b="Free. Download it now. " + APP)
+    out_now = d(image="feed.png", b="Hush is out now, free: " + APP)
+    pre = d(image="feed.png", b="Pre-order it, coming 9 January: " + APP)
+    download = d(image="feed.png", b="Free. Download it now. " + APP)
     assert any("out before 9 Jan" in i for i in autopost.problems(out_now, on, jan8))
     assert any("download" in i for i in autopost.problems(download, on, jan8))
     assert autopost.problems(pre, on, jan8) == []
@@ -203,10 +203,10 @@ def test_draft_prompt_asks_for_preorder_link_then_download(monkeypatch):
 
 def test_wednesday_demo_needs_no_caught_up_screen():
     # The caught-up screen was removed from Hush (19 Dec): Wednesday may use
-    # feed.png, 2-what-hush-hides.png or no image, and the old screenshot is never offered.
+    # feed.png or 2-what-hush-hides.png, and the old screenshot is never offered.
     links = autopost.link_rules([], WED)
     b = f"See it {LINK} Pre-order: {APP}"
-    assert autopost.problems(d(b=b, link=True), links, WED) == []
+    assert any("needs a screenshot" in i for i in autopost.problems(d(b=b, link=True), links, WED))
     assert autopost.problems(d(b=b, link=True, image="2-what-hush-hides.png"), links, WED) == []
     assert autopost.problems(d(b=b, link=True, image="feed.png"), links, WED) == []
     assert "1-caught-up.png" not in autopost.ASSETS
@@ -445,7 +445,7 @@ class FakeClient:
         text = texts[self.n - 1]
         out = autopost.Draft(theme="x", bluesky_text=text + (" " + LINK if link else "")
                              + (" Pre-order: " + APP if app else "") + " #NoSurf",
-                             image="2-what-hush-hides.png" if link else "none", include_beta_link=link)
+                             image="2-what-hush-hides.png", include_beta_link=link)
 
         class R:
             stop_reason, parsed_output = "end_turn", out

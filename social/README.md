@@ -68,17 +68,17 @@ posts from the last 24 hours on Bluesky about screen time, doomscrolling, digita
 phone habits, social media breaks and new year phone resolutions, and drafts a short, useful reply
 to the best few (in the voice of `outreach.md` + `brand.md`).
 
-- **Nothing is posted without you.** Drafts go into the issue "Bluesky replies to approve", with the original post's link, author, followers and likes. React
-  👍 to post one, 👎 to drop it; they expire after 2 days. Unsolicited automated replies are spam
-  under Bluesky's guidelines, so this never changes.
+- **Replies post by themselves** (the owner's choice, 22 Dec 2026, knowing Bluesky's guidelines count
+  unsolicited automated replies as spam). Each one is also recorded in the issue "Bluesky replies to
+  approve"; a 👎 there stops one that hasn't gone out. To go back to approving each with a 👍, set the
+  variable `SOCIAL_OUTREACH_AUTO_REPLY` = `off`.
 - **Caps:** 5 drafts a day. Hush is named in at most 1 of every 4 drafts, never with a
   link. Authors get at most one draft per 14 days.
 - **Skips:** opted-out people (the reply bot's do-not-reply list), our own posts, bots, brands, and
   anything about politics, grief, health crises, kids or Meta/Instagram.
-- **Bluesky likes and follows:** up to 15 likes and 5 follows a day of real people posting on the
-  topic, only if you set the variable `SOCIAL_OUTREACH_AUTO_ENGAGE` = `on`. It is off by default
-  because Bluesky's developer guidelines count automated likes and follows as spam; while off, the
-  run summary lists the posts and people worth a like or follow by hand.
+- **Bluesky likes and follows:** up to 10 likes and 5 follows a day of real people posting on the
+  topic. On by default (the owner's choice, same date and risk); set the variable
+  `SOCIAL_OUTREACH_AUTO_ENGAGE` = `off` to stop them.
 - **Pause it:** variable `SOCIAL_OUTREACH` = `off`. `SOCIAL_AUTOPOST`/`SOCIAL_REPLIES` = `off` keep it
   drafting but approved replies wait.
 - **Test it:** Actions > "Social: outreach" > Run workflow ("Only draft" is ticked by default).

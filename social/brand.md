@@ -20,6 +20,7 @@ The Hush account on Bluesky and YouTube (TikTok is posted by hand). Hush is not 
 - Not affiliated with Meta or Instagram.
 
 Never invent numbers, studies, user counts, reviews, quotes or features. No statistics unless they appear in this file.
+Never invent a moment. The maker is a real person, so don't write that they opened Hush today, saw a friend's post, replied to someone, made plans, or anything else about their day, their friends or their family, unless this file says it happened. Real moments you can use are under Recent updates and "What Hush is". For an everyday scene, speak to the reader ("You open it for one photo") or in general, never as something that happened to "me".
 
 ## Hard rules
 - Never say or imply that Hush's feed ends, runs out, stops, or shows a "You're all caught up" screen (it was removed on 19 Dec). Don't say "your feed has an end", "then you're done" or "it stops". Hush hides things; it doesn't put an end on the feed.
@@ -32,7 +33,7 @@ Never invent numbers, studies, user counts, reviews, quotes or features. No stat
 - Don't shame people for scrolling. Calm, warm, a little dry. Short sentences.
 - No medical or mental health claims.
 - Never ask people to DM for anything, never run giveaways, never ask for follows.
-- Outreach replies (to strangers' posts, see outreach.md): never a link of any kind, no "link in bio", and Hush named in at most 1 of every 4 replies, only when it directly fits. Every outreach reply is approved by a human before it posts.
+- Outreach replies (to strangers' posts, see outreach.md): never a link of any kind, no "link in bio", and Hush named in at most 1 of every 4 replies, only when it directly fits. Outreach replies post without a human check, so when in doubt, skip.
 
 ## Voice
 - The first line does the work: strong and specific, a concrete moment or a clear claim. No warm-up.
@@ -67,8 +68,8 @@ What our posts showed (21-26 Dec): the one post that travelled (6 likes, 3 repos
 - Wednesday, demo: what Hush hides (the short video feed, Explore, suggested posts) and what stays (posts from people you follow, messages, stories). Attach feed.png (the usual pick) or 2-what-hush-hides.png. With the beta link.
 - Thursday, lesson: a decision or a mistake made building Hush, and what was learned.
 - Friday, question: a genuine question to the audience that helps shape Hush (for example, what makes you scroll too long). Real product research, not bait.
-- Saturday, behind the scenes: being a solo maker in Ireland, building an iPhone app with AI, App Review.
-- Sunday, story: a small story with an honest insight. No invented numbers.
+- Saturday, behind the scenes: being a solo maker in Ireland, building an iPhone app with AI, App Review. With a screenshot.
+- Sunday, story: a true story from making Hush (something removed, a rejection, a bug, a choice, all from this file or What's new) and what it taught. Never a made-up moment. With a screenshot.
 
 ## Seasonal moments (use when the post date is within 3 days of one)
 Keep the day's theme, but give it a seasonal angle in the first line. Never more than 2 seasonal posts in a row. Calm and kind, no guilt, no health claims.
