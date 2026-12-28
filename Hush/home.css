@@ -1,19 +1,41 @@
-:root { --accent: #5856D6; --button: #5856D6; --text: #1c1c1e; --head: #000; --muted: #6c6c70; --top: #fff; --bottom: #EEEEF3; --card: #fff; }
+:root { --accent: #5856D6; --button: #5856D6; --text: #1c1c1e; --head: #000; --muted: #5d5d67; --top: #fff; --bottom: #EEEEF3; --card: #fff; }
 @media (prefers-color-scheme: dark) { :root { --accent: #A5A3F3; --text: #f2f2f7; --head: #fff; --muted: #a1a1a6; --top: #000; --bottom: #0E0D1F; --card: #1c1c1e; } }
 * { box-sizing: border-box; }
 html { background: var(--bottom); }
 body { margin: 0; background: linear-gradient(var(--top), var(--bottom)); color: var(--text); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; text-align: center; padding: 0 24px max(32px, env(safe-area-inset-bottom)); -webkit-text-size-adjust: 100%; }
-.hero { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: max(32px, env(safe-area-inset-top)) 0 32px; }
-main { width: 100%; max-width: 420px; margin: 0 auto; }
+.hero { display: grid; align-items: center; justify-items: center; gap: 28px; padding: max(32px, env(safe-area-inset-top)) 0 32px; }
+main { width: 100%; max-width: 960px; margin: 0 auto; }
+main > :not(.hero), .intro { max-width: 420px; margin-inline: auto; }
+.intro { width: 100%; }
+.intro a:not(.main) { font-size: 15px; color: var(--accent); background: transparent; padding: 11px 0; margin: 0; text-decoration: underline; text-underline-offset: 3px; }
+.preview { border: 0; margin: 0; padding: 0; min-width: 0; width: min(100%, 286px); display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
+.preview legend { font-size: 14px; color: var(--muted); padding: 0 0 10px; }
+.preview input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+.preview label { display: grid; place-items: center; padding: 9px 5px; font-size: 15px; font-weight: 600; min-height: 44px; cursor: pointer; border-radius: 12px; background: var(--card); overflow-wrap: anywhere; }
+.preview input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+.preview input:checked + label { background: var(--button); color: white; }
+.preview img { display: none; grid-column: 1 / -1; width: 100%; height: auto; margin: 10px auto 0; padding: 13px 0 0; border-radius: 32px; border: 1px solid #9999a459; background: white; }
+#inbox:checked ~ .inbox, #feed:checked ~ .feed { display: block; }
+dl + .main { margin-top: 20px; }
+@media (min-width: 820px) {
+  .hero { grid-template-columns: minmax(0, 430px) 286px; justify-content: center; gap: clamp(32px, 8vw, 110px); min-height: 94svh; }
+  .intro { text-align: left; }
+  .intro p { margin-left: 0; }
+  .intro .wordmark { justify-content: flex-start; }
+  .intro h1 { font-size: clamp(46px, 5vw, 56px); }
+  .intro p { max-width: 400px; }
+  .intro a, .intro p.note { max-width: 360px; text-align: center; }
+}
 .hero { animation: rise .6s ease-out both; }
-img.moon { display: block; width: auto; height: 104px; margin: 0 auto 28px; }
+.wordmark { display: flex; justify-content: center; align-items: center; gap: 9px; margin-bottom: 24px; font-size: 32px; font-weight: 750; letter-spacing: -.04em; }
+img.moon { display: block; width: auto; height: 38px; }
 h1 { font-size: clamp(36px, 11vw, 46px); line-height: 1.08; font-weight: 800; margin: 0 0 14px; letter-spacing: -0.03em; color: var(--head); }
 h1 em { font-style: normal; color: var(--accent); }
 p { color: var(--muted); margin: 0 auto 32px; max-width: 320px; }
 a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
 a.btn:hover, a.btn:active { opacity: .8; }
 a.btn.main { background: var(--button); color: #fff; }
-p.note { font-size: 15px; margin: 0 auto 16px; }
+p.note { font-size: 15px; margin: 0 auto 2px; }
 section { padding: 40px 0; }
 h2 { font-size: clamp(26px, 7.5vw, 32px); line-height: 1.12; font-weight: 800; letter-spacing: -0.025em; margin: 0 0 10px; color: var(--head); }
 h2 em { font-style: normal; color: var(--accent); }
