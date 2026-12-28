@@ -54,7 +54,7 @@ class VideoSpec(BaseModel):
     scenes: list[Scene] = Field(min_length=2, max_length=4)
     end_line: str = Field(min_length=1, max_length=60)
     duration_s: float = Field(ge=15, le=30)
-    on_app_store: bool = False  # end card says "On the App Store" instead of the beta
+    on_app_store: bool = False  # show download wording instead of pre-order
 
 
 # What Claude fills in. No length limits in the schema (structured outputs drop them);
@@ -168,12 +168,12 @@ def _ask(theme: str, recent_hooks: list[str], feedback: Optional[str], on_app_st
     shots = "\n".join(f"- {name}: {a['shows']}" for name, a in autopost.ASSETS.items()
                       if name in get_args(Screenshot))
     recent = "\n".join(f"- {h}" for h in recent_hooks[-20:]) or "(none yet)"
-    end = "On the App Store" if on_app_store else "Free beta on TestFlight"
+    end = "Free on the App Store" if on_app_store else "Pre-order on the App Store"
     ask = (
         f"Plan a 15-30 second vertical video (YouTube Shorts) for Hush. Theme: {theme}.\n\n"
         "How the video looks: white background, a 3D iPhone showing one real Hush screenshot per "
         "scene, one caption line above it, soft fades, a calm original lo-fi track underneath, no voice. It opens with a big "
-        "hook line, then 2-4 scenes, then an end card with the app icon, the name Hush, your "
+        "hook line, then 2-4 scenes, then an end card with the app icon, the name Hush: Calm Social, your "
         f"end_line and a button that says \"{end}\".\n\n"
         "The hook does all the work: a concrete moment or a clear claim that makes someone stop "
         "in the first 1.5 seconds. Calm, a little dry, never shouty, no question opener. "

@@ -110,10 +110,10 @@ def problems(texts: dict[str, str]) -> list[str]:
     return found
 
 
-def good_draft(maker, log: list[dict], theme: str, client):
+def good_draft(maker, log: list[dict], theme: str, client, on_app_store: bool):
     issues: list[str] = []
     for _ in range(TRIES):
-        d = maker.draft_spec(log, theme, client)
+        d = maker.draft_spec(log, theme, client, on_app_store=on_app_store)
         issues = problems({"YouTube title": d.youtube_title,
                            "YouTube description": d.youtube_description})
         if not issues:
@@ -127,7 +127,8 @@ def with_app_line(description: str, day) -> str:
     description, above the #Shorts line."""
     if not autopost.app_link_on():
         return description
-    line = autopost.app_line(day)
+    # Shorts descriptions do not make URLs clickable. Give the exact search term too.
+    line = "Search the App Store for Hush: Calm Social.\n" + autopost.app_line(day)
     lines = description.rstrip().splitlines()
     if lines and lines[-1].strip().lower() == "#shorts":
         description = "\n".join(lines[:-1]).rstrip() + f"\n\n{line}\n\n{lines[-1].strip()}"
@@ -218,11 +219,13 @@ def main(argv=None, session=requests, client=None, maker=None, now: datetime | N
         client = anthropic.Anthropic()
 
     theme = autopost.theme_for(now.date())[0]
-    d = good_draft(maker, log, theme, client)
-    description = with_app_line(d.youtube_description, autopost.dublin_today(now))
+    day = autopost.dublin_today(now)
+    live_store = autopost.launched(day)
+    d = good_draft(maker, log, theme, client, on_app_store=live_store)
+    description = with_app_line(d.youtube_description, day)
     out_dir = Path(args.out) if args.out else Path(tempfile.mkdtemp(prefix="short-"))
     out_dir.mkdir(parents=True, exist_ok=True)
-    video = Path(maker.render(d.spec(), out_dir / "short.mp4", music_seed=today))
+    video = Path(maker.render(d.spec(on_app_store=live_store), out_dir / "short.mp4", music_seed=today))
     summary(f"### Today's Short ({theme})\n\n**YouTube title:** {d.youtube_title}\n\n"
             f"**YouTube description:**\n\n{description}\n\nVideo: {video}")
 

@@ -61,14 +61,17 @@ class FakeMaker:
     def __init__(self):
         self.themes, self.rendered = [], []
 
-    def draft_spec(self, log, theme, client):
+    def draft_spec(self, log, theme, client, on_app_store=False):
+        self.prompt_live = on_app_store
         self.themes.append(theme)
         hook = "Your friends, minus the short videos."
-        return SimpleNamespace(hook=hook, spec=lambda on_app_store=False: SimpleNamespace(hook=hook),
+        return SimpleNamespace(hook=hook,
+                               spec=lambda on_app_store=False: SimpleNamespace(hook=hook, live=on_app_store),
                                youtube_title="Friends first, no short videos #Shorts",
                                youtube_description="Hush shows friends' posts, newest first.")
 
     def render(self, spec, out_path, music_seed=None):
+        self.card_live = spec.live
         self.rendered.append(out_path)
         Path(out_path).write_bytes(b"fake mp4")
         return Path(out_path)
@@ -247,3 +250,16 @@ def test_app_line_off_switch(env, monkeypatch):
     assert run(env, s, FakeMaker()) == 0
     (_, up), = s.sent("POST", "upload/youtube/v3/videos")
     assert "apps.apple.com" not in up["json"]["snippet"]["description"]
+
+
+@pytest.mark.parametrize("hour,live", [(23, False), (0, True)])
+def test_end_card_matches_irish_launch_in_draft_and_render(env, hour, live):
+    maker = FakeMaker()
+    now = datetime(2027, 1, 9 if live else 8, hour, tzinfo=timezone.utc)
+    assert shorts.main(["--dry-run", "--out", str(env / "out")], session=Router(routes()),
+                       client=object(), maker=maker, now=now) == 0
+    assert maker.card_live == live
+    assert maker.prompt_live == live
+    description = json.loads((env / "data/last-short-draft.json").read_text())["youtube_description"]
+    assert "Hush: Calm Social" in description
+    assert ("Pre-order" in description) != live
