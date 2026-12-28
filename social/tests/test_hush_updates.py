@@ -187,7 +187,7 @@ def test_versions_and_claims_before_and_after_launch():
 
 def test_real_brand_md_lists_current_versions():
     st = hu.version_statuses((hu.HERE / "brand.md").read_text())
-    assert "pre-order" in st["1.1.0"] and "review" in st["1.1.1"]
+    assert "pre-order" in st["1.1.0"] and "not released yet" in st["1.1.1"]
     assert "coming soon" in hu.claim_for("1.1.1", st, date(2026, 12, 27))
 
 

@@ -60,7 +60,7 @@ What our posts showed (21-26 Dec): the one post that travelled (6 likes, 3 repos
 
 ## Versions (what a post may claim; update when Apple changes a status)
 - 1.1.0: approved by Apple, the pre-order version people get on Saturday 9 January
-- 1.1.1: in Apple review, not live (page flash fixes, swipe right to go back); "coming soon" at most until this line says live
+- 1.1.1: approved by Apple on 27 December, not released yet (page flash fixes, swipe right to go back); "coming soon" at most until this line says live
 
 ## Weekly content mix (by UTC weekday; the code picks the day's theme)
 - Monday, build in public: what changed in Hush this week, from the changelog, in plain words a user cares about, with a screenshot.
@@ -99,7 +99,7 @@ Keep the day's theme, but give it a seasonal angle in the first line. Never more
 ## Recent updates (for build-in-public posts; keep this current)
 The code also gives the drafter "What's new in Hush" every run, read from the app's code and App Store notes. Only the Versions list above decides whether a change can be called available; anything not in a live version is "coming soon" at most.
 - Now: Hush 1.1.0 is approved and is the version in the pre-order for 9 January.
-- Now: 1.1.1 is with Apple for review: swipe right to go back with the page following your finger, softer page refreshes with no flash, easier lists of followers and likes, tidier profiles. Coming soon, not live.
+- 27 Dec: Apple approved 1.1.1, the next update; it isn't released yet: swipe right to go back with the page following your finger, softer page refreshes with no flash, easier lists of followers and likes, tidier profiles. Coming soon, not live. Don't say it is with Apple or in review any more.
 - 23 Dec: pre-orders opened on the App Store (free; it downloads on Saturday 9 January).
 - 22 Dec: Apple approved Hush 1.0 for the App Store (after two earlier rejections). Launch day is Saturday 9 January, timed for Calm January. The optional Hush Supporter tip was approved too.
 - 21 Dec: public beta opened on TestFlight.
