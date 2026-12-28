@@ -187,8 +187,10 @@ def test_versions_and_claims_before_and_after_launch():
 
 def test_real_brand_md_lists_current_versions():
     st = hu.version_statuses((hu.HERE / "brand.md").read_text())
-    assert "pre-order" in st["1.1.0"] and "not released yet" in st["1.1.1"]
-    assert "coming soon" in hu.claim_for("1.1.1", st, date(2026, 12, 27))
+    for v in ("1.1.0", "1.1.1"):
+        assert "9 January" in hu.claim_for(v, st, date(2026, 12, 28))
+        assert hu.claim_for(v, st, date(2027, 1, 9)).startswith("out now")
+    assert "coming soon" in hu.claim_for("1.1.2", st, date(2026, 12, 28))
 
 
 def test_prompt_block_labels_everything(tmp_path):
@@ -226,7 +228,7 @@ def test_drafter_and_countdown_get_whats_new_and_bluesky_checklist(tmp_path, mon
     d = autopost.Draft(theme="t", bluesky_text="b", image="none", include_beta_link=False)
     c = Capture(d)
     autopost.draft([], date(2026, 12, 28), autopost.NO_LINKS, client=c)
-    assert "Lists: tap the whole row" in c.asks[0] and "Next version 1.1.1, NOT live" in c.asks[0]
+    assert "Lists: tap the whole row" in c.asks[0] and "Next version 1.1.1, the version people get on 9 January" in c.asks[0]
     assert autopost.BSKY_CRAFT in c.asks[0]
     cd = autopost.CountdownDraft(angle="a", bluesky_text="b", image="none", include_link=False)
     c2 = Capture(cd)
