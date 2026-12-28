@@ -29,7 +29,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Helvetica Neue",Arial
 #gloss{position:absolute;inset:0;border-radius:72px;pointer-events:none;z-index:9}
 #end{position:absolute;inset:0;background:linear-gradient(180deg,#FFFFFF,#F2F2F7);opacity:0}
 #endicon{position:absolute;left:405px;top:360px;width:270px;height:270px;border-radius:62px;box-shadow:0 26px 60px rgba(60,60,120,.18),0 0 0 1px rgba(0,0,0,.04)}
-#eName{top:680px;font-size:120px;color:#111}
+#eName{top:690px;font-size:84px;color:#111}
 #eLine{top:840px;font-size:54px;font-weight:600;color:#55555f;letter-spacing:-0.02em;line-height:1.15}
 #cta{position:absolute;left:540px;top:1080px;background:#5856D6;color:#fff;font-weight:700;font-size:48px;letter-spacing:-0.015em;padding:28px 56px;border-radius:60px;white-space:nowrap;opacity:0}
 #fine{position:absolute;left:130px;right:130px;top:1230px;text-align:center;font-size:30px;font-weight:500;color:#9a9aa6;opacity:0}
@@ -121,9 +121,9 @@ function addText(el,markup,a,b,maxH,minSize,step){
 addText($('hook'),S.hook,-0.45,HOOK_END-0.25,330,64,.055);
 S.scenes.forEach((sc,i)=>{const el=document.createElement('div');el.className='txt cap';$('caps').appendChild(el);
   const a=HOOK_END+i*span+0.15;addText(el,sc.caption,a,a+span-0.45,330,48);});
-addText($('eName'),'Hush',END_START+0.55,1e9,200,80);
+addText($('eName'),'Hush: Calm Social',END_START+0.55,1e9,118,54);
 addText($('eLine'),S.end_line,END_START+0.8,1e9,190,38,.05);
-$('cta').textContent=S.on_app_store?'On the App Store':'Free beta on TestFlight';
+$('cta').textContent=S.on_app_store?'Free on the App Store':'Pre-order on the App Store';
 
 function drawTexts(t){for(const x of texts){
   const out=eo((t-x.b)/.35);
@@ -181,7 +181,7 @@ Promise.all([...document.images].map(i=>i.decode().catch(()=>{}))).then(()=>{
   // re-fit now fonts are final
   for(const x of texts){x.el.style.fontSize='';}
   fit($('hook'),330,64);document.querySelectorAll('.cap').forEach(el=>fit(el,330,48));
-  fit($('eLine'),190,38);
+  fit($('eName'),118,54);fit($('eLine'),190,38);
   setTime(0);window.READY=true;});
 setTime(0);
 </script></body></html>
