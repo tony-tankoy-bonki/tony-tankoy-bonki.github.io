@@ -231,12 +231,12 @@ def claim_for(version: str, statuses: dict[str, str], day: date) -> str:
     s = statuses.get(version, "").lower()
     if not s or re.search(r"\bnot (yet )?(live|out|released)|\breview|\bcoming soon|\bunreleased|"
                           r"\bpending|\brejected", s):
-        return "NOT live (in Apple review or unreleased): say 'coming soon' or 'next update' at most"
+        return "NOT live (unreleased): say 'coming soon' or 'next update' at most"
     if re.search(r"\blive\b|\bout now\b|\breleased\b", s) or ("pre-order" in s and day >= LAUNCH_DAY):
         return "out now: may be described as in Hush today"
     if "pre-order" in s:
         return "the version people get on 9 January (pre-order now); never 'out now' before then"
-    return "NOT live (in Apple review or unreleased): say 'coming soon' or 'next update' at most"
+    return "NOT live (unreleased): say 'coming soon' or 'next update' at most"
 
 
 _cache: dict[str, dict] = {}
