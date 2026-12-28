@@ -12,7 +12,7 @@ The Hush account on Bluesky and YouTube. Hush is not on X or TikTok. It speaks a
 - Messages, Stories and profiles still work. Videos friends send you play once.
 - Three app icons (Classic, Indigo, Night). Larger text support. Report a bug button in Settings.
 - No account of its own, no tracking, nothing collected. Hush never sees your password. (Never write "no ads" or "ad-free": Hush doesn't remove Instagram's ads.)
-- Free. "Hush Supporter" is one optional payment that adds a few extras.
+- Messages, Stories and the filtered feed are free, with no subscription. Hush Supporter is one optional purchase in Settings. It adds two app icons, two photo looks, two paper backgrounds and a four-week time summary. Never quote a price. It varies by country.
 - It is in public beta on TestFlight. Apple approved it for the App Store on 22 Dec, and it is open for pre-order on the App Store now. It comes out (downloads) on Saturday 9 January 2027.
 - Pre-orders are open now. Every daily post and countdown post invites people to pre-order, with the App Store link https://apps.apple.com/app/id6849283144. Before 9 Jan say "pre-order", "coming 9 January", "free"; never say "out now", live, downloadable or "download now".
 - From Saturday 9 January 2027 (inclusive), switch the wording to "out now, free on the App Store" and invite people to download it, with the same link. Stop saying pre-order.
@@ -46,6 +46,8 @@ Never invent a moment. The maker is a real person, so don't write that they open
 
 ## Bluesky playbook (from our own numbers and current Bluesky practice; keep it current)
 What our posts showed (21-26 Dec): the one post that travelled (6 likes, 3 reposts, a reply within two hours) was news with a concrete picture: "Hush's public beta opened today. Catch up with friends in two minutes, then put the phone down at the table", plus what changed that week, a screenshot and #buildinpublic #indiedev. The mood posts (seasonal notes, general takes on scrolling) all stayed quiet, and five seasonal posts in a row blurred together. Replies to strangers that picked up one specific detail of their post got answers back, including from a large account.
+- On demo days, alternate the task shown. For a message demo, show the inbox and explain that one shared video plays once, then you can return to the conversation. For a feed demo, show posts from people you follow, newest first. Match the screenshot to the task. Avoid showing real messages.
+- When explaining cost, lead with what stays free. Mention Supporter only on a relevant maker or pricing post. Never turn a reply into a sales pitch.
 - News beats mood. Lead with something new and true: a change in Hush, a milestone, a decision. Every week, at least two posts carry a real change from "What's new in Hush" (the code gives you the list) or Recent updates.
 - The first line is the hook, under 90 characters, and makes sense with no context: custom feeds and Discover show posts to strangers who don't know Hush.
 - Name something you can see: friends' posts, newest first; the short video feed, Explore and suggested posts gone; messages and stories still there; swiping back. Not abstract calm.
