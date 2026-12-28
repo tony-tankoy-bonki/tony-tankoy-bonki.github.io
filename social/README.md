@@ -1,8 +1,9 @@
 # Hush social auto-poster
 
-Hush is on **Bluesky** and **YouTube** (Shorts, below). TikTok is posted by hand, from the
-video the Shorts job makes. Hush dropped X in Dec 2026: no workflow passes X secrets or posts
-there, and the old X code (`x_connect.py`, `x_token`, `run_x`) is kept unused in case it comes back.
+Hush is on **Bluesky** and **YouTube** (Shorts, below). Hush dropped TikTok in Dec 2026: the bot
+no longer writes TikTok captions or opens "TikTok video ready" issues. Hush dropped X in Dec 2026:
+no workflow passes X secrets or posts there, and the old X code (`x_connect.py`, `x_token`,
+`run_x`) is kept unused in case it comes back.
 The X secrets (`X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REFRESH_TOKEN`) can be deleted.
 
 GitHub Actions asks Claude for one Bluesky post a day, checks it against the rules in `brand.md`,
@@ -11,7 +12,7 @@ scheduled runs 4-6 hours late, so posts tend to land around 18:30-20:00 UTC: aft
 evening in Ireland and the UK, and always before midnight UTC (the post's date).
 
 The day's draft is written by the first run and saved as `today-draft.json` on the `social-data`
-branch; the backup run reuses it. Each day has one line in `log.jsonl`. TikTok and Reddit stay manual.
+branch; the backup run reuses it. Each day has one line in `log.jsonl`. Reddit stays manual.
 
 **What it writes each weekday (UTC):** Mon build in public, Tue an opinion on attention (no beta link),
 Wed a demo of what Hush hides and what stays, with the beta link, Thu a decision or mistake and
@@ -22,8 +23,8 @@ the lesson, Fri a real question to the audience, Sat behind the scenes, Sun a sm
 "out now, free on the App Store" from 9 Jan (Dublin date). Override the link with the variable
 `HUSH_PREORDER_URL` (or env `HUSH_APP_STORE_URL`); turn it off with the variable `SOCIAL_APP_LINK` =
 `off`. The beta link keeps its cap: at most 3 a week (rolling 7 days; Wednesday always gets one).
-Bluesky has the links in the post. Shorts get the App Store line in the YouTube description and the
-TikTok caption. Outreach and engage replies stay link-free.
+Bluesky has the links in the post. Shorts get the App Store line in the YouTube description.
+Outreach and engage replies stay link-free.
 
 It lives in this public website repo because public repos run GitHub Actions for free; the app
 repo is private. Secrets stay secret either way (forks and pull requests never see them).
@@ -103,7 +104,7 @@ day posts nothing.
 | `BSKY_APP_PASSWORD` | Bluesky app > Settings > Privacy and security > App passwords > Add. Not the real password. |
 | `SOCIAL_BANNED_WORDS` | Comma-separated names that must never be posted (personal accounts). |
 
-## YouTube Shorts (and TikTok by hand)
+## YouTube Shorts
 
 Every day at 16:00 UTC, "Social: YouTube Short" (`shorts.py`) asks Claude for a short vertical
 video on the day's theme from the weekly mix (`video_maker.py` writes and renders it: screen
@@ -111,10 +112,7 @@ recordings and graphics, no realistic synthetic people), uploads it to YouTube a
 (category Science & Technology, not made for kids), and logs it in `shorts-log.jsonl` on the
 `social-data` branch. One Short a day at most. The video itself is never committed.
 
-**TikTok:** the same video and a caption are kept as the run's `short` artifact for 14 days, and
-the bot opens an issue "TikTok video ready <date>" that @mentions you (so you get an email) with the
-caption and a link to the run. Download, unzip, post `short.mp4` in TikTok with the caption: about 30
-seconds.
+The video is also kept as the run's `short` artifact for 14 days.
 
 **Alerts:** each run checks the last 7 days of Shorts and opens one "Engagement: Short ..." issue per
 video once it reaches 1,000 views, 50 likes or 5 comments.
@@ -122,7 +120,7 @@ video once it reaches 1,000 views, 50 likes or 5 comments.
 - **Test it:** Actions > "Social: YouTube Short" > Run workflow (the "Only render" box is ticked by
   default): the video lands in the run's artifacts, nothing is uploaded and no issue is opened.
 - **Pause it:** repo variable `SOCIAL_SHORTS` = `off` (or `SOCIAL_AUTOPOST` = `off` for all posting).
-- Without the `YT_*` secrets it still makes the video and the TikTok issue, and skips YouTube.
+- Without the `YT_*` secrets it still makes the video (kept in the run's artifacts) and skips YouTube.
 
 ### One-time setup
 

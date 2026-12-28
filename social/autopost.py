@@ -89,7 +89,7 @@ def launched(day: date) -> bool:
 
 
 def app_line(day: date, url: Optional[str] = None) -> str:
-    """The fixed App Store line (Short descriptions, TikTok captions)."""
+    """The fixed App Store line (Short descriptions, link replies)."""
     url = url or app_store_url()
     if launched(day):
         return f"Hush is out now, free on the App Store: {url}"

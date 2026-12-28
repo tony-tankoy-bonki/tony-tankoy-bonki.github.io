@@ -1,7 +1,7 @@
 name: "Social: YouTube Short"
 
-# Once a day: makes one short video with Claude, uploads it to YouTube Shorts, and opens a
-# "TikTok video ready" issue (with the video in the run's artifacts) to post on TikTok by hand.
+# Once a day: makes one short video with Claude and uploads it to YouTube Shorts (the video is
+# also kept in the run's artifacts).
 # Also opens an "Engagement: Short ..." issue when a Short takes off.
 # Pause it: Settings > Secrets and variables > Actions > Variables > SOCIAL_SHORTS = off
 # (or SOCIAL_AUTOPOST = off for everything). It then only renders, uploads nothing.
@@ -19,7 +19,7 @@ on:
 
 permissions:
   contents: write # push shorts-log.jsonl to the social-data branch
-  issues: write # TikTok hand-off and engagement alerts
+  issues: write # engagement alerts
 
 concurrency:
   group: shorts # can run beside the "social" group; the save step retries
@@ -60,14 +60,12 @@ jobs:
           else
             python social/shorts.py --out "$OUT"
           fi
-      - name: Keep the video for TikTok
+      - name: Keep the video
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: short
-          path: |
-            ${{ runner.temp }}/short/short.mp4
-            ${{ runner.temp }}/short/caption.txt
+          path: ${{ runner.temp }}/short/short.mp4
           retention-days: 14
           if-no-files-found: ignore
       - name: Save the Shorts log

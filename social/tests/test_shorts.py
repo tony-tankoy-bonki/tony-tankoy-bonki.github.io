@@ -66,8 +66,7 @@ class FakeMaker:
         hook = "Your friends, minus the short videos."
         return SimpleNamespace(hook=hook, spec=lambda on_app_store=False: SimpleNamespace(hook=hook),
                                youtube_title="Friends first, no short videos #Shorts",
-                               youtube_description="Hush shows friends' posts, newest first.",
-                               tiktok_caption="Friends first, calmly #screentime")
+                               youtube_description="Hush shows friends' posts, newest first.")
 
     def render(self, spec, out_path, music_seed=None):
         self.rendered.append(out_path)
@@ -137,23 +136,21 @@ def test_video_stats():
     assert youtube.video_stats("AT", ["v1"], s) == {"v1": {"views": 12, "likes": 3, "comments": 1}}
 
 
-def test_daily_run_uploads_logs_and_hands_off(env):
+def test_daily_run_uploads_and_logs(env):
     s, maker = Router(routes()), FakeMaker()
     assert run(env, s, maker) == 0
     assert maker.themes == ["build in public"]  # Monday in autopost's weekly mix
     pre = "Pre-order Hush, free on the App Store, coming 9 January: " + autopost.APP_STORE_DEFAULT
-    assert (env / "out" / "caption.txt").read_text().strip() == "Friends first, calmly #screentime\n\n" + pre
+    assert (env / "out" / "short.mp4").exists()
+    assert not (env / "out" / "caption.txt").exists()
     log = shorts.read_log(env / "data")
     assert log[0]["youtube_url"] == "https://youtube.com/shorts/vid123"
     assert log[0]["hook"] == "Your friends, minus the short videos."
-    assert set(log[0]) >= {"date", "hook", "title", "youtube_url", "tiktok_caption"}
-    (_, kw), = s.sent("POST", f"repos/{REPO}/issues")
-    assert kw["json"]["title"] == "TikTok video ready 2026-12-21"
-    assert "@tony-tankoy-bonki" in kw["json"]["body"]
-    assert "Friends first, calmly #screentime" in kw["json"]["body"] and pre in kw["json"]["body"]
+    assert set(log[0]) >= {"date", "hook", "title", "youtube_url"}
+    assert not any("tiktok" in k for k in log[0])
+    assert not s.sent("POST", f"repos/{REPO}/issues")  # no hand-off issue
     (_, up), = s.sent("POST", "upload/youtube/v3/videos")
     assert pre in up["json"]["snippet"]["description"]
-    assert f"https://github.com/{REPO}/actions/runs/999" in kw["json"]["body"]
     assert not list((env / "data").glob("*.mp4"))  # video never lands in the data branch
 
 
@@ -167,13 +164,12 @@ def test_once_a_day(env):
     assert len(s2.sent("POST", "upload/youtube")) == 1
 
 
-def test_existing_tiktok_issue_gets_a_comment(env):
+def test_no_tiktok_issue_even_if_one_is_open(env):
     r = routes()
-    r[("GET", f"repos/{REPO}/issues")] = [{"number": 3, "title": "TikTok video ready 2026-12-21"}]
+    r[("GET", f"repos/{REPO}/issues")] = [{"number": 3, "title": "TikTok video ready 2026-12-20"}]
     s = Router(r)
-    run(env, s, FakeMaker())
-    assert all("/comments" in u for u, _ in s.sent("POST", f"repos/{REPO}/issues"))
-    assert s.sent("POST", "issues/3/comments")
+    assert run(env, s, FakeMaker()) == 0
+    assert not s.sent("POST", f"repos/{REPO}/issues")
 
 
 def test_dry_run_uploads_nothing(env):
@@ -234,21 +230,20 @@ def test_real_video_maker_interface():
 
 def test_app_line_goes_above_shorts_tag_and_switches_on_launch_day():
     desc = "Friends' posts, newest first.\n\n" + autopost.BETA_LINK + "\n\n#Shorts"
-    pre_d, pre_c = shorts.with_app_line(desc, "Friends first, calmly", datetime(2027, 1, 8).date())
+    pre_d = shorts.with_app_line(desc, datetime(2027, 1, 8).date())
     assert pre_d.endswith(autopost.app_line(datetime(2027, 1, 8).date()) + "\n\n#Shorts")
-    assert "Pre-order Hush" in pre_d and autopost.APP_STORE_DEFAULT in pre_c and "Pre-order Hush" in pre_c
+    assert "Pre-order Hush" in pre_d and autopost.APP_STORE_DEFAULT in pre_d
     jan9 = datetime(2027, 1, 9).date()
-    post_d, post_c = shorts.with_app_line(desc, "Friends first, calmly", jan9)
+    post_d = shorts.with_app_line(desc, jan9)
     assert "Hush is out now, free on the App Store: " + autopost.APP_STORE_DEFAULT in post_d
-    assert "Pre-order" not in post_d and "out now" in post_c
-    assert shorts.with_app_line("No tag here", "c", jan9)[0].endswith(autopost.app_line(jan9))
+    assert "Pre-order" not in post_d
+    assert shorts.with_app_line("No tag here", jan9).endswith(autopost.app_line(jan9))
 
 
 def test_app_line_off_switch(env, monkeypatch):
     monkeypatch.setenv("SOCIAL_APP_LINK", "off")
-    assert shorts.with_app_line("d\n#Shorts", "c", NOW.date()) == ("d\n#Shorts", "c")
+    assert shorts.with_app_line("d\n#Shorts", NOW.date()) == "d\n#Shorts"
     s = Router(routes())
     assert run(env, s, FakeMaker()) == 0
-    assert (env / "out" / "caption.txt").read_text().strip() == "Friends first, calmly #screentime"
     (_, up), = s.sent("POST", "upload/youtube/v3/videos")
     assert "apps.apple.com" not in up["json"]["snippet"]["description"]

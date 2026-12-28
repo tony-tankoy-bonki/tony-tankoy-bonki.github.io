@@ -23,7 +23,6 @@ def good_draft(**kw):
         duration_s=16,
         youtube_title="An iPhone app that keeps your friends and hides the short videos",
         youtube_description=f"Hush shows posts from people you follow.\nNo short video feed, no Explore.\n{LINK}\n#Shorts",
-        tiktok_caption="A calmer way to check in on friends. Free beta, link in bio. #DigitalMinimalism",
     )
     data.update(kw)
     return vm.VideoSpecDraft(**data)
@@ -70,8 +69,7 @@ def test_assets_exist_for_every_screenshot():
     ({"youtube_description": "Only one line.\n#Shorts"}, "beta link"),
     ({"youtube_description": f"One.\nTwo.\n{LINK}"}, "#Shorts"),
     ({"youtube_description": f"Just one line.\n{LINK}\n#Shorts"}, "2-4 lines"),
-    ({"tiktok_caption": f"Get it {LINK}"}, "link"),
-    ({"tiktok_caption": "Instagram but calm. Instagram without the feed."}, "Instagram"),
+    ({"youtube_title": "Instagram but calm. Instagram without the feed."}, "Instagram"),
     ({"end_line": "Follow us for more"}, "engagement bait"),
     ({"scenes": [{"screenshot": "2-what-hush-hides.png", "caption": "Done #calm"}] * 2}, "hashtags"),
     ({"hook": "Your feed has an *end.*"}, "feed ends"),
