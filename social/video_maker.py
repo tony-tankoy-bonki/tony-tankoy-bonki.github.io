@@ -1,4 +1,4 @@
-"""Hush vertical video maker (YouTube Shorts / TikTok).
+"""Hush vertical video maker (YouTube Shorts).
 
 A short VideoSpec (hook, 2-4 screenshot scenes with captions, end line) is rendered into a
 1080x1920 30 fps H.264 MP4 with a original music track. The look lives in
@@ -79,8 +79,6 @@ class VideoSpecDraft(BaseModel):
                                "and specific, no clickbait")
     youtube_description: str = Field(description="2-4 short lines, then the beta link on its own "
                                      "line, then #Shorts on the last line")
-    tiktok_caption: str = Field(description="TikTok caption, under 300 characters, no links, "
-                                "at most 3 hashtags at the end")
 
     def spec(self, on_app_store: bool = False) -> VideoSpec:
         return VideoSpec(hook=self.hook, scenes=[s.model_dump() for s in self.scenes],
@@ -142,8 +140,7 @@ def draft_problems(d: VideoSpecDraft, recent_hooks: Optional[list[str]] = None) 
     on_screen = [("hook", d.hook), ("end_line", d.end_line)] + [
         (f"scene {i + 1} caption", s.caption) for i, s in enumerate(d.scenes)]
     for label, text in on_screen + [("youtube_title", d.youtube_title),
-                                    ("youtube_description", d.youtube_description),
-                                    ("tiktok_caption", d.tiktok_caption)]:
+                                    ("youtube_description", d.youtube_description)]:
         found += text_problems(label, text)
     for label, text in on_screen:
         if "http" in text or "#" in text:
@@ -160,12 +157,6 @@ def draft_problems(d: VideoSpecDraft, recent_hooks: Optional[list[str]] = None) 
              if ln.strip() and BETA_LINK not in ln and ln.strip().lower() != "#shorts"]
     if not 2 <= len(lines) <= 4:
         found.append("youtube_description needs 2-4 lines of text besides the link and #Shorts")
-    if re.search(r"https?://", d.tiktok_caption):
-        found.append("tiktok_caption must not contain a link")
-    if len(d.tiktok_caption) > 300:
-        found.append("tiktok_caption is over 300 characters")
-    if len(re.findall(r"#\w", d.tiktok_caption)) > 3:
-        found.append("tiktok_caption has more than 3 hashtags")
     if recent_hooks and hook_repeats(d.hook, recent_hooks):
         found.append("hook repeats a recent video's hook, pick a different angle")
     return found
@@ -179,7 +170,7 @@ def _ask(theme: str, recent_hooks: list[str], feedback: Optional[str], on_app_st
     recent = "\n".join(f"- {h}" for h in recent_hooks[-20:]) or "(none yet)"
     end = "On the App Store" if on_app_store else "Free beta on TestFlight"
     ask = (
-        f"Plan a 15-30 second vertical video (YouTube Shorts and TikTok) for Hush. Theme: {theme}.\n\n"
+        f"Plan a 15-30 second vertical video (YouTube Shorts) for Hush. Theme: {theme}.\n\n"
         "How the video looks: white background, a 3D iPhone showing one real Hush screenshot per "
         "scene, one caption line above it, soft fades, a calm original lo-fi track underneath, no voice. It opens with a big "
         "hook line, then 2-4 scenes, then an end card with the app icon, the name Hush, your "
@@ -193,8 +184,7 @@ def _ask(theme: str, recent_hooks: list[str], feedback: Optional[str], on_app_st
         f"Hooks of recent videos (don't repeat their idea or wording):\n{recent}\n\n"
         "Also write: youtube_title (90 characters at most, specific, no clickbait, no all caps), "
         "youtube_description (2-4 short lines, then the beta link "
-        f"{BETA_LINK} on its own line, then #Shorts), tiktok_caption (no link, TikTok has none "
-        "in captions; say 'link in bio' only if it fits; at most 3 hashtags).\n"
+        f"{BETA_LINK} on its own line, then #Shorts).\n"
         "Never say Reels; say short videos. Name Instagram at most once in each text."
     )
     if feedback:
