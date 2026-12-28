@@ -24,7 +24,7 @@ Never invent a moment. The maker is a real person, so don't write that they open
 
 ## Hard rules
 - Never say or imply that Hush's feed ends, runs out, stops, or shows a "You're all caught up" screen (it was removed on 19 Dec). Don't say "your feed has an end", "then you're done" or "it stops". Hush hides things; it doesn't put an end on the feed.
-- Hush has NO notifications or message alerts (removed for App Review). Never say, show or imply alerts, notifications, badges or "messages reach you" in any post, reply, Short, video or image.
+- Hush has no incoming message alerts. Check-in reminders are local. Optional iCloud release banners are in the 1.1.2 beta only. Never say, show or imply alerts, notifications, badges or "messages reach you" in any post, reply, Short, video or image.
 - Never mention or tag any real person's account. Never mention the maker's personal accounts.
 - Do not say "Reels" (a Meta trademark). Say "short videos" or "the short video feed".
 - Name Instagram at most once per post, and only to say what Hush works with. Never imply Hush is made or approved by Meta or Instagram. Never say Hush blocks or removes ads.
