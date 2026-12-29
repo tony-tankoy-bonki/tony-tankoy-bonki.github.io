@@ -25,6 +25,7 @@ dl + .main { margin-top: 20px; }
   .intro h1 { font-size: clamp(46px, 5vw, 56px); }
   .intro p { max-width: 400px; }
   .intro a, .intro p.note { max-width: 360px; text-align: center; }
+  .intro p.note { margin-left: 0; }
 }
 .hero { animation: rise .6s ease-out both; }
 .wordmark { display: flex; justify-content: center; align-items: center; gap: 9px; margin-bottom: 24px; font-size: 32px; font-weight: 750; letter-spacing: -.04em; }
@@ -33,6 +34,7 @@ h1 { font-size: clamp(36px, 11vw, 46px); line-height: 1.08; font-weight: 800; ma
 h1 em { font-style: normal; color: var(--accent); }
 p { color: var(--muted); margin: 0 auto 32px; max-width: 320px; }
 a.btn { display: block; padding: 14px 16px; margin: 0 0 12px; border-radius: 14px; background: var(--card); color: var(--text); text-decoration: none; font-weight: 600; transition: opacity .2s ease; }
+main > a.btn { margin-inline: auto; }
 a.btn:hover, a.btn:active { opacity: .8; }
 a.btn.main { background: var(--button); color: #fff; }
 p.note { font-size: 15px; margin: 0 auto 2px; }
