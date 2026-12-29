@@ -20,6 +20,14 @@ def test_hush_preview_and_offer(language):
     assert len(routes) == 2 and routes[0] == routes[1]
     assert routes[0][0] == campaign("HushWeb") and routes[0][1] != routes[0][2]
     assert "Hush Supporter" in html
+    assert 'id="supporter"' in html
+    icons = re.findall(r'<img src="([^"]*icons/[^"]+)" alt=""', html)
+    assert len(icons) == 3
+    for icon, name in zip(icons, ["classic", "indigo", "night"]):
+        asset = (page.parent / icon).resolve()
+        assert asset == ROOT / "Hush/img/icons" / f"{name}.png"
+        assert asset.is_file()
+    assert html.count("<span>Supporter</span>") == 2
     assert "2027" in html
     assert html.count('name="screen"') == 2
     assert html.count(" checked>") == 1
@@ -39,6 +47,7 @@ def test_hush_preview_and_offer(language):
 
 @pytest.mark.parametrize("route,source", [
     ("guides", "HushGuides"),
+    ("guides/instagram-screen-time-calculator", "HushTimeCalculator"),
     ("guides/use-instagram-just-for-messages", "HushInboxGuide"),
     ("guides/hide-reels-on-instagram", "HushReelsGuide"),
     ("guides/instagram-posts-from-people-you-follow", "HushFollowingGuide"),
@@ -59,3 +68,17 @@ def test_source_and_launch_wording(route, source):
         assert preview
         asset = (page.parent / preview[1]).resolve()
         assert asset.parent == ROOT / "social/video/assets" and asset.is_file()
+
+
+def test_calculator_discovery():
+    slug = "instagram-screen-time-calculator/"
+    url = f"https://tony-tankoy-bonki.github.io/Hush/guides/{slug}"
+    assert f"<loc>{url}</loc>" in (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    for route in ["", "guides", "guides/stop-doomscrolling-keep-your-friends"]:
+        page = ROOT / "Hush" / route / "index.html"
+        assert slug in page.read_text(encoding="utf-8")
+    page = ROOT / "Hush/guides" / slug / "index.html"
+    html = page.read_text(encoding="utf-8")
+    assert f'<link rel="canonical" href="{url}">' in html
+    assert 'href="../../#supporter"' in html
+    assert '<script src="calculator.js"></script>' in html
