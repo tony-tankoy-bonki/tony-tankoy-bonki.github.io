@@ -35,9 +35,9 @@
   <picture><source srcset="../brand/moon-dark.png" media="(prefers-color-scheme: dark)"><img class="moon" src="../brand/moon.png" alt="" width="211" height="216"></picture>
   <h1>Hush</h1>
   <p>Keep your friends. Lose the scroll.</p>
-  <a class="btn main" href="https://apps.apple.com/app/id6849283144" data-appstore>Pre-order on the App Store</a>
+  <a class="btn main" href="https://apps.apple.com/app/apple-store/id6849283144?pt=130025585&amp;ct=HushLinks&amp;mt=8" data-launch="Get it on the App Store">Pre-order on the App Store</a>
   <a class="btn" href="https://testflight.apple.com/join/VXhvWh53">Try the free iPhone beta</a>
-  <p class="note" data-appstore-note>Free. Pre-order now; on the App Store 9 January 2027.</p>
+  <p class="note" data-launch="Free. Out now on the App Store.">Free. Pre-order now; on the App Store 9 January 2027.</p>
   <a class="btn" href="https://youtube.com/@HushCalmSocial">YouTube</a>
   <a class="btn" href="https://bsky.app/profile/hushcalmsocial.bsky.social">Bluesky</a>
   <a class="btn" href="../guides/">Guides for less scrolling</a>
@@ -45,14 +45,5 @@
   <a class="btn" href="https://linktr.ee/tonytankoybonki">More from the maker</a>
   <small>Made by one person in Ireland. Not affiliated with Meta or Instagram.<br><a href="../support/">Support</a> &middot; <a href="../privacy/">Privacy</a></small>
 </main>
-<script>
-  // From launch day (9 January 2027, Irish time) the pre-order button becomes a download button.
-  (function () {
-    var today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Dublin' }).format(new Date());
-    if (today >= '2027-01-09') {
-      document.querySelectorAll('[data-appstore]').forEach(function (a) { a.textContent = 'Get it on the App Store'; });
-      document.querySelectorAll('[data-appstore-note]').forEach(function (p) { p.textContent = 'Free. Out now on the App Store.'; });
-    }
-  })();
-</script>
+<script src="../launch.js"></script>
 </body></html>
