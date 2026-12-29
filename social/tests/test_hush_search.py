@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+from urllib.robotparser import RobotFileParser
 from xml.etree import ElementTree
 
 import pytest
@@ -52,6 +53,17 @@ def test_home_locales(language):
     assert app["installUrl"] == "https://apps.apple.com/app/id6849283144"
     assert f'name="description" content="{app["description"]}"' in html
     assert re.search(r'<img class="inbox" [^>]*fetchpriority="high"', html)
+
+
+def test_robots_advertises_and_allows_both_sitemaps():
+    robots = RobotFileParser()
+    robots.parse((ROOT / "robots.txt").read_text(encoding="utf-8").splitlines())
+    maps = [BASE + "sitemap.xml", BASE + "Hush/sitemap.txt"]
+    assert set(maps) <= set(robots.site_maps() or [])
+    pages = (ROOT / "Hush/sitemap.txt").read_text(encoding="utf-8").splitlines()
+    assert pages
+    for url in maps + pages:
+        assert robots.can_fetch("Googlebot", url), url
 
 
 def test_text_sitemap_matches_public_urls():
