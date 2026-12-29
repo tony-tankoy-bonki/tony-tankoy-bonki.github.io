@@ -5,7 +5,10 @@ import re
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-STORE = "https://apps.apple.com/app/id6849283144"
+
+
+def campaign(name):
+    return f"https://apps.apple.com/app/apple-store/id6849283144?pt=130025585&amp;ct={name}&amp;mt=8"
 
 
 @pytest.mark.parametrize("language", ["", "es", "de", "fr", "it", "pt-br"])
@@ -15,7 +18,7 @@ def test_hush_preview_and_offer(language):
     assert html.count('class="btn main"') == 2
     routes = re.findall(r'<a class="btn main" href="([^"]+)" data-launch="([^"]+)">([^<]+)</a>', html)
     assert len(routes) == 2 and routes[0] == routes[1]
-    assert routes[0][0] == STORE and routes[0][1] != routes[0][2]
+    assert routes[0][0] == campaign("HushWeb") and routes[0][1] != routes[0][2]
     assert "Hush Supporter" in html
     assert "2027" in html
     assert html.count('name="screen"') == 2
@@ -27,3 +30,32 @@ def test_hush_preview_and_offer(language):
         asset = (page.parent / source[1]).resolve()
         assert asset == ROOT / "social/video/assets" / f"screen-{screen}.png"
         assert asset.is_file()
+
+    qr = re.findall(r'<img class="store-qr" src="([^"]+)"', html)
+    assert len(qr) == 1
+    assert (page.parent / qr[0]).resolve() == ROOT / "Hush/img/app-store-qr.png"
+    assert (page.parent / qr[0]).is_file()
+
+
+@pytest.mark.parametrize("route,source", [
+    ("guides", "HushGuides"),
+    ("guides/use-instagram-just-for-messages", "HushInboxGuide"),
+    ("guides/hide-reels-on-instagram", "HushReelsGuide"),
+    ("guides/instagram-posts-from-people-you-follow", "HushFollowingGuide"),
+    ("guides/turn-off-suggested-posts-on-instagram", "HushSuggestionsGuide"),
+    ("guides/stop-doomscrolling-keep-your-friends", "HushScrollingGuide"),
+    ("links", "HushLinks"),
+    ("press", "HushPress"),
+])
+def test_source_and_launch_wording(route, source):
+    page = ROOT / "Hush" / route / "index.html"
+    html = page.read_text(encoding="utf-8")
+    links = re.findall(r'<a [^>]*href="(https://apps.apple.com/[^"]+)"', html)
+    assert links == [campaign(source)] * (3 if route == "press" else 1)
+    assert 'data-launch="Get it on the App Store">Pre-order on the App Store</a>' in html
+    assert re.search(r'<script src="(?:\.\./)+launch\.js"></script>', html)
+    if route.startswith("guides"):
+        preview = re.search(r'<img class="example" src="([^"]+)" alt="[^"]+"', html)
+        assert preview
+        asset = (page.parent / preview[1]).resolve()
+        assert asset.parent == ROOT / "social/video/assets" and asset.is_file()

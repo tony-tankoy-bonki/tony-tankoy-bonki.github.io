@@ -17,7 +17,11 @@ main > :not(.hero), .intro { max-width: 420px; margin-inline: auto; }
 .preview img { display: none; grid-column: 1 / -1; width: 100%; height: auto; margin: 10px auto 0; padding: 13px 0 0; border-radius: 32px; border: 1px solid #9999a459; background: white; }
 #inbox:checked ~ .inbox, #feed:checked ~ .feed { display: block; }
 dl + .main { margin-top: 20px; }
+.scan { display: none; }
 @media (min-width: 820px) {
+  .scan { display: flex; align-items: center; gap: 18px; max-width: 360px; margin: 8px 0 0; padding-top: 16px; border-top: 1px solid rgba(128,128,128,.25); }
+  .store-qr { display: block; flex: none; border-radius: 12px; }
+  .scan figcaption { font-size: 15px; color: var(--muted); line-height: 1.4; }
   .hero { grid-template-columns: minmax(0, 430px) 286px; justify-content: center; gap: clamp(32px, 8vw, 110px); min-height: 94svh; }
   .intro { text-align: left; }
   .intro p { margin-left: 0; }
