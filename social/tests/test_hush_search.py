@@ -52,3 +52,25 @@ def test_home_locales(language):
     assert app["installUrl"] == "https://apps.apple.com/app/id6849283144"
     assert f'name="description" content="{app["description"]}"' in html
     assert re.search(r'<img class="inbox" [^>]*fetchpriority="high"', html)
+
+
+def test_text_sitemap_matches_public_urls():
+    # Keep the plain text fallback in sync if crawlers cannot fetch the XML.
+    tree = ElementTree.parse(ROOT / "sitemap.xml")
+    urls = [elem.text for elem in tree.findall(".//{*}loc")]
+    assert (ROOT / "Hush/sitemap.txt").read_text(encoding="utf-8").splitlines() == urls
+
+
+@pytest.mark.parametrize("slug", [
+    "stop-doomscrolling-keep-your-friends",
+    "use-instagram-just-for-messages",
+    "hide-reels-on-instagram",
+])
+def test_guide_search_preview(slug):
+    html = (ROOT / "Hush/guides" / slug / "index.html").read_text(encoding="utf-8")
+    graph = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)[1])
+    article, = [item for item in graph["@graph"] if item["@type"] == "Article"]
+    assert f'<title>{article["headline"]}</title>' in html
+    assert f'<h1>{article["headline"]}</h1>' in html
+    assert f'name="description" content="{article["description"]}"' in html
+    assert 'href="../instagram-screen-time-calculator/"' in html
