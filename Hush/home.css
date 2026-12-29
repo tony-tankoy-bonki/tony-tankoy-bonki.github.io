@@ -52,6 +52,11 @@ dl div { padding: 16px 0; border-top: 0.5px solid rgba(128,128,128,.35); }
 dt { font-weight: 600; margin: 0 0 4px; }
 dd { margin: 0; color: var(--muted); }
 dd a { color: var(--accent); }
+#supporter { scroll-margin-top: 16px; }
+.icons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 18px 0; padding: 18px 0; background: var(--card); border-radius: 20px; list-style: none; text-align: center; color: var(--text); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.icons img { display: block; margin: 0 auto 7px; border-radius: 23%; box-shadow: 0 0 0 1px rgba(128,128,128,.15), 0 4px 10px rgba(0,0,0,.06); }
+.icons span { display: block; font-size: 14px; font-weight: 500; color: var(--accent); }
+.icons li:first-child span { color: var(--muted); }
 small { display: block; color: var(--muted); margin-top: 24px; font-size: 13px; }
 small a { color: var(--muted); display: inline-block; padding: 8px 4px; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }

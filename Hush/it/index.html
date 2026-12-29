@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hush: Calm Social. I tuoi amici, senza scroll infinito</title>
-<meta name="description" content="Hush è un'app gratuita per iPhone che apre il sito di Instagram senza le parti infinite: niente video brevi, niente Esplora, niente post suggeriti.">
+<title>Hush | Messaggi Instagram senza il feed dei Reels</title>
+<meta name="description" content="Leggi i messaggi di Instagram e guarda le storie e i post più recenti degli amici, senza il feed dei Reels né post suggeriti. Gratis su iPhone.">
 <link rel="canonical" href="https://tony-tankoy-bonki.github.io/Hush/it/">
 <meta name="apple-itunes-app" content="app-id=6849283144">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hush: Calm Social">
-<meta property="og:title" content="Hush: Calm Social. I tuoi amici, senza scroll infinito">
-<meta property="og:description" content="Hush è un'app gratuita per iPhone che apre il sito di Instagram senza le parti infinite: niente video brevi, niente Esplora, niente post suggeriti.">
+<meta property="og:title" content="Hush | Messaggi Instagram senza il feed dei Reels">
+<meta property="og:description" content="Leggi i messaggi di Instagram e guarda le storie e i post più recenti degli amici, senza il feed dei Reels né post suggeriti. Gratis su iPhone.">
 <meta property="og:url" content="https://tony-tankoy-bonki.github.io/Hush/it/">
 <meta property="og:image" content="https://tony-tankoy-bonki.github.io/Hush/img/share.png">
 <meta property="og:image:width" content="1200">
@@ -25,7 +25,7 @@
 <link rel="icon" type="image/png" href="../brand/favicon.png">
 <link rel="apple-touch-icon" href="../brand/apple-touch-icon.png">
 <link rel="stylesheet" href="../home.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "MobileApplication", "name": "Hush: Calm Social", "operatingSystem": "iOS", "applicationCategory": "SocialNetworkingApplication", "url": "https://tony-tankoy-bonki.github.io/Hush/it/", "installUrl": "https://apps.apple.com/app/id6849283144", "image": "https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-icon-square-1024.png", "screenshot": ["https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-appstore-6.9-2.png"], "description": "Hush è un'app gratuita per iPhone che apre il sito di Instagram senza le parti infinite: niente video brevi, niente Esplora, niente post suggeriti.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "url": "https://apps.apple.com/app/id6849283144"}, "author": {"@type": "Person", "name": "Tony"}, "sameAs": ["https://apps.apple.com/app/id6849283144", "https://bsky.app/profile/hushcalmsocial.bsky.social", "https://youtube.com/@HushCalmSocial"], "inLanguage": ["en", "es", "pt-BR", "de", "fr", "it"]}]}</script></head>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "MobileApplication", "name": "Hush: Calm Social", "operatingSystem": "iOS", "applicationCategory": "SocialNetworkingApplication", "url": "https://tony-tankoy-bonki.github.io/Hush/it/", "installUrl": "https://apps.apple.com/app/id6849283144", "image": "https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-icon-square-1024.png", "screenshot": ["https://tony-tankoy-bonki.github.io/Hush/press/assets/hush-appstore-6.9-2.png"], "description": "Leggi i messaggi di Instagram e guarda le storie e i post più recenti degli amici, senza il feed dei Reels né post suggeriti. Gratis su iPhone.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR", "url": "https://apps.apple.com/app/id6849283144"}, "author": {"@type": "Person", "name": "Tony"}, "sameAs": ["https://apps.apple.com/app/id6849283144", "https://bsky.app/profile/hushcalmsocial.bsky.social", "https://youtube.com/@HushCalmSocial"], "inLanguage": ["en", "es", "pt-BR", "de", "fr", "it"]}]}</script></head>
 <body><main>
 <div class="hero">
   <div class="intro">
@@ -44,7 +44,7 @@
     <legend>Anteprima di Hush con account di esempio</legend>
     <input type="radio" name="screen" id="inbox" checked><label for="inbox">Messaggi</label>
     <input type="radio" name="screen" id="feed"><label for="feed">Feed</label>
-    <img class="inbox" src="../../social/video/assets/screen-inbox.png" alt="Anteprima di Hush con account di esempio · Messaggi" width="780" height="1585">
+    <img class="inbox" src="../../social/video/assets/screen-inbox.png" alt="Anteprima di Hush con account di esempio · Messaggi" width="780" height="1585" fetchpriority="high">
     <img class="feed" src="../../social/video/assets/screen-feed.png" alt="Anteprima di Hush con account di esempio · Feed" width="780" height="1585" loading="lazy">
   </fieldset>
 </div>
@@ -61,7 +61,14 @@
   <h2>Buono a sapersi</h2>
   <dl>
     <div><dt>Hush è gratis?</dt><dd>Sì. Messaggi, storie e gli ultimi post delle persone che segui sono gratis. Nessun abbonamento.</dd></div>
-    <div><dt>Cosa offre Hush Supporter?</dt><dd>Un solo acquisto facoltativo in Impostazioni aggiunge due icone, due filtri per le foto, due sfondi di carta e il riepilogo di quattro settimane di utilizzo. L’App Store mostra il prezzo locale prima dell’acquisto.</dd></div>
+    <div id="supporter"><dt>Cosa offre Hush Supporter?</dt><dd>Un solo acquisto facoltativo in Impostazioni aggiunge due icone, due filtri per le foto, due sfondi di carta e il riepilogo di quattro settimane di utilizzo. L’App Store mostra il prezzo locale prima dell’acquisto.
+      <ul class="icons">
+        <li><img src="../img/icons/classic.png" alt="" width="68" height="68" loading="lazy">Classica<span>Gratis</span></li>
+        <li><img src="../img/icons/indigo.png" alt="" width="68" height="68" loading="lazy">Indaco<span>Supporter</span></li>
+        <li><img src="../img/icons/night.png" alt="" width="68" height="68" loading="lazy">Notte<span>Supporter</span></li>
+      </ul>
+      In Hush, apri <b>Impostazioni → Hush Supporter</b>. Hai già effettuato l’acquisto? Tocca <b>Ripristina acquisti</b>.
+    </dd></div>
     <div><dt>È sicuro accedere?</dt><dd>Accedi dalla pagina stessa di Instagram. Hush non vede né conserva mai la tua password e non raccoglie dati. Leggi l'<a href="../privacy/" hreflang="en">informativa sulla privacy</a> (in inglese).</dd></div>
     <div><dt>Cosa manca?</dt><dd>Ciò che può fare solo l'app di Instagram, come creare Reel, andare in diretta e fare chiamate. Le pubblicità di Instagram compaiono ancora.</dd></div>
     <div><dt>C'è una versione per Android?</dt><dd>No. Hush è solo per iPhone.</dd></div>
