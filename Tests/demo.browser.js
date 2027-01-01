@@ -21,9 +21,11 @@ async function open(browser,width,height,lang,mode='light') {
     const url=new URL(r.request().url());
     const rel=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'');
     const file=path.resolve(root,rel);
+    const guideNavigation=r.request().isNavigationRequest() &&
+      [base+'?view=feed',base+'?view=other'].includes(url.href);
     if(url.origin!=='https://demo.test'||!file.startsWith(root+path.sep)||
        !/^(Hush\/(demo|brand|img\/icons)|social\/video\/assets)\//.test(rel)||
-       r.request().method()!=='GET'||(url.search && !url.searchParams.has('lang'))){
+       r.request().method()!=='GET'||(url.search && !guideNavigation && url.href!==base+'?lang='+lang)){
       errors.push('Unexpected request '+url.pathname);return r.abort();
     }
     await r.fulfill({path:file});
@@ -46,6 +48,42 @@ for(const engine of [webkit,chromium]) {
   test(engine.name()+' visitor journeys',async t=>{
     const browser=await engine.launch();
     t.after(()=>browser.close());
+    await t.test('feed guide opens Following and reset returns to a clean chat',async()=>{
+      const {page,check}=await open(browser,390,844,'en');
+      try{
+        await page.goto(base+'?view=feed');
+        assert.ok(await page.locator('#posts').isVisible());
+        await check();
+        await page.locator('#reset').click();
+        assert.ok(await page.locator('#draft').isVisible());
+        await page.goto(base+'?view=other');
+        assert.ok(await page.locator('#draft').isVisible());
+      }finally{await page.close();}
+    });
+    await t.test('tour opens a reply and the phone tab opens the inbox',async()=>{
+      const {page}=await open(browser,1280,800,'en');
+      try{
+        const reply=page.locator('#tour button').first();
+        await reply.click();
+        assert.ok(await page.locator('#draft').isVisible());
+        assert.equal(await page.evaluate(()=>document.activeElement.id),'draft');
+        await page.locator('#draft').fill('Still here');
+        await page.locator('#tabs button').first().click();
+        assert.ok(await page.locator('.row').first().isVisible());
+        await reply.press('Enter');
+        assert.equal(await page.locator('#draft').inputValue(),'Still here');
+      }finally{await page.close();}
+    });
+    await t.test('compact demo identifies itself and explains preview before choices',async()=>{
+      const {page}=await open(browser,320,568,'en');
+      try{
+        assert.match(await page.title(),/Instagram/);
+        assert.ok(await page.locator('#tabs').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+        await page.locator('#tabs '+selector('Supporter')).click();
+        assert.ok(await page.locator('.hint').evaluate(el=>el.getBoundingClientRect().bottom<=document.querySelector('#icons').getBoundingClientRect().top));
+        assert.match(await page.locator('.perks').innerText(),/four-week view of your time in Hush/);
+      }finally{await page.close();}
+    });
     for(const [w,h,language] of [[320,568,'de'],[375,667,'fr'],[390,844,'en'],[430,932,'pt-br'],[820,1180,'es'],[1280,800,'it']]){
       await t.test(w+' '+language,async()=>{
         const {page,check,click}=await open(browser,w,h,language,w%3?'light':'dark');
