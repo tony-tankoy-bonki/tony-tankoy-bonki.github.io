@@ -10,9 +10,10 @@ test('both sitemaps include the demo and every listed page identifies itself', (
   const xml = [...read('sitemap.xml').matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
   assert.ok(pages.includes(demo.href));
   assert.equal(new Set(pages).size, pages.length);
-  assert.deepEqual(xml.sort(), [...pages].sort());
+  const portfolio = new URL('/portfolio/', demo).href;
+  assert.deepEqual(xml.sort(), [...pages, portfolio].sort());
   const titles = new Set(), descriptions = new Set();
-  for (const url of pages) {
+  for (const url of xml) {
     const source = read(new URL(url).pathname.slice(1)+'index.html');
     assert.ok(source.includes('<link rel="canonical" href="'+url+'">'),url);
     assert.ok(source.includes('property="og:url" content="'+url+'"'),url);
