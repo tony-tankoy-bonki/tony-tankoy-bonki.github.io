@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Try Hush in your browser. Reply in a sample chat, see friends’ posts and preview optional Supporter icons. No sign-in or download needed.">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Try Hush · Interactive demo</title>
+  <link rel="canonical" href="https://tony-tankoy-bonki.github.io/Hush/demo/">
+  <meta property="og:title" content="Try Hush · Keep the chats. Skip the scroll.">
+  <meta property="og:description" content="Explore sample chats and a calmer feed. No login needed.">
+  <meta property="og:image" content="https://tony-tankoy-bonki.github.io/Hush/img/share.png">
+  <link rel="icon" href="../brand/favicon.png">
+  <link rel="stylesheet" href="demo.css">
+  <script defer src="words.js"></script>
+  <script defer src="demo.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <a class="brand" href="../"><img src="../brand/moon.png" width="32" height="33" alt="">Hush</a>
+    <span class="tag">Demo</span>
+    <div class="tools">
+      <label class="locale"><span data-icon="globe"></span>
+        <select id="lang" aria-label="Language">
+          <option value="en">English</option><option value="es">Español</option>
+          <option value="pt-br">Português</option><option value="de">Deutsch</option>
+          <option value="fr">Français</option><option value="it">Italiano</option>
+        </select>
+      </label>
+      <button id="theme" type="button" aria-label="Dark mode"></button>
+      <a class="store" href="https://apps.apple.com/app/apple-store/id6849283144?pt=130025585&amp;ct=HushDemo&amp;mt=8" target="_blank" rel="noopener noreferrer">App Store <span data-icon="diagonal"></span></a>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <h1><span data-copy="headline">Keep the chats.</span><br><em data-copy="accent">Skip the scroll.</em></h1>
+      <p class="pitch" data-copy="pitch">Instagram messages and friends’ posts without the Reels feed or Explore.</p>
+      <p class="about" data-copy="about">Try Hush with sample chats and posts. No sign-in needed. Nothing you type is sent.</p>
+      <div id="tour"></div>
+      <p class="free" data-copy="free">Free on iPhone. No subscription.</p>
+    </section>
+    <section id="device" aria-label="Interactive demo">
+      <div class="phone">
+        <div class="status" aria-hidden="true"><b>9:41</b><i></i><span data-icon="signal"></span></div>
+        <div id="screen"></div>
+        <nav id="tabs"></nav>
+      </div>
+      <div class="controls">
+        <button id="reset"><span data-icon="reset"></span><span data-copy="reset">Reset demo</span></button>
+        <button id="share"><span data-icon="link"></span><span data-copy="copy">Copy link</span></button>
+      </div>
+      <div id="notice" role="status"></div>
+    </section>
+    <noscript><p>Turn on JavaScript for the demo or <a href="../">see Hush screenshots</a>.</p></noscript>
+  </main>
+  <footer>
+    <p class="mobile-free" data-copy="free">Free on iPhone. No subscription.</p>
+    <p class="mobile-pitch" data-copy="pitch">Instagram messages and friends’ posts without the Reels feed or Explore.</p>
+    <span data-copy="fine">The app opens Instagram’s website. Instagram’s own ads may appear.</span>
+    <span data-copy="independent">Independent of Instagram and Meta.</span>
+    <a href="../privacy/" data-copy="privacy">Privacy</a>
+  </footer>
+</body>
+</html>
