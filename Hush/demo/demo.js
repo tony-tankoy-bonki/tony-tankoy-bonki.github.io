@@ -64,7 +64,7 @@ function localize() {
   $('lang').setAttribute('aria-label',t('language'));
   document.querySelectorAll('[data-copy]').forEach(el=>{el.textContent=t(el.dataset.copy);});
   document.querySelector('.brand').href=lang==='en'?'../':'../'+lang+'/';
-  document.title='Hush · Demo';
+  document.title=t('pageTitle');
   palette();
 }
 function navigation() {
@@ -76,7 +76,7 @@ function navigation() {
       const content=id==='tour'
         ? '<span class="tile">'+icon(symbol)+'</span><span><b>'+title+'</b><small>'+t(hint)+'</small></span>'+icon('arrow')
         : icon(symbol)+'<span>'+title+'</span>';
-      const dest=key==='messages'?(id==='tabs'||page==='chat'?'inbox':'chat'):key;
+      const dest=key==='messages'?(id==='tabs'?'inbox':'chat'):key;
       return '<button data-do="'+dest+'"'+(active?' aria-current="page"':'')+'>'+content+'</button>';
     }).join('');
   }
@@ -161,10 +161,11 @@ function feed() {
 }
 function supporter() {
   $('screen').innerHTML='<div class="scroll perks"><h2>Hush Supporter</h2><p>'+t('paid')+'</p>'+
+    '<p class="hint">'+t('preview')+'</p>'+
     '<div class="wall"><img id="iconPreview" alt="Hush"><b>Hush</b></div><h3>'+t('icon')+'</h3>'+
     '<div id="icons">'+styles.map((style,i)=>button('icon-'+i,i===1?'Indigo':t(style),
     '<img src="../img/icons/'+style+'.png" alt=""><b>'+(i===1?'Indigo':t(style))+'</b><small>'+(i?'Supporter':t('standard'))+'</small>')).join('')+
-    '</div><p class="hint">'+t('preview')+'</p></div>';
+    '</div></div>';
   setIcon(choice);
 }
 function setIcon(i){
@@ -209,10 +210,13 @@ document.addEventListener('click',e=>{
   if($('viewer'))closePhoto();
   if($('posts'))feedTop=$('posts').scrollTop;
   if(action==='feed'&&page==='feed')feedTop=0;
+  const focusReply=action==='chat'&&b.closest('#tour');
   page=action;
   if(index!==undefined)who=i;
   render();
-  if(e.detail===0){
+  if(focusReply){
+    $('draft').focus({preventScroll:true});
+  }else if(e.detail===0){
     const target=$('screen').querySelector('h2,.thread b');
     target.tabIndex=-1;target.focus({preventScroll:true});
   }
@@ -227,4 +231,6 @@ $('share').onclick=async()=>{
   try {await navigator.clipboard.writeText(url);tell(t('copied'));}
   catch {window.prompt(t('copy'),url);}
 };
-reset();localize();render();
+reset();
+if(new URLSearchParams(location.search).get('view')==='feed')page='feed';
+localize();render();
